@@ -71,12 +71,19 @@ projeto-sql-fraude/
 ├── sql/
 │   ├── tabela_unificada_modelo.sql    ← ETL: constrói a abt_fraude
 │   └── queries_analiticas.sql         ← queries de todas as seções do relatório
+├── datasets_capstone/                 ← datasets do case
+│   ├── dim_categorias.cvs
+│   ├── dim_paises.cvs
+│   ├── scores_comportamentais.cvs
+│   ├── scores_financeiros.cvs
+│   ├── scores_modelo.cvs
+│   └── transacoes.cvs
 ├── relatorios/
 │   ├── relatorio_fraude.md            ← relatório final (Markdown, versionado)
 │   └── relatorio_fraude.pdf           ← mesmo relatório em PDF
 ├── apresentacao/
 │   └── insights_fraude.pptx           ← deck executivo com os achados
-└── assets/                             ← gráficos usados no relatório
+└── assets/                            ← gráficos usados no relatório
     ├── ticket.png · faixa.png · decis.png · captura.png · pais.png
 ```
 
