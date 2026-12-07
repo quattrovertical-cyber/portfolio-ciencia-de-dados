@@ -30,5 +30,5 @@ Bem-vindo ao meu repositório de portfólio! Aqui reúno projetos práticos e es
 ---
 
 ## Contato
-* **LinkedIn:** [https://linkedin.com](https://linkedin.com)
+* **LinkedIn:** [https://www.linkedin.com/in/matheus-banos-ds/](https://linkedin.com)
 * **E-mail:** matheus.banos-data@outlook.com
