@@ -1,0 +1,58 @@
+sigla_pais,nome_pais,regiao,moeda_local,locale,ativo
+BR,Brasil,América do Sul,BRL,pt-BR,1
+AR,Argentina,América do Sul,ARS,es-AR,1
+UY,Uruguai,América do Sul,UYU,es-UY,1
+US,Estados Unidos,América do Norte,USD,en-US,1
+GB,Reino Unido,Europa,GBP,en-GB,1
+SE,Suécia,Europa,SEK,sv-SE,1
+FR,França,Europa,EUR,fr-FR,1
+MX,México,América do Norte,MXN,es-MX,1
+RU,Rússia,Europa,RUB,ru-RU,1
+CL,Chile,América do Sul,CLP,es-CL,1
+CO,Colômbia,América do Sul,COP,es-CO,1
+AU,Austrália,Oceania,AUD,en-AU,1
+ES,Espanha,Europa,EUR,es-ES,1
+IT,Itália,Europa,EUR,it-IT,1
+PT,Portugal,Europa,EUR,pt-PT,1
+AD,Andorra,Europa,EUR,ca-AD,1
+CA,Canadá,América do Norte,CAD,en-CA,1
+GE,Geórgia,Ásia,GEL,ka-GE,1
+EC,Equador,América do Sul,USD,es-EC,1
+DE,Alemanha,Europa,EUR,de-DE,1
+CR,Costa Rica,América Central,CRC,es-CR,1
+PY,Paraguai,América do Sul,PYG,es-PY,1
+BE,Bélgica,Europa,EUR,fr-BE,1
+KR,Coreia do Sul,Ásia,KRW,ko-KR,1
+HN,Honduras,América Central,HNL,es-HN,1
+NI,Nicarágua,América Central,NIO,es-NI,1
+GR,Grécia,Europa,EUR,el-GR,1
+CH,Suíça,Europa,CHF,de-CH,1
+NZ,Nova Zelândia,Oceania,NZD,en-NZ,1
+AE,Emirados Árabes,Ásia,AED,ar-AE,1
+IN,Índia,Ásia,INR,hi-IN,1
+PR,Porto Rico,América do Norte,USD,es-PR,1
+BO,Bolívia,América do Sul,BOB,es-BO,1
+NL,Holanda,Europa,EUR,nl-NL,1
+CN,China,Ásia,CNY,zh-CN,1
+PE,Peru,América do Sul,PEN,es-PE,1
+TR,Turquia,Ásia,TRY,tr-TR,1
+BS,Bahamas,América do Norte,BSD,en-BS,1
+PA,Panamá,América Central,PAB,es-PA,1
+DO,Rep. Dominicana,América Central,DOP,es-DO,1
+EG,Egito,África,EGP,ar-EG,1
+GH,Gana,África,GHS,en-GH,1
+PH,Filipinas,Ásia,PHP,fil-PH,1
+UA,Ucrânia,Europa,UAH,uk-UA,1
+FI,Finlândia,Europa,EUR,fi-FI,1
+TW,Taiwan,Ásia,TWD,zh-TW,1
+NO,Noruega,Europa,NOK,no-NO,1
+LB,Líbano,Ásia,LBP,ar-LB,1
+IL,Israel,Ásia,ILS,he-IL,1
+JP,Japão,Ásia,JPY,ja-JP,1
+ZA,África do Sul,África,ZAR,en-ZA,1
+NG,Nigéria,África,NGN,en-NG,0
+VE,Venezuela,América do Sul,VES,es-VE,0
+PL,Polônia,Europa,PLN,pl-PL,0
+TH,Tailândia,Ásia,THB,th-TH,0
+MY,Malásia,Ásia,MYR,ms-MY,0
+SG,Singapura,Ásia,SGD,en-SG,0
