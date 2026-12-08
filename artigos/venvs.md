@@ -47,11 +47,11 @@ E o fluxograma do projeto seguiria este desenho:
 flowchart TB
     subgraph FONTES["FONTES DE DADOS"]
         direction LR
-        subgraph YF_BOX["YAHOO FINANCE<br/>Ações / ETFs / FX"]
-            YF_VENV["<b>.venv (yahoo_project)</b><br/>• yfinance<br/>• websockets >= 13"]
+        subgraph YF_BOX["YAHOO FINANCE<br/>Ações / ETFs / Câmbio (FX)"]
+            YF_VENV["<b>.venv (yahoo_project)</b><br/>•&nbsp;yfinance<br/>•&nbsp;websockets&nbsp;&gt;=&nbsp;13"]
         end
         subgraph AP_BOX["ALPACA API<br/>Ações / Opções / Prediction Markets"]
-            AP_VENV["<b>.venv (alpaca_project)</b><br/>• alpaca-trade-api<br/>• websockets < 11"]
+            AP_VENV["<b>.venv (alpaca_project)</b><br/>•&nbsp;alpaca-trade-api<br/>•&nbsp;websockets&nbsp;&lt;&nbsp;11"]
         end
     end
 
