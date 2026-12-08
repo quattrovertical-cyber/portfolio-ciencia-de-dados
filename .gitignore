@@ -12,11 +12,7 @@ __pycache__/
 .env.*
 *.log
 
-## Generated data
-data/
-datasets/
-*.csv
-*.parquet
+## Generated binary artifacts
 *.feather
 *.pkl
 *.joblib
