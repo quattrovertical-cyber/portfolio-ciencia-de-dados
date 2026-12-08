@@ -1,0 +1,22 @@
+## Python environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+## Jupyter and secrets
+.ipynb_checkpoints/
+.env
+.env.*
+*.log
+
+## Generated data
+data/
+datasets/
+*.csv
+*.parquet
+*.feather
+*.pkl
+*.joblib
