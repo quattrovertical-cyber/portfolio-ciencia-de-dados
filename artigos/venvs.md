@@ -44,20 +44,15 @@ trading_system/
 E o fluxograma do projeto seguiria este desenho:
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TB
     subgraph FONTES["FONTES DE DADOS"]
         direction LR
-        subgraph YF_BOX["YAHOO FINANCE"]
-            YF_VENV["Ações • ETFs • FX<br/>───────────────<br/><b>.venv (yahoo_project)</b><br/>yfinance<br/>websockets >= 13"]
-        end
-        subgraph AP_BOX["ALPACA API"]
-            AP_VENV["Ações • Opções • Prediction<br/>───────────────<br/><b>.venv (alpaca_project)</b><br/>alpaca-trade-api<br/>websockets < 11"]
-        end
+        YF["<b>YAHOO FINANCE</b><br/>Ações / ETFs / FX<br/><br/>.venv: yfinance<br/>websockets &gt;= 13"]
+        AP["<b>ALPACA API</b><br/>Ações / Opções / Prediction Markets<br/><br/>.venv: alpaca-trade-api<br/>websockets &lt; 11"]
     end
 
-    YF_BOX --> DP
-    AP_BOX --> DP
+    YF --> DP
+    AP --> DP
 
     DP["<b>DATA PROCESSING</b><br/><br/>• Normalização<br/>• Validação<br/>• Sincronização<br/>• Padronização"]
 
@@ -71,12 +66,10 @@ flowchart TB
 
     QE --> CV
 
-    CV["<b>CAMADA VISUAL & ENTREGA</b><br/><br/>• Dashboards & Analytics<br/>• Sinais de Trading<br/>• API de Dados<br/>• Insights por LLM"]
+    CV["<b>CAMADA VISUAL &amp; ENTREGA</b><br/><br/>• Dashboards &amp; Analytics<br/>• Sinais de Trading<br/>• API de Dados<br/>• Insights por LLM"]
 
-    style YF_BOX fill:#24476b,color:#fff,stroke:#477eac
-    style YF_VENV fill:#1b3652,color:#e2e8f0,stroke:#639ad1,stroke-dasharray: 4 4
-    style AP_BOX fill:#245b48,color:#fff,stroke:#39886a
-    style AP_VENV fill:#194234,color:#e2e8f0,stroke:#52b792,stroke-dasharray: 4 4
+    style YF fill:#24476b,color:#fff,stroke:#477eac
+    style AP fill:#245b48,color:#fff,stroke:#39886a
     style DP fill:#454b57,color:#fff,stroke:#77808e
     style DS fill:#454b57,color:#fff,stroke:#77808e
     style QE fill:#454b57,color:#fff,stroke:#77808e
