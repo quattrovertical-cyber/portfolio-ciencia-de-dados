@@ -19,14 +19,14 @@ Na relação clássica entre o **S&P 500 (`US500`)** e o índice de volatilidade
 Para resolver essa assimetria, este artigo propõe o desenvolvimento de um indicador de **cointegração dinâmica híbrida** em MQL5 [download aqui neste repositório] que combina duas regressões OLS móveis simultâneas — $N = (60, 90, 120)$ períodos, governadas por uma **Máquina de Estados (Trava de Regime)**:
 
 #### Camada 1 — Regressão em Retornos Logarítmicos (O Gatilho de Impulso)
-Mede a anomalia instantânea da elasticidade diária entre os ativos:
+Mede a anomalia instantânea da elasticidade diária entre os ativos através de regressão e padronização (Z-score de 60 períodos) dos resíduos.
 
 $$r_{VIX, t} = \alpha_r + \beta_r \cdot r_{US500, t} + \varepsilon_{r, t}$$
 
 $$Z_{ret, t} = \frac{\varepsilon_{r, t} - \mu(\varepsilon_r)_{60}}{\sigma(\varepsilon_r)_{60}}$$
 
 #### Camada 2 — Regressão em Nível Logarítmico (A Memória Estrutural)
-Mede o prêmio de risco acumulado (spread de nível) entre o VIX e o S&P 500:
+Mede o prêmio de risco acumulado entre VIX e US500 por meio de regressão em nível e cálculo do respectivo Z-score de 60 períodos.
 
 $$\ln(VIX_t) = \alpha_L + \beta_L \cdot \ln(US500_t) + \varepsilon_{L, t}$$
 
