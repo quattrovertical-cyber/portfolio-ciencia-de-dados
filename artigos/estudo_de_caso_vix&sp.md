@@ -245,7 +245,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 ### Case 8: Regime Normal de Mercado — VIX entre 15 e 20 com S&P 500 em Tendência (Outubro – Dezembro de 2021)
 
 <p align="center">
-  <img src="./images_vixsp/case7.jpeg" alt="Case 8 - Regime Normal de Mercado 2021" width="560" />
+  <img src="./images_vixsp/case8.jpeg" alt="Case 8 - Regime Normal de Mercado 2021" width="560" />
 </p>
 
 * **Onde estavam os ativos:**
@@ -295,7 +295,18 @@ Ao alinhar os **8 eventos do estudo** em sequência cronológica com o **4º pai
 3. **Ausência de Sinais Falsos sob Gamma Positivo (`+GEX`):**
    * Nos períodos cronológicos de **Regime Normal (`Case 8 — Out–Dez/2021`, `VIX 15–20`)** e **Complacência (`Case 7 — Mai–Jul/2024`, `VIX 11,8–14`)**, o posicionamento dos *dealers* manteve-se em **Gamma Positivo (`+GEX`)**, amortecendo oscilações diárias. O indicador permaneceu abaixo de `+1,5σ` em ambos os intervalos (**`No Trigger`**), evitando entradas prematuras contra a tendência.
 
----
+## 💻 Código-Fonte do Indicador (MQL5 / MetaTrader 5)
+
+Quer testar a engenharia por trás deste estudo diretamente no seu terminal? O código-fonte completo do indicador **`ZScore_Residuo_Final.mq5`** — implementado com atualização incremental em tempo constante **$O(1)$**, painel estatístico em tempo real ($\beta$, $\alpha$ e $R^2$) e a **Trava de Regime** — está disponível gratuitamente para estudo e replicação no meu repo do MQL5:
+
+![Indicador ZScore_Residuo_Final no MetaTrader 5](./images_vixsp/chart_mt5.png)
+
+👉 **[Acessar e baixar o código MQL5 no Algo Forge (`zScore_daily_Prop_v4.mq5`)](https://forge.mql5.io/matheusbanos/mql5/src/branch/main/indicators/zScore_daily_Prop_v4.mq5)**
+
+* **Principais recursos já implementados no script:**
+  * Cálculo simultâneo das duas camadas (*Nível Log* + *Retornos*) com ajuste automático de pregões por *timeframe* (`M15`, `H1`, `H4`, `D1`).
+  * Parâmetros configuráveis de janela (`30`, `60`, `90` ou `120` dias) e limiar de ativação da trava (`nivel_trava = 3.0σ`).
+  * Painel dinâmico no canto superior direito exibindo o Z-Score atual, inclinação ($\beta$), intercepto ($\alpha$) e coeficiente de determinação ($R^2$) de cada regressão.
 
 ## 4. Referências Bibliográficas e Metodológicas
 
