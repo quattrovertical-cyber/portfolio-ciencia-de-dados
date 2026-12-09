@@ -47,8 +47,8 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 | Elemento Visual | Variável no Código | Função Estatística e Leitura Operacional |
 | :--- | :--- | :--- |
-| **Linha Principal (Azul / Destaque)** | `ZScore_Log_Final` | **O Sinal Direcional e de Saída.** Representa o desvio estrutural acumulado entre VIX e S&P 500 com proteção da Trava de Regime. É ela que define a entrada ($\ge \pm 3.0\sigma$) e o alvo de encerramento ($\le \pm 0.5\sigma$). |
-| **Linha Secundária (Laranja / Fina)** | `ZScore_Retornos` | **O Detector de Choque Instantâneo.** Mostra a velocidade da distorção no pregão atual. Serve para confirmar se o rompimento de $\pm 3.0\sigma$ veio acompanhado de fluxo agudo de pânico ou complacência. |
+| **Linha Principal (Magenta / Destaque)** | `ZScore_Log_Final` | **O Sinal Direcional e de Saída.** Representa o desvio estrutural acumulado entre VIX e S&P 500 com proteção da Trava de Regime. É ela que define a entrada ($\ge \pm 3.0\sigma$) e o alvo de encerramento ($\le \pm 0.5\sigma$). |
+| **Linha Secundária (Azul / Fina)** | `ZScore_Retornos` | **O Detector de Choque Instantâneo.** Mostra a velocidade da distorção no pregão atual. Serve para confirmar se o rompimento de $\pm 3.0\sigma$ veio acompanhado de fluxo agudo de pânico ou complacência. |
 | **Bandas Extremas (`+3.0σ` e `-3.0σ`)** | `InpTriggerZ = 3.0` | **Limiares de Ativação de Regime.** Acima de `+3.0σ`, o VIX está estatisticamente caro demais frente ao S&P 500 (*Pânico*). Abaixo de `-3.0σ`, o VIX está barato demais (*Complacência*). |
 | **Zona Neutra (`+0.5σ` a `-0.5σ`)** | `InpExitZ = 0.5` | **Alvo de Reversão à Média (*Take Profit*).** Indica que o prêmio de volatilidade voltou ao equilíbrio histórico e a distorção foi arbitrada. |
 | **Linha Central (`0.0σ`)** | `ZeroLine` | **Eixo de Equilíbrio Estatístico.** Onde $\ln(VIX)$ corresponde exatamente ao valor previsto pela regressão sobre $\ln(US500)$. |
