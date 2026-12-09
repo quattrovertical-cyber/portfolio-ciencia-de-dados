@@ -111,7 +111,9 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 ### Case 3: A Crise Bancária Regional dos EUA — SVB e Signature Bank (Março de 2023)
 
-![Case 3 - Crise Bancária SVB 2023](./images_vixsp/case3.jpeg)
+<p align="center">
+  <img src="./images_vixsp/case3.jpeg" alt="Case 3 - Crise Bancária SVB 2023" width="560" />
+</p>
 
 * **Onde estavam os ativos:**
   * **S&P 500 (`US500`):** Negociava na faixa de `4.050` pontos no início de março, recuou com o colapso do Silicon Valley Bank (SVB) e fechou a **`3.855,76`** no dia do gatilho (`13/03/2023`). Na saída (`27/03/2023`), encerrou a **`3.977,53`**.
@@ -136,7 +138,9 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 ### Case 4: O Desmonte do Carry Trade do Iene e o Choque do BoJ (Agosto de 2024)
 
-![Case 4 - Carry Trade Iene 2024](./images_vixsp/case4.jpeg)
+<p align="center">
+  <img src="./images_vixsp/case4.jpeg" alt="Case 4 - Carry Trade Iene 2024" width="560" />
+</p>
 
 * **Onde estavam os ativos:**
   * **S&P 500 (`US500`):** Vinha de máximas históricas acima de `5.660` pontos em julho e sofreu forte liquidação global após a alta de juros do Banco do Japão (BoJ) e o *Payroll* fraco nos EUA, fechando a **`5.186,33`** no dia do gatilho (`05/08/2024`). Na saída (`15/08/2024`), encerrou a **`5.543,22`**.
@@ -161,7 +165,9 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 ### Case 5: O Choque Tarifário do "Liberation Day" e a Retaliação Comercial (Abril – Maio de 2025)
 
-![Case 5 - Choque Tarifário Liberation Day 2025](./images_vixsp/case5.jpeg)
+<p align="center">
+  <img src="./images_vixsp/case5.jpeg" alt="Case 5 - Choque Tarifário Liberation Day 2025" width="560" />
+</p>
 
 * **Onde estavam os ativos:**
   * **S&P 500 (`US500`):** Negociava na faixa de `5.670` pontos no fechamento de `02/04/2025` (antes do anúncio das tarifas recíprocas após o fechamento), sofreu queda de quase `10%` nos dois pregões seguintes com a retaliação chinesa de `34%`, fechando a **`5.074,08`** no dia do gatilho (`04/04/2025`) e tocando o fundo em `08/04/2025`. Na saída (`12/05/2025`), recuperou-se para **`5.844,19`**.
@@ -186,7 +192,9 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 ### Case 6: O Choque de Semicondutores e Liquidação em Tecnologia (Novembro de 2026)
 
-![Case 6 - Choque Semicondutores Novembro 2026](./images_vixsp/case6.jpeg)
+<p align="center">
+  <img src="./images_vixsp/case6.jpeg" alt="Case 6 - Choque Semicondutores Novembro 2026" width="560" />
+</p>
 
 * **Onde estavam os ativos:**
   * **S&P 500 (`US500`):** Vinha operando próximo de **`7.689`** pontos no início de novembro de 2026 e sofreu queda de **`-4,36%`** em um único pregão (`05/11/2026`), fechando em **`7.353,73`** após tombo de ~`12%` no setor de semicondutores, e estendeu o movimento até a mínima de fechamento de **`7.185,40`** em `20/11/2026`. Na saída (`02/12/2026`), recuperou-se para **`7.415,20`**.
@@ -211,7 +219,9 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 ### Case 7: Regime de Baixíssima Volatilidade e Rali Contínuo (Maio – Julho de 2024)
 
-![Case 7 - Baixíssima Volatilidade 2024](./images_vixsp/case7.jpeg)
+<p align="center">
+  <img src="./images_vixsp/case7.jpeg" alt="Case 7 - Baixíssima Volatilidade 2024" width="560" />
+</p>
 
 * **Onde estavam os ativos:**
   * **S&P 500 (`US500`):** Em tendência de alta consistente e baixa amplitude diária, subindo de **`5.222,68`** (`10/05/2024`) até renovar sucessivas máximas históricas em **`5.667,20`** (`16/07/2024`, alta acumulada de **`+8,51%`** sem correções relevantes).
