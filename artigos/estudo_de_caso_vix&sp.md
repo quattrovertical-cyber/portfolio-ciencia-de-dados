@@ -58,7 +58,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 ### Case 1: O Choque Sistêmico da COVID-19 (Fevereiro – Abril de 2020)
 
 <p align="center">
-  <img src="./images_vixsp/case1.jpeg" alt="Case 1" width="560" />
+  <img src="./images_vixsp/case1.jpeg" alt="Case 1 - Choque Sistêmico COVID-19" width="560" />
 </p>
 
 * **Onde estavam os ativos:**
@@ -84,7 +84,9 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 ### Case 2: O Choque Inflacionário e Início do Aperto do Fed (Janeiro – Fevereiro de 2022)
 
-![Case 2 - Choque Inflacionário Fed](./images_vixsp/case2.jpeg)
+<p align="center">
+  <img src="./images_vixsp/case2.jpeg" alt="Case 2 - Choque Inflacionário Fed" width="560" />
+</p>
 
 * **Onde estavam os ativos:**
   * **S&P 500 (`US500`):** Vinha do topo histórico de início de ano (`4.796,56` em 03/01/2022) e recuou de forma ordenada até **`4.410,13`** no dia do gatilho (`24/01/2022`). Na saída (`04/02/2022`), fechou a **`4.500,53`**.
