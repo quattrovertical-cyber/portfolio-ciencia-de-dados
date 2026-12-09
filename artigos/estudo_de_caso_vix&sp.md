@@ -16,7 +16,7 @@ Na relação clássica entre o **S&P 500 (`US500`)** e o índice de volatilidade
 
 ### 1.2 A Solução: Modelo Híbrido de Dupla Camada com Trava de Regime (`ZScore_Log_Final`)
 
-Para resolver essa assimetria, este artigo propõe o desenvolvimento de um indicador de **cointegração dinâmica híbrida** em MQL5 [download aqui neste repositório] que combina duas regressões OLS móveis simultâneas — $N = (60, 90, 120)$ períodos, governadas por uma **Máquina de Estados (Trava de Regime)**:
+Para resolver essa assimetria, este artigo propõe o desenvolvimento de um indicador de **cointegração dinâmica híbrida** em MQL5 que combina duas regressões OLS móveis simultâneas — $N = (60, 90, 120)$ períodos, governadas por uma **Máquina de Estados (Trava de Regime)**:
 
 #### Camada 1 — Regressão em Retornos Logarítmicos (O Gatilho de Impulso)
 Mede a anomalia instantânea da elasticidade diária entre os ativos através de regressão e padronização (Z-score de 60 períodos) dos resíduos.
