@@ -57,7 +57,9 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 ### Case 1: O Choque Sistêmico da COVID-19 (Fevereiro – Abril de 2020)
 
-![Case 1 - COVID-19](./images_vixsp/case1.jpeg)
+<p align="center">
+  <img src="./images_vixsp/case1.jpeg" alt="Case 1" width="560" />
+</p>
 
 * **Onde estavam os ativos:**
   * **S&P 500 (`US500`):** Negociava em máximas históricas (`3.388,30` em 17/02/2020) e iniciou forte liquidação, fechando a **`3.226,80`** no dia do gatilho (`24/02/2020`). Atingiu mínima de fechamento em `2.226,30` (`23/03/2020`) e encerrou a operação em **`2.868,70`** (`28/04/2020`).
