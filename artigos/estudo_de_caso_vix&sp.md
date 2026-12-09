@@ -282,7 +282,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 ### Síntese Estrutural: O Gatilho em Tempo Real vs. O Regime de Gamma (`GEX`)
 
-Ao alinhar os **8 eventos do estudo** em sequência cronológica com o **4º painel de Net Gamma Exposure (`GEX`) dos *Market Makers*** (veja mais sobre o GEX ([aqui](https://www.insiderfinance.io/resources/the-ultimate-guide-to-gamma-exposure-gex))), observam-se três dinâmicas fundamentais:
+Ao alinhar os **8 eventos do estudo** em sequência cronológica com o **4º painel de Net Gamma Exposure (`GEX`) dos *Market Makers*** (veja mais sobre o GEX [aqui](https://www.insiderfinance.io/resources/the-ultimate-guide-to-gamma-exposure-gex)), observam-se três dinâmicas fundamentais:
 
 1. **O Primeiro Cruzamento (`1st Crossing +3,0σ`) Ocorre Durante a Queda, Não no Fundo:**
    * Em choques agudos (**Case 1 — Fev/2020**, **Case 4 — Ago/2024**, **Case 5 — Abr/2025** e **Case 6 — Nov/2026**), o indicador rompe `+3,0σ` no **início ou meio da liquidação** (ex.: `US500` em `3.227` e `VIX` em `19,9` em `24/02/2020`, muito antes da mínima de `2.226` e do pico de `70,3` do VIX).
