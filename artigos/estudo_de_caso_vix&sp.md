@@ -1,6 +1,6 @@
 # Estudo de Caso Quantitativo: Arbitragem Estatística e Detecção de Regimes de Volatilidade (S&P 500 vs. VIX)
 
-> 💡 **Atenção:** Esse estudo de caso está na etapa de análise exploratória dos dados, apesar de usar métodos quantitativos para a formulação da hipótese, a proposta carece ainda de etapas de validação por *backtesting* com comprovação robusta de viabilidade através de Walk Forward Analysis (`WFA`) prejudicada por spreads, taxas e emolumentos de corretora, além de gestão de risco conservadora. Portanto, **não se trata recomendação de investimento**, não saia replicando a estratégia, os códigos e o pipeline de forma irresponsável e amadora.
+> 💡 **Atenção:** Esse estudo de caso está na etapa de análise exploratória dos dados, apesar de usar métodos quantitativos para a formulação da hipótese, a proposta carece ainda de etapas de validação por *backtesting* com comprovação robusta de viabilidade através de Walk Forward Analysis (`WFA`) prejudicada por spreads, taxas e emolumentos de corretora, além de gestão de risco conservadora. Portanto, **não se trata de recomendação de investimento**, não saia replicando a estratégia, os códigos e o pipeline de forma irresponsável e amadora.
 
 ## 1. Fundamentação Teórica e Engenharia do Indicador
 
@@ -10,11 +10,11 @@ Na relação clássica entre o **S&P 500 (`US500`)** e o índice de volatilidade
 1. **Regressão apenas em Retornos ($\Delta \ln$):** Detecta com precisão o *choque agudo* do dia (ex: o VIX subindo +20% enquanto o S&P 500 cai -1,5%), mas **perde a memória do nível estrutural**. Se o S&P 500 continuar caindo nos dias seguintes e o VIX permanecer estacionado em 45 pontos, o Z-Score dos retornos volta a zero prematuramente — dando um falso sinal de que o pânico acabou.
 2. **Regressão apenas em Nível Log ($\ln$):** Captura perfeitamente o descolamento acumulado entre os dois ativos, mas sofre de **contaminação da janela móvel** (*rolling window drift*). Durante crises prolongadas, a média e o desvio-padrão da janela de 60 períodos se deslocam para cima, fazendo o indicador "se acostumar" com o caos e zerar antes da real normalização do mercado.
 
-[Veja aqui o que é o VIX](https://borainvestir.b3.com.br/glossario/vix/) e como ele se comporta em [relação ao S&P 500](https://www.investopedia.com/terms/v/vix.asp).
+([Veja aqui o que é o VIX](https://borainvestir.b3.com.br/glossario/vix/)) e como ele se comporta em ([relação ao S&P 500](https://www.investopedia.com/terms/v/vix.asp)).
 
 ---
 
-### 1.2 A Solução: Modelo Híbrido de Dupla Camada com Trava de Regime (`ZScore_Residuo_Final`)
+### 1.2 A Solução: Modelo Híbrido de Dupla Camada com Trava de Regime (`ZScore_Log_Final`)
 
 Para resolver essa assimetria, este artigo propõe o desenvolvimento de um indicador de **cointegração dinâmica híbrida** em MQL5 [download aqui neste repositório] que combina duas regressões OLS móveis simultâneas — $N = (60, 90, 120)$ períodos, governadas por uma **Máquina de Estados (Trava de Regime)**:
 
@@ -37,7 +37,7 @@ O coração da decisão arquitetural está na regra de transição de estado:
 * **Estado Normal (`Trava = OFF`):** O mercado opera dentro da elasticidade esperada ($\vert Z_{log} \vert < 3.0\sigma$).
 * **Ativação da Trava (`Trava = ON`):** Quando $\vert Z_{log} \vert \ge 3.0\sigma$ (frequentemente antecedido ou confirmado por um pico em $Z_{ret}$), o indicador **congela os parâmetros base da regressão ($\alpha_L, \beta_L, \mu_L, \sigma_L$)** do momento pré-choque.
 * **Por que manter assim?** Ao congelar a referência pré-crise, impedimos que a janela móvel absorva o pânico como "novo normal". O indicador só destrava e retorna ao modo adaptativo quando o spread estrutural **realmente retorna à faixa de equilíbrio** ($\vert Z_{log} \vert \le 0.5\sigma$).
-Esse comportamento é necessário e desejável, pois o VIX não se comporta como uma ação comum, que consolida patamares de regime em preços adaptados ao estado econômico vigente, mas sim como uma **derivada de volatilidade** reativa aos choques pontuais e expectativas futuras de risco, o que lhe confere uma  forte componente de estacionariedade.
+Esse comportamento é necessário e desejável, pois o VIX não se comporta como uma ação comum — que acumula choques permanentes ao longo dos ciclos econômicos —, mas sim como um **índice de volatilidade implícita esperada a 30 dias** (extraído da superfície de opções do S&P 500), possuindo forte propriedade estatística de **reversão à média (*mean reversion*)**.
 
 ---
 
@@ -121,7 +121,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 * **O que o indicador mostrou:**
   * Em **13/03/2023**, a linha secundária (**Z-Score Retornos**) atingiu **`+3,38σ`** e a linha principal (**Z-Score Log**) rompeu a banda superior de **`+3,0σ`**, marcando **`+3,09σ`** e ativando a **Trava de Regime**.
-  * Mesmo após o anúncio emergencial do programa BTFP pelo Federal Reserve no fim de semana, o indicador manteve a trava ativa por **10 pregões**, filtrando as réplicas da crise do Credit Suisse na Europa (entre `15/03` e `17/03`, quando o *Z-Score Retornos* oscillou de forma errática).
+  * Mesmo após o anúncio emergencial do programa BTFP pelo Federal Reserve no fim de semana, o indicador manteve a trava ativa por **10 pregões**, filtrando as réplicas da crise do Credit Suisse na Europa (entre `15/03` e `17/03`, quando o *Z-Score Retornos* oscilou de forma errática).
   * Em **27/03/2023**, o *Z-Score Log* cruzou para baixo o alvo de **`+0,5σ`** (fechando em **`+0,44σ`**), encerrando a trava.
 
 * **Como interpretamos:**
@@ -225,7 +225,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 * **Onde estavam os ativos:**
   * **S&P 500 (`US500`):** Em tendência de alta consistente e baixa amplitude diária, subindo de **`5.222,68`** (`10/05/2024`) até renovar sucessivas máximas históricas em **`5.667,20`** (`16/07/2024`, alta acumulada de **`+8,51%`** sem correções relevantes).
-  * **Volatilidade (`VIX`):** Operou continuamente comprimida abaixo de `14,00` pontos, recuando de **`12,55`** (`10/05/2024`) até tocar a mínima mínima plurianual de fechamento em **`11,86`** (`23/05/2024`, com mínima intradiária em `11,52`) e mantendo-se na faixa de `11,8`–`13,2` até meados de julho.
+  * **Volatilidade (`VIX`):** Operou continuamente comprimida abaixo de `14,00` pontos, recuando de **`12,55`** (`10/05/2024`) até tocar a mínima plurianual de fechamento em **`11,86`** (`23/05/2024`, com mínima intradiária em `11,52`) e mantendo-se na faixa de `11,8`–`13,2` até meados de julho.
 
 * **O que o indicador mostrou:**
   * Durante todo o período de dois meses, tanto a linha principal (**Z-Score Log**) quanto a linha secundária (**Z-Score Retornos**) permaneceram **confinadas em zona neutra/negativa**, oscilando entre **`-1,25σ` e `+0,35σ`**.
@@ -241,6 +241,31 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
   * **Sim — o filtro de ruído funcionou perfeitamente:**
     * **Ponta VIX:** Quem vendesse volatilidade a `12,00` sem sinal do indicador ficaria exposto a assimetria desfavorável sem margem de compressão.
     * **Ponta US500:** Ao não gerar sinal de exaustão, o modelo evitou entradas prematuras na ponta vendida durante uma alta contínua de **`+8,51%`**.
+
+### Case 8: Regime Normal de Mercado — VIX entre 15 e 20 com S&P 500 em Tendência (Outubro – Dezembro de 2021)
+
+<p align="center">
+  <img src="./images_vixsp/case7.jpeg" alt="Case 8 - Regime Normal de Mercado 2021" width="560" />
+</p>
+
+* **Onde estavam os ativos:**
+  * **S&P 500 (`US500`):** Operou em tendência primária de alta com correções intermediárias saudáveis, partindo de **`4.361,19`** (`12/10/2021`), fazendo um topo intermediário em `4.704,54` (`18/11/2021`), recuando de forma ordenada para **`4.567,00`** (`01/12/2021`) e retomando a tendência até **`4.793,06`** (`29/12/2021`, alta acumulada de **`+9,90%`** no trimestre).
+  * **Volatilidade (`VIX`):** Oscilou dentro da sua faixa histórica de equilíbrio entre **`15,00` e `20,00`** na maior parte do trimestre — partindo de **`19,85`** (`12/10/2021`), recuando para a mínima de **`15,01`** (`04/11/2021`), testando pontualmente a borda superior em **`20,10`** (`26/11/2021`) e encerrando o período em **`16,95`** (`29/12/2021`).
+
+* **O que o indicador mostrou:**
+  * Mesmo com a oscilação de `+5` pontos do VIX dentro da banda `15–20` e as realizações naturais de `-2%` a `-3%` no S&P 500 ao longo do trimestre, a linha principal (**Z-Score Log**) manteve-se **plenamente comportada entre `-0,65σ` e `+1,45σ`**.
+  * A linha secundária (**Z-Score Retornos**) apresentou apenas picos pontuais abaixo de **`+1,80σ`** durante a realização do fim de novembro, **sem jamais ameaçar a banda de gatilho de `+3,0σ`** (**Trava de Regime = OFF**).
+
+* **Como interpretamos:**
+  * As variações do VIX entre `15` e `20` refletiram **apenas o ajuste proporcional à movimentação direcional do S&P 500** (*hedging* institucional rotineiro em pregões de realização). Como o modelo mede o **resíduo** entre o VIX e o retorno do índice, movimentos proporcionais são absorvidos pela regressão sem gerar ruído.
+
+* **Qual seria a reação operacional:**
+  * **Manter viés seguidor de tendência / Não acionar reversão:** Com o indicador abaixo de `+3,0σ`, o modelo confirma que o mercado opera em **regime de normalidade estatística**, permitindo que o operador mantenha posições a favor da tendência primária de alta do `US500` sem ser retirado da operação por pequenas oscilações do VIX.
+
+* **A reação se concretizou?**
+  * **Sim — o modelo evitou falsos positivos durante todo o trimestre:**
+    * **Ponta VIX:** Não gerou entradas precipitadas de venda de volatilidade antes da hora, preservando margem para eventos de cauda reais.
+    * **Ponta US500:** Permitiu surfar uma valorização limpa de **`+9,90%`** sem sinais espúrios de exaustão.
 
 ## 3. Visão Consolidada: Regimes de Volatilidade e Gamma Exposure (2020–2026)
 
@@ -270,3 +295,13 @@ Ao alinhar os **8 eventos do estudo** em sequência cronológica com o **4º pai
 3. **Ausência de Sinais Falsos sob Gamma Positivo (`+GEX`):**
    * Nos períodos cronológicos de **Regime Normal (`Case 8 — Out–Dez/2021`, `VIX 15–20`)** e **Complacência (`Case 7 — Mai–Jul/2024`, `VIX 11,8–14`)**, o posicionamento dos *dealers* manteve-se em **Gamma Positivo (`+GEX`)**, amortecendo oscilações diárias. O indicador permaneceu abaixo de `+1,5σ` em ambos os intervalos (**`No Trigger`**), evitando entradas prematuras contra a tendência.
 
+---
+
+## 4. Referências Bibliográficas e Metodológicas
+
+1. **Engle, R. F., & Granger, C. W. J. (1987).** *Co-integration and Error Correction: Representation, Estimation, and Testing*. Econometrica, 55(2), 251–276. *(Fundamentação econométrica para regressão de séries não-estacionárias em nível e análise de estacionariedade dos resíduos).*
+2. **Whaley, R. E. (2009).** *Understanding the VIX*. The Journal of Portfolio Management, 35(3), 98–105. *(Estrutura matemática do índice VIX, relação assimétrica com os retornos do S&P 500 e comportamento de reversão à média).*
+3. **Cboe Exchange, Inc. (2024).** *Cboe Volatility Index® (VIX®) Mathematics Methodology*. Chicago Board Options Exchange. *(Especificação oficial do cálculo da volatilidade implícita a 30 dias via strip de opções SPX).*
+4. **Heston, S. L. (1993).** *A Closed-Form Solution for Options with Stochastic Volatility with Applications to Bond and Currency Options*. The Review of Financial Studies, 6(2), 327–343. *(Modelagem de volatilidade estocástica e reversão à média da variância).*
+5. **Barbon, A., & Buraschi, A. (2021).** *Gamma Fragility*. SSRN Electronic Journal / Imperial College Business School. *(Impacto do posicionamento líquido de Gamma Exposure — GEX — dos formadores de mercado na amplificação ou supressão da volatilidade intradiária).*
+6. **Pardo, R. (2008).** *The Evaluation and Optimization of Trading Strategies* (2nd ed.). John Wiley & Sons. *(Metodologia de validação fora da amostra e Walk-Forward Analysis — WFA — para mitigação de overfitting e look-ahead bias).*
