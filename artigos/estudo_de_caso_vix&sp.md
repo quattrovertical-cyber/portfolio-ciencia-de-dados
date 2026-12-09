@@ -20,12 +20,16 @@ Para resolver essa assimetria, este artigo propõe o desenvolvimento de um indic
 
 #### Camada 1 — Regressão em Retornos Logarítmicos (O Gatilho de Impulso)
 Mede a anomalia instantânea da elasticidade diária entre os ativos:
+
 $$r_{VIX, t} = \alpha_r + \beta_r \cdot r_{US500, t} + \varepsilon_{r, t}$$
+
 $$Z_{ret, t} = \frac{\varepsilon_{r, t} - \mu(\varepsilon_r)_{60}}{\sigma(\varepsilon_r)_{60}}$$
 
 #### Camada 2 — Regressão em Nível Logarítmico (A Memória Estrutural)
 Mede o prêmio de risco acumulado (spread de nível) entre o VIX e o S&P 500:
+
 $$\ln(VIX_t) = \alpha_L + \beta_L \cdot \ln(US500_t) + \varepsilon_{L, t}$$
+
 $$Z_{log, t} = \frac{\varepsilon_{L, t} - \mu(\varepsilon_L)_{60}}{\sigma(\varepsilon_L)_{60}}$$
 
 #### Camada 3 — A Trava de Regime (*Regime Lock*)
