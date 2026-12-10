@@ -16,7 +16,7 @@ Na relação clássica entre o **S&P 500 (`US500`)** e o índice de volatilidade
 
 ### 1.2 A Solução: Modelo Híbrido de Dupla Camada com Trava de Regime (`ZScore_Log_Final`)
 
-Para resolver essa assimetria, este artigo propõe o desenvolvimento de um indicador de **cointegração dinâmica híbrida** em MQL5 [download aqui neste repositório] que combina duas regressões OLS móveis simultâneas — $N = (60, 90, 120)$ períodos, governadas por uma **Máquina de Estados (Trava de Regime)**:
+Para resolver essa assimetria, este artigo propõe o desenvolvimento de um indicador de **cointegração dinâmica híbrida** em MQL5 que combina duas regressões OLS móveis simultâneas — $N = (60, 90, 120)$ períodos, governadas por uma **Máquina de Estados (Trava de Regime)**:
 
 #### Camada 1 — Regressão em Retornos Logarítmicos (O Gatilho de Impulso)
 Mede a anomalia instantânea da elasticidade diária entre os ativos através de regressão e padronização (Z-score de 60 períodos) dos resíduos.
@@ -47,8 +47,8 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 | Elemento Visual | Variável no Código | Função Estatística e Leitura Operacional |
 | :--- | :--- | :--- |
-| **Linha Principal (Azul / Destaque)** | `ZScore_Log_Final` | **O Sinal Direcional e de Saída.** Representa o desvio estrutural acumulado entre VIX e S&P 500 com proteção da Trava de Regime. É ela que define a entrada ($\ge \pm 3.0\sigma$) e o alvo de encerramento ($\le \pm 0.5\sigma$). |
-| **Linha Secundária (Laranja / Fina)** | `ZScore_Retornos` | **O Detector de Choque Instantâneo.** Mostra a velocidade da distorção no pregão atual. Serve para confirmar se o rompimento de $\pm 3.0\sigma$ veio acompanhado de fluxo agudo de pânico ou complacência. |
+| **Linha Principal (Magenta / Destaque)** | `ZScore_Log_Final` | **O Sinal Direcional e de Saída.** Representa o desvio estrutural acumulado entre VIX e S&P 500 com proteção da Trava de Regime. É ela que define a entrada ($\ge \pm 3.0\sigma$) e o alvo de encerramento ($\le \pm 0.5\sigma$). |
+| **Linha Secundária (Azul / Fina)** | `ZScore_Retornos` | **O Detector de Choque Instantâneo.** Mostra a velocidade da distorção no pregão atual. Serve para confirmar se o rompimento de $\pm 3.0\sigma$ veio acompanhado de fluxo agudo de pânico ou complacência. |
 | **Bandas Extremas (`+3.0σ` e `-3.0σ`)** | `InpTriggerZ = 3.0` | **Limiares de Ativação de Regime.** Acima de `+3.0σ`, o VIX está estatisticamente caro demais frente ao S&P 500 (*Pânico*). Abaixo de `-3.0σ`, o VIX está barato demais (*Complacência*). |
 | **Zona Neutra (`+0.5σ` a `-0.5σ`)** | `InpExitZ = 0.5` | **Alvo de Reversão à Média (*Take Profit*).** Indica que o prêmio de volatilidade voltou ao equilíbrio histórico e a distorção foi arbitrada. |
 | **Linha Central (`0.0σ`)** | `ZeroLine` | **Eixo de Equilíbrio Estatístico.** Onde $\ln(VIX)$ corresponde exatamente ao valor previsto pela regressão sobre $\ln(US500)$. |
@@ -282,7 +282,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 ### Síntese Estrutural: O Gatilho em Tempo Real vs. O Regime de Gamma (`GEX`)
 
-Ao alinhar os **8 eventos do estudo** em sequência cronológica com o **4º painel de Net Gamma Exposure (`GEX`) dos *Market Makers***, observam-se três dinâmicas fundamentais:
+Ao alinhar os **8 eventos do estudo** em sequência cronológica com o **4º painel de Net Gamma Exposure (`GEX`) dos *Market Makers*** (veja mais sobre o GEX [aqui](https://www.insiderfinance.io/resources/the-ultimate-guide-to-gamma-exposure-gex)), observam-se três dinâmicas fundamentais:
 
 1. **O Primeiro Cruzamento (`1st Crossing +3,0σ`) Ocorre Durante a Queda, Não no Fundo:**
    * Em choques agudos (**Case 1 — Fev/2020**, **Case 4 — Ago/2024**, **Case 5 — Abr/2025** e **Case 6 — Nov/2026**), o indicador rompe `+3,0σ` no **início ou meio da liquidação** (ex.: `US500` em `3.227` e `VIX` em `19,9` em `24/02/2020`, muito antes da mínima de `2.226` e do pico de `70,3` do VIX).
