@@ -19,7 +19,7 @@ Como o MetaTrader 5 bloqueia requisições externas (`WebRequest`) dentro de ind
 
 ## 2. Fundamentos: O que é GEX e DIX?
 
-### Gamma Exposure (GEX)
+#### 2.1. Gamma Exposure (GEX)
 O **GEX** mede quanto os *Market Makers* (formadores de mercado de opções) precisam comprar ou vender do índice à vista (`SPX` / `US500`) para manter suas carteiras neutras (*Delta Hedging*) a cada variação de `1%` no preço:
 
 $$\text{GEX}_{\text{contrato}} = \Gamma \times \text{Open Interest} \times 100 \times \text{Spot}^2 \times 0,01$$
@@ -31,12 +31,40 @@ $$\text{GEX}_{\text{contrato}} = \Gamma \times \text{Open Interest} \times 100 \
   * Os *dealers* estão vendidos em Gama: **compram quando o mercado sobe** e **vendem quando o mercado cai**.
   * **Efeito prático:** Amplifica a volatilidade, gera movimentos direcionais explosivos (*trend days*) e aumenta o risco de *spikes* no VIX.
 
-### Dark Pool Index (DIX)
+#### 2.2. Dark Pool Index (DIX)
 O **DIX** (calculado pela SqueezeMetrics) mede o percentual do volume institucional executado fora das bolsas públicas (*Dark Pools*) que representa **compra líquida dos formadores de mercado**:
 * **Referência central:** **`45,0%`**.
 * Valores acima de `45%`–`48%` indicam forte acumulação institucional oculta; valores abaixo de `42%`–`44%` indicam apetite comprador fraco.
 
----
+#### 2.3. A Mecânica do *Delta Hedging* e o Artigo Fundador
+
+O conceito moderno de **Gamma Exposure (GEX)** aplicado à microestrutura do S&P 500 foi introduzido e formalizado no artigo-mãe da **SqueezeMetrics**, *"Gamma Exposure (GEX)"* (2017, atualizado em 2020), que demonstrou empiricamente como o rebalanceamento obrigatório das carteiras de opções dos *Market Makers* (formadores de mercado) explica a maior parte da variância e da reversão à média do índice à vista — linha de pesquisa consolidada também na literatura acadêmica por **Georgi Dimitrov (2021)** (*"Option Market Makers' Hedging and Stock Market Volatility"*).
+
+#### Como o *Dealer* opera na prática (Compra/Venda de Opções vs. Mercado à Vista)?
+O *Market Maker* (*Dealer*) não assume risco direcional: ele fornece liquidez vendendo ou comprando opções para fundos e investidores, e mantém sua carteira **Delta-Neutra ($\Delta_{\text{total}} = 0$)** operando o mercado à vista (`Spot` / contratos futuros `US500`) na direção oposta à variação do seu Delta:
+
+1. **Cenário 1 — O *Dealer* está *Long Gamma* (`+GEX`, ex.: comprou Calls ou Puts dos clientes):**
+   * **Quando o mercado SOBE ($\Delta S > 0$):** O Delta positivo do *Dealer* aumenta (ele ganha exposição comprada). Para zerar esse excesso e voltar a ficar neutro, o *Dealer* **VENDE futuros/spot** (`Sell SPOT`).
+   * **Quando o mercado CAI ($\Delta S < 0$):** O Delta do *Dealer* cai (ele fica menos comprado / mais vendido). Para neutralizar, o *Dealer* **COMPRA futuros/spot** (`Buy SPOT`).
+   * **Resultado:** O *Dealer* **vende na alta e compra na queda**, agindo como um amortecedor que comprime a volatilidade.
+
+2. **Cenário 2 — O *Dealer* está *Short Gamma* (`-GEX`, ex.: vendeu Puts de proteção ou Calls para os clientes):**
+   * **Quando o mercado CAI ($\Delta S < 0$):** As *Puts* vendidas pelo *Dealer* ganham Delta negativo rapidamente. Para cobrir essa perda acelerada, o *Dealer* é obrigado a **VENDER futuros/spot** (`Sell SPOT`) enquanto o mercado já está caindo.
+   * **Quando o mercado SOBE ($\Delta S > 0$):** As *Calls* vendidas (ou *Puts* que perdem valor) exigem que o *Dealer* **COMPRE futuros/spot** (`Buy SPOT`) enquanto o mercado já está subindo.
+   * **Resultado:** O *Dealer* **compra na alta e vende na queda**, alimentando movimentos direcionais explosivos em ambos os sentidos.
+
+<br>
+<div align="center">
+
+**Figura 1 — Matriz de Posicionamento do *Dealer*, Perfis de Payoff e Sinais das Gregas ($\Delta, \gamma, \nu, \theta$)**
+
+![Figura 1 — Matriz de Posicionamento do Dealer e Gregas](images_gex-dix/calls_puts.jpeg)
+
+<small><i><b>Legenda:</b> À esquerda, curvas de variação de Delta e Gama em função do preço à vista (Spot) para posições compradas (Long) e vendidas (Short) em Calls e Puts. À direita, matriz consolidada de sinais das quatro gregas principais e tabela de sensibilidade Vanna (efeito da variação da volatilidade implícita sobre o Delta e a direção obrigatória do hedge no mercado à vista).</i></small>
+</div>
+
+> **Leitura complementar da imagem (Efeito *Vanna*):** Além do preço (*Gamma*), a variação da volatilidade implícita ($\nu$) também força o *Dealer* a ajustar o *hedge*. Quando o mercado sobe e a volatilidade implícita cai ($\nu \searrow$), o Delta de *Puts OTM* vendidas pelo *Dealer* encolhe em direção a zero — obrigando-o a **recomprar futuros/spot (`Buy SPOT`)**, o que reforça ainda mais a sustentação de alta.
+
 
 ## 3. Guia de Instalação Passo a Passo
 
@@ -46,7 +74,7 @@ O **DIX** (calculado pela SqueezeMetrics) mede o percentual do volume institucio
 3. Marque a caixa **"Permitir WebRequest para as URLs listadas"**.
 4. Adicione exatamente as duas URLs abaixo (uma por linha):
    * `https://squeezemetrics.com`
-   * `https://cboe.com`
+   * `https://cdn.cboe.com`
 5. Clique em **OK**.
 
 ### Passo 2: Salvar e Compilar os Arquivos no MetaEditor
@@ -136,15 +164,27 @@ O **DIX** (calculado pela SqueezeMetrics) mede o percentual do volume institucio
 
 O indicador `Cboe_GEX_Chart` transforma a cadeia de opções do S&P 500 em um **mapa de liquidez e barreiras mecânicas**. Em vez de suporte e resistência subjetivos, essas linhas mostram onde os *Market Makers* são matematicamente obrigados a comprar ou vender contratos futuros para proteger suas posições.
 
-### 5.1. O Divisor de Águas: `Gamma Flip` (Linha Dourada Sólida)
-O **Gamma Flip** (ou *Zero-Gamma*) é o nível exato de preço onde o saldo acumulado de Gama vira de positivo para negativo. **Sempre comece sua análise olhando onde o preço atual está em relação a essa linha:**
+<br>
+<div align="center">
 
-* **Preço ACIMA do Gamma Flip (`Spot > Flip`):**
-  * **Comportamento do mercado:** Zona de estabilidade. Se o preço cair em direção ao *Gamma Flip*, os *dealers* compram índice para zerar o delta, segurando a queda. Se o preço subir, eles vendem, travando a alta.
-  * **Estratégia favorecida:** Compras em recuos (*buy the dip*) e vendas em resistências (*fade*), buscando retorno à média.
-* **Preço ABAIXO do Gamma Flip (`Spot < Flip`):**
-  * **Comportamento do mercado:** Zona de instabilidade. Quanto mais o preço cai, mais contratos os *dealers* são obrigados a vender para manter o *hedge*, empurrando o mercado ainda mais para baixo.
-  * **Estratégia favorecida:** Seguir rompimentos direcionais, reduzir tamanho de posição e evitar tentar "adivinhar fundo" antes de atingir a *Put Wall*.
+**Figura 2 — Ecossistema Visual GEX e DIX em Operação no MetaTrader 5 (`US500`, H4)**
+
+![Figura 2 — Ecossistema Visual GEX e DIX no MetaTrader 5](images_gex-dix/US500H4.png)
+
+<small><i><b>Legenda:</b> Captura de tela do terminal MetaTrader 5 exibindo os dois indicadores em execução simultânea sobre o ativo <code>US500</code> (gráfico de 4 horas). Na janela principal (<code>Cboe_GEX_Chart</code>), observam-se as linhas horizontais de níveis institucionais, o histograma horizontal de GEX por strike colado à escala de preços à direita e o painel de status no canto superior direito. Na subjanela inferior (<code>SqueezeMetrics_GEX_DIX</code>), apresentam-se o histograma diário histórico de GEX (barras verticais em azul e vermelho) e a curva normalizada do DIX (linha contínua em magenta).</i></small>
+
+</div>
+
+### 5.1. O Divisor de Águas: Gamma Flip (Linha Dourada Sólida) e os 4 Cenários de Fluxo
+
+O **Gamma Flip** (ou *Zero-Gamma*) é o nível de preço onde o saldo líquido de Gama dos *Dealers* cruza zero. Um erro comum é achar que **Gama Negativo (`-GEX`) significa apenas queda** — na realidade, estar em Gama Negativo significa que **o *Dealer* passa a empurrar o mercado a favor do movimento, tanto na compra quanto na venda**, porque seu Delta varia na direção errada para a proteção da carteira:
+
+| Regime Espacial | Direção do Mercado | Reação do Delta do *Dealer* | Ação Obrigatória no `Spot` | Efeito Prático no Gráfico (`US500`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Acima do `Gamma Flip`**<br>*(Regime `+GEX`)* | **Alta ($\uparrow$)** | Fica comprado demais ($\Delta +$) | **Vende `Spot`** | Freia a subida; ralis travam nas *Call Walls* (reversão à média). |
+| **Acima do `Gamma Flip`**<br>*(Regime `+GEX`)* | **Queda ($\downarrow$)** | Fica vendido demais ($\Delta -$) | **Compra `Spot`** | Absorve a queda; recuos até o *Gamma Flip* geram repiques compradores. |
+| **Abaixo do `Gamma Flip`**<br>*(Regime `-GEX`)* | **Queda ($\downarrow$)** | Perde Delta rapidamente ($\Delta -$) | **Vende `Spot`** | **Liquidação acelerada:** Cada queda força mais vendas do *Dealer*, ampliando candles de baixa. |
+| **Abaixo do `Gamma Flip`**<br>*(Regime `-GEX`)* | **Alta ($\uparrow$)** | Fica descoberto na alta ($\Delta -$) | **Compra `Spot`** | **Impulso comprador (*Short Squeeze*):** Mesmo em regime `-GEX`, se o preço sobe (ex.: após defesa na *Put Wall*), o *Dealer* é forçado a **comprar `Spot`** para cobrir o Delta das *Calls* vendidas, acelerando a alta de volta rumo ao *Gamma Flip*. |
 
 ---
 
