@@ -227,7 +227,7 @@ Enquanto o `Cboe_GEX_Chart` mostra a fotografia detalhada dos *strikes* de curto
 * **Transição de Cor (Virada de Regime):** Quando uma sequência longa de barras azuis vira para vermelha (ou vice-versa), sinaliza mudança estrutural no posicionamento dos fundos e *dealers*.
 
 ### 6.2. Linha Magenta do `DIX` (Dark Pool Index)
-Com o parâmetro `normalizar_dix = true` (padrão), a linha azul é centralizada no patamar institucional de **`45,0%`** (que corresponde ao nível `0,0` da subjanela):
+Com o parâmetro `normalizar_dix = true` (padrão), a linha magenta é centralizada no patamar institucional de **`45,0%`** (que corresponde ao nível `0,0` da subjanela):
 
 | Leitura Visual da Linha Magenta (`DIX`) | Significado Institucional | Combinação com o GEX |
 | :--- | :--- | :--- |
