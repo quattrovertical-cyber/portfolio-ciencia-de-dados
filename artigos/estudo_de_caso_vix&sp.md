@@ -342,6 +342,10 @@ Na versão `v5.30`, o congelamento binário foi substituído por um sistema fís
 
 <br>
 
+![Comparativo Case 4: Trava Fixa Binária (v5.10) vs. Trava Elástica MMA-02 (v5.30)](./images/images_vixsp/comparativo_case4_v510_vs_v530.jpeg)
+
+<br>
+
 ## 4. Referências Bibliográficas e Metodológicas
 
 1. **Engle, R. F., & Granger, C. W. J. (1987).** *Co-integration and Error Correction: Representation, Estimation, and Testing*. Econometrica, 55(2), 251–276. *(Fundamentação econométrica para regressão de séries não-estacionárias em nível e análise de estacionariedade dos resíduos).*
