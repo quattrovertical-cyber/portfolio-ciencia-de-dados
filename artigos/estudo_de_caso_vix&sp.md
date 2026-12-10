@@ -302,9 +302,13 @@ Na versão `v5.30`, o congelamento binário foi substituído por um sistema fís
 
 3. **Inércia com Amortecimento Crítico ($c_t$):** A média ($\tilde{\mu}_t$) e o desvio-padrão ($\tilde{\sigma}_t$) passam a se mover com inércia e amortecimento crítico ($c_t = 2\sqrt{k_t}$), eliminando oscilações e *overshoot*:
 
-   $$v_{\mu, t} = v_{\mu, t-1} + k_t(\mu_t - \tilde{\mu}_{t-1}) - c_t v_{\mu, t-1}, \qquad \tilde{\mu}_t = \tilde{\mu}_{t-1} + v_{\mu, t}$$
+   $$
+   v_{\mu, t} = v_{\mu, t-1} + k_t(\mu_t - \tilde{\mu}_{t-1}) - c_t v_{\mu, t-1}, \qquad \tilde{\mu}_t = \tilde{\mu}_{t-1} + v_{\mu, t}
+   $$
 
-   $$v_{\sigma, t} = v_{\sigma, t-1} + k_t(\sigma_t - \tilde{\sigma}_{t-1}) - c_t v_{\sigma, t-1}, \qquad \tilde{\sigma}_t = \max\left(10^{-12},\; \tilde{\sigma}_{t-1} + v_{\sigma, t}\right)$$
+   $$
+   v_{\sigma, t} = v_{\sigma, t-1} + k_t(\sigma_t - \tilde{\sigma}_{t-1}) - c_t v_{\sigma, t-1}, \qquad \tilde{\sigma}_t = \max\left(10^{-12},\; \tilde{\sigma}_{t-1} + v_{\sigma, t}\right)
+   $$
 
 ### A3. Efeito Prático no Gráfico e Comparação entre Versões
 
