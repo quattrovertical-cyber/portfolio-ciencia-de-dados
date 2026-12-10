@@ -301,12 +301,46 @@ Quer testar a engenharia por trás deste estudo diretamente no seu terminal? O c
 
 ![Indicador ZScore_Residuo_Final no MetaTrader 5](./images_vixsp/chart_mt5.png)
 
-👉 **[Acessar e baixar o código MQL5 no Algo Forge (`zScore_daily_Prop_v4.mq5`)](https://forge.mql5.io/matheusbanos/mql5/src/branch/main/indicators/zScore_daily_Prop_v4.mq5)**
+👉 **[Acessar o repositório dos indicadores MQL5 no Algo Forge (pasta zscore_daily)](https://forge.mql5.io/matheusbanos/mql5/src/branch/main/zscore_daily)**
 
 * **Principais recursos já implementados no script:**
   * Cálculo simultâneo das duas camadas (*Nível Log* + *Retornos*) com ajuste automático de pregões por *timeframe* (`M15`, `H1`, `H4`, `D1`).
   * Parâmetros configuráveis de janela (`30`, `60`, `90` ou `120` dias) e limiar de ativação da trava (`nivel_trava = 3.0σ`).
   * Painel dinâmico no canto superior direito exibindo o Z-Score atual, inclinação ($\beta$), intercepto ($\alpha$) e coeficiente de determinação ($R^2$) de cada regressão.
+
+## APÊNDICE-A:
+### Nota de Revisão Metodológica (v5.30, 10-12-26): Evolução da Trava Fixa para a Trava Elástica (MMA-02)
+
+Para manter a reprodutibilidade histórica deste estudo, o repositório agora disponibiliza duas versões do indicador na pasta `zscore_daily`: a implementação original com trava binária (`zScore_daily_Prop_trava-fixa_v5.10.mq5`) e a evolução com trava contínua (`zScore_daily_Prop_trava-elastica_v5.30.mq5`).
+
+### A1. Por Que Substituir a Trava Fixa?
+
+Na versão `v5.10`, a **Trava Fixa** operava como uma chave binária (`ON/OFF`): ao cruzar $\pm 3.0\sigma$, congelava instantaneamente a média ($\mu_L$) e o desvio-padrão ($\sigma_L$) pré-choque até o retorno a $\pm 0.5\sigma$. Embora protegesse a escala contra contaminação pelo pânico, esse bloqueio rígido gerava duas limitações práticas:
+* **Descontinuidade na destrava:** O retorno ao modo móvel em $\pm 0.5\sigma$ produzia um degrau abrupto na curva caso a janela móvel já tivesse se deslocado durante uma crise longa.
+* **Rigidez binária:** Choques intermediários próximos a $2.5\sigma$ não recebiam nenhuma proteção de inércia, enquanto choques acima de $3.0\sigma$ sofriam congelamento total imediato.
+
+### A2. Como Funciona a Trava Elástica (Modelo Físico MMA-02)
+
+Na versão `v5.30`, o congelamento binário foi substituído por um sistema físico **Massa-Mola-Amortecedor criticamente amortecido (MMA-02)** em tempo constante $O(1)$:
+
+1. **Regressão Linear Móvel Contínua (OLS):** Os parâmetros $\alpha_{L,t}$ e $\beta_{L,t}$ continuam sendo atualizados a cada barra via somas deslizantes, mantendo o resíduo $\varepsilon_{L,t}$ sempre ajustado à elasticidade corrente entre US500 e VIX.
+2. **Rigidez Elástica Variável ($k_t$):** Conforme a razão de estresse $r_t$ se aproxima do nível de referência (`nivel_trava` = $3.0\sigma$), a constante de mola $k_t$ reduz suavemente entre `mma_k_max` ($0.080$) e `mma_k_min` ($0.002$) segundo o expoente de curvatura $p$ (`mma_expoente` = $2.0$):
+   $$r_t = \min\left(1.0,\; \frac{\vert Z_{log, raw} \vert}{\text{nivel\_trava}}\right), \qquad k_t = k_{min} + (k_{max} - k_{min}) \cdot (1 - r_t)^p$$
+3. **Inércia com Amortecimento Crítico ($c_t$):** A média ($\tilde{\mu}_t$) e o desvio-padrão ($\tilde{\sigma}_t$) passam a se mover com inércia e amortecimento crítico ($c_t = 2\sqrt{k_t}$), eliminando oscilações e *overshoot*:
+   $$v_{\mu, t} = v_{\mu, t-1} + k_t(\mu_t - \tilde{\mu}_{t-1}) - c_t v_{\mu, t-1}, \qquad \tilde{\mu}_t = \tilde{\mu}_{t-1} + v_{\mu, t}$$
+   $$v_{\sigma, t} = v_{\sigma, t-1} + k_t(\sigma_t - \tilde{\sigma}_{t-1}) - c_t v_{\sigma, t-1}, \qquad \tilde{\sigma}_t = \max\left(10^{-12},\; \tilde{\sigma}_{t-1} + v_{\sigma, t}\right)$$
+
+### A3. Efeito Prático no Gráfico e Comparação entre Versões
+
+| Característica | Trava Fixa (`v5.10`) | Trava Elástica MMA-02 (`v5.30`) |
+| :--- | :--- | :--- |
+| **Mecanismo de Atuação** | Chave binária (`ON` em $\ge 3.0\sigma$, `OFF` em $\le 0.5\sigma$). | Contínuo e proporcional ao nível de estresse ($r_t \in [0, 1]$). |
+| **Em Regime Calmo ($r_t \to 0$)** | Segue a janela móvel sem filtro. | Alta rigidez ($k_t \approx 0.080$), acompanhando a janela móvel sem atraso perceptível. |
+| **Durante Choque Agudo ($r_t \to 1$)** | Congelamento total instantâneo ($\mu_{lock}, \sigma_{lock}$). | Baixa rigidez ($k_t \to 0.002$), conferindo alta inércia para impedir a contaminação pelo pânico. |
+| **Transição de Saída** | Degrau discreto ao cruzar $\pm 0.5\sigma$. | Recuperação suave e sem saltos artificiais conforme o resíduo normaliza. |
+| **Alinhamento com GEX** | Excelente para gatilhos pontuais. | Mais aderente à transição gradual de volta ao regime de **Gamma Positivo (+GEX)**. |
+
+<br>
 
 ## 4. Referências Bibliográficas e Metodológicas
 
