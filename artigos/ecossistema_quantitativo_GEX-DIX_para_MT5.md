@@ -55,13 +55,11 @@ O *Market Maker* (*Dealer*) não assume risco direcional: ele fornece liquidez v
 
 <br>
 <div align="center">
-
-**Figura 1 — Matriz de Posicionamento do *Dealer*, Perfis de Payoff e Sinais das Gregas ($\Delta, \gamma, \nu, \theta$)**
-
-![Figura 1 — Matriz de Posicionamento do Dealer e Gregas](images_gex-dix/calls_puts.jpeg)
-
+<b>Figura 1 — Matriz de Posicionamento do <i>Dealer</i> e Gregas (&Delta;, &gamma;, &nu;, &theta;)</b><br>
+<img src="images_gex-dix/calls_puts.jpeg" alt="Figura 1"><br>
 <small><i><b>Legenda:</b> À esquerda, curvas de variação de Delta e Gama em função do preço à vista (Spot) para posições compradas (Long) e vendidas (Short) em Calls e Puts. À direita, matriz consolidada de sinais das quatro gregas principais e tabela de sensibilidade Vanna (efeito da variação da volatilidade implícita sobre o Delta e a direção obrigatória do hedge no mercado à vista).</i></small>
 </div>
+<br>
 
 > **Leitura complementar da imagem (Efeito *Vanna*):** Além do preço (*Gamma*), a variação da volatilidade implícita ($\nu$) também força o *Dealer* a ajustar o *hedge*. Quando o mercado sobe e a volatilidade implícita cai ($\nu \searrow$), o Delta de *Puts OTM* vendidas pelo *Dealer* encolhe em direção a zero — obrigando-o a **recomprar futuros/spot (`Buy SPOT`)**, o que reforça ainda mais a sustentação de alta.
 
@@ -154,7 +152,7 @@ O *Market Maker* (*Dealer*) não assume risco direcional: ele fornece liquidez v
 | :--- | :---: | :--- |
 | `nome_arquivo` | `"SqueezeMetrics_DIX.csv"` | Nome do CSV histórico lido de `Common\Files`. |
 | `normalizar_dix` | `true` | Quando `true`, subtrai `45,0%` do `DIX` para centralizá-lo na linha `0,0` do histograma de `GEX`, permitindo ler ambos na mesma escala sem achatar as barras. Quando `false`, plota o percentual bruto (`40%` a `55%`). |
-| `escala_dix` | `1.0` | Multiplicador visual da amplitude da linha azul do `DIX` (aumente para `1.5` ou `2.0` se quiser destacar mais as oscilações do *Dark Pool*). |
+| `escala_dix` | `1.0` | Multiplicador visual da amplitude da linha do `DIX` (aumente para `1.5` ou `2.0` se quiser destacar mais as oscilações do *Dark Pool*). |
 | `mostrar_painel` | `true` | Exibe o painel zero-flicker no canto superior direito da subjanela com o regime, GEX líquido, DIX bruto, preço de referência SPX e data do último pregão. |
 | `recarregar_minutos` | `15` | Intervalo de verificação de novas atualizações no CSV local. |
 
@@ -166,14 +164,13 @@ O indicador `Cboe_GEX_Chart` transforma a cadeia de opções do S&P 500 em um **
 
 <br>
 <div align="center">
-
-**Figura 2 — Ecossistema Visual GEX e DIX em Operação no MetaTrader 5 (`US500`, H4)**
-
-![Figura 2 — Ecossistema Visual GEX e DIX no MetaTrader 5](images_gex-dix/US500H4.png)
-
-<small><i><b>Legenda:</b> Captura de tela do terminal MetaTrader 5 exibindo os dois indicadores em execução simultânea sobre o ativo <code>US500</code> (gráfico de 4 horas). Na janela principal (<code>Cboe_GEX_Chart</code>), observam-se as linhas horizontais de níveis institucionais, o histograma horizontal de GEX por strike colado à escala de preços à direita e o painel de status no canto superior direito. Na subjanela inferior (<code>SqueezeMetrics_GEX_DIX</code>), apresentam-se o histograma diário histórico de GEX (barras verticais em azul e vermelho) e a curva normalizada do DIX (linha contínua em magenta).</i></small>
-
+<b>Figura 2 — Ecossistema Visual GEX e DIX em Operação no MetaTrader 5 (US500, H4)</b><br>
+<img src="images_gex-dix/US500H4.png" alt="Figura 2"><br>
+<small><i><b>Legenda:</b> Captura de tela do terminal MetaTrader 5 exibindo os dois indicadores em execução simultânea sobre o ativo <code>US500</code> (gráfico de 4 horas). Na janela principal (<code>Cboe_GEX_Chart</code>), observam-se as linhas horizontais de níveis institucionais, o histograma horizontal de GEX por strike colado à escala de preços à direita e o painel de status no canto superior direito. Na subjanela inferior (<code>SqueezeMetrics_GEX_DIX</code>), apresentam-se o histograma diário histórico de GEX (barras verticais em azul e vermelho) e a curva normalizada do DIX (linha contínua em magenta)</i></small>
 </div>
+<br>
+
+> **Nota Visual sobre Sobreposição de Níveis:** Na **Figura 2**, observa-se no painel superior direito que tanto a **Call Wall 2 (Tática)** quanto a **Put Wall 2 (Tática)** convergiram para o mesmo strike (`7250.00`), assim como o **Magneto** e o **Vol Trigger (HVL)** coincidiram em `7100.00`. Nessas situações de confluência, as linhas tracejadas ficam visualmente sobrepostas no gráfico, prevalecendo a cor do último objeto renderizado naquela coordenada.
 
 ### 5.1. O Divisor de Águas: Gamma Flip (Linha Dourada Sólida) e os 4 Cenários de Fluxo
 
@@ -224,15 +221,15 @@ As barras horizontais coladas na escala de preços da direita mostram o **saldo 
 
 Enquanto o `Cboe_GEX_Chart` mostra a fotografia detalhada dos *strikes* de curto prazo sobre os candles, o `SqueezeMetrics_GEX_DIX` mostra o **filme histórico diário desde 2011**, permitindo validar como o S&P 500 se comportou em cada regime passado.
 
-### 6.1. Histograma do GEX (Barras Verdes e Vermelhas)
-* **Barras Verdes (`GEX > 0`):** Regime estrutural de baixa volatilidade realizada. Quedas costumam ser rasas e absorvidas rapidamente.
+### 6.1. Histograma do GEX (Barras Azuis e Vermelhas)
+* **Barras Azuis (`GEX > 0`):** Regime estrutural de baixa volatilidade realizada. Quedas costumam ser rasas e absorvidas rapidamente.
 * **Barras Vermelhas (`GEX < 0`):** Regime de estresse e expansão de amplitude. Crises, correções agudas e fortes ralis de *short squeeze* ocorrem majoritariamente dentro de sequências de barras vermelhas.
-* **Transição de Cor (Virada de Regime):** Quando uma sequência longa de barras verdes vira para vermelha (ou vice-versa), sinaliza mudança estrutural no posicionamento dos fundos e *dealers*.
+* **Transição de Cor (Virada de Regime):** Quando uma sequência longa de barras azuis vira para vermelha (ou vice-versa), sinaliza mudança estrutural no posicionamento dos fundos e *dealers*.
 
-### 6.2. Linha Azul do `DIX` (Dark Pool Index)
+### 6.2. Linha Magenta do `DIX` (Dark Pool Index)
 Com o parâmetro `normalizar_dix = true` (padrão), a linha azul é centralizada no patamar institucional de **`45,0%`** (que corresponde ao nível `0,0` da subjanela):
 
-| Leitura Visual da Linha Azul (`DIX`) | Significado Institucional | Combinação com o GEX |
+| Leitura Visual da Linha Magenta (`DIX`) | Significado Institucional | Combinação com o GEX |
 | :--- | :--- | :--- |
 | **Acima de `0,0` (`DIX > 45%`)** | Institucionais estão **comprando ativamente** ações nos *Dark Pools* (acumulação silenciosa). | **Preço caindo + GEX negativo + DIX subindo acima de `46%–48%`:** Forte sinal de absorção institucional preparando um fundo de reversão. |
 | **Abaixo de `0,0` (`DIX < 45%`)** | Fluxo comprador institucional fraco ou distribuição. | **Preço subindo + DIX caindo abaixo de `43%`:** Alta frágil com pouca sustentação institucional por trás. |
@@ -247,7 +244,7 @@ Com o parâmetro `normalizar_dix = true` (padrão), a linha azul é centralizada
 ## 7. Checklist Operacional Rápido (Antes de Abrir Posição)
 
 1. **Verifique o Regime Macro (`SqueezeMetrics`):**
-   * O `GEX` diário está **Positivo (Verde)** ou **Negativo (Vermelho)**?
+   * O `GEX` diário está **Positivo (Azul)** ou **Negativo (Vermelho)**?
    * O `DIX` está acima de **`45%`** (acumulação) ou abaixo (distribuição)?
 2. **Localize o Preço frente ao `Gamma Flip` (`Cboe Chart`):**
    * **Acima do `Gamma Flip`:** Priorize operações de retorno à média (compras perto da `Put Wall 2` / `HVL` e vendas perto da `Call Wall 2`).
