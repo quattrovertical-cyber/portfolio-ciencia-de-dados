@@ -58,7 +58,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 ### Case 1: O Choque Sistêmico da COVID-19 (Fevereiro – Abril de 2020)
 
 <p align="center">
-  <img src="./images_vixsp/case1.jpeg" alt="Case 1 - Choque Sistêmico COVID-19" width="560" />
+  <img src="./images/images_vixsp/case1.jpeg" alt="Case 1 - Choque Sistêmico COVID-19" width="560" />
 </p>
 
 * **Onde estavam os ativos:**
@@ -85,7 +85,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 ### Case 2: O Choque Inflacionário e Início do Aperto do Fed (Janeiro – Fevereiro de 2022)
 
 <p align="center">
-  <img src="./images_vixsp/case2.jpeg" alt="Case 2 - Choque Inflacionário Fed" width="560" />
+  <img src="./images/images_vixsp/case2.jpeg" alt="Case 2 - Choque Inflacionário Fed" width="560" />
 </p>
 
 * **Onde estavam os ativos:**
@@ -112,7 +112,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 ### Case 3: A Crise Bancária Regional dos EUA — SVB e Signature Bank (Março de 2023)
 
 <p align="center">
-  <img src="./images_vixsp/case3.jpeg" alt="Case 3 - Crise Bancária SVB 2023" width="560" />
+  <img src="./images/images_vixsp/case3.jpeg" alt="Case 3 - Crise Bancária SVB 2023" width="560" />
 </p>
 
 * **Onde estavam os ativos:**
@@ -139,7 +139,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 ### Case 4: O Desmonte do Carry Trade do Iene e o Choque do BoJ (Agosto de 2024)
 
 <p align="center">
-  <img src="./images_vixsp/case4.jpeg" alt="Case 4 - Carry Trade Iene 2024" width="560" />
+  <img src="./images/images_vixsp/case4.jpeg" alt="Case 4 - Carry Trade Iene 2024" width="560" />
 </p>
 
 * **Onde estavam os ativos:**
@@ -166,7 +166,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 ### Case 5: O Choque Tarifário do "Liberation Day" e a Retaliação Comercial (Abril – Maio de 2025)
 
 <p align="center">
-  <img src="./images_vixsp/case5.jpeg" alt="Case 5 - Choque Tarifário Liberation Day 2025" width="560" />
+  <img src="./images/images_vixsp/case5.jpeg" alt="Case 5 - Choque Tarifário Liberation Day 2025" width="560" />
 </p>
 
 * **Onde estavam os ativos:**
@@ -193,7 +193,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 ### Case 6: O Choque de Semicondutores e Liquidação em Tecnologia (Novembro de 2026)
 
 <p align="center">
-  <img src="./images_vixsp/case6.jpeg" alt="Case 6 - Choque Semicondutores Novembro 2026" width="560" />
+  <img src="./images/images_vixsp/case6.jpeg" alt="Case 6 - Choque Semicondutores Novembro 2026" width="560" />
 </p>
 
 * **Onde estavam os ativos:**
@@ -220,7 +220,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 ### Case 7: Regime de Baixíssima Volatilidade e Rali Contínuo (Maio – Julho de 2024)
 
 <p align="center">
-  <img src="./images_vixsp/case7.jpeg" alt="Case 7 - Baixíssima Volatilidade 2024" width="560" />
+  <img src="./images/images_vixsp/case7.jpeg" alt="Case 7 - Baixíssima Volatilidade 2024" width="560" />
 </p>
 
 * **Onde estavam os ativos:**
@@ -245,7 +245,7 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 ### Case 8: Regime Normal de Mercado — VIX entre 15 e 20 com S&P 500 em Tendência (Outubro – Dezembro de 2021)
 
 <p align="center">
-  <img src="./images_vixsp/case8.jpeg" alt="Case 8 - Regime Normal de Mercado 2021" width="560" />
+  <img src="./images/images_vixsp/case8.jpeg" alt="Case 8 - Regime Normal de Mercado 2021" width="560" />
 </p>
 
 * **Onde estavam os ativos:**
@@ -271,11 +271,11 @@ No painel do indicador no MetaTrader 5, cada elemento visual cumpre uma função
 
 **Parte 1 (2020–2023):** Case 1 (COVID — Fev/2020), Case 8 (Regime Normal — Out–Dez/2021), Case 2 (Choque Fed — Jan/2022) e Case 3 (Crise SVB — Mar/2023).
 
-![Visão Consolidada Parte 1 (2020-2023) com Escalas Individuais e GEX](./images_vixsp/consolidated_gex_part1_2020_2023.jpeg)
+![Visão Consolidada Parte 1 (2020-2023) com Escalas Individuais e GEX](./images/images_vixsp/consolidated_gex_part1_2020_2023.jpeg)
 
 **Parte 2 (2024–2026):** Case 7 (Baixa Volatilidade — Mai–Jul/2024), Case 4 (Carry Trade Iene — Ago/2024), Case 5 (Tarifas — Abr/2025) e Case 6 (Choque Tech — Nov/2026).
 
-![Visão Consolidada Parte 2 (2024-2026) com Escalas Individuais e GEX](./images_vixsp/consolidated_gex_part2_2024_2026.jpeg)
+![Visão Consolidada Parte 2 (2024-2026) com Escalas Individuais e GEX](./images/images_vixsp/consolidated_gex_part2_2024_2026.jpeg)
 
 > **Nota Metodológica (Controle de Viés de Retrovisor / *Look-Ahead Bias*):**
 > Os oito recortes acima são **estudos de caso ilustrativos de regime** organizados em ordem cronológica estrita (`2020–2026`), condensando as janelas intermediárias (linhas verticais com quebra de escala `//`). As linhas tracejadas verticais **não representam fundos de mercado acertados *a posteriori***, mas sim o **primeiro cruzamento em tempo real (`1st Crossing >= +3,0σ`)** do *Z-Score Log* durante o desenvolvimento de cada choque — evidenciando o *drawdown* (calor) intermediário enfrentado antes da estabilização. Este painel ilustra a mecânica estrutural do indicador frente ao *Gamma Exposure* (`GEX`), não substituindo um *backtest walk-forward* contínuo sobre toda a série histórica.
@@ -299,7 +299,7 @@ Ao alinhar os **8 eventos do estudo** em sequência cronológica com o **4º pai
 
 Quer testar a engenharia por trás deste estudo diretamente no seu terminal? O código-fonte completo do indicador **`ZScore_Residuo_Final.mq5`** — implementado com atualização incremental em tempo constante **$O(1)$**, painel estatístico em tempo real ($\beta$, $\alpha$ e $R^2$) e a **Trava de Regime** — está disponível gratuitamente para estudo e replicação no meu repo do MQL5:
 
-![Indicador ZScore_Residuo_Final no MetaTrader 5](./images_vixsp/chart_mt5.png)
+![Indicador ZScore_Residuo_Final no MetaTrader 5](./images/images_vixsp/chart_mt5.png)
 
 👉 **[Acessar o repositório dos indicadores MQL5 no Algo Forge (pasta zscore_daily)](https://forge.mql5.io/matheusbanos/mql5/src/branch/main/zscore_daily)**
 

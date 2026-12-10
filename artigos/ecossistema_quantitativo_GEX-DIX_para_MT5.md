@@ -56,7 +56,7 @@ O *Market Maker* (*Dealer*) não assume risco direcional: ele fornece liquidez v
 <br>
 <div align="center">
 <b>Figura 1 — Matriz de Posicionamento do <i>Dealer</i> e Gregas (&Delta;, &gamma;, &nu;, &theta;)</b><br>
-<img src="images_gex-dix/calls_puts.jpeg" alt="Figura 1"><br>
+<img src="images/images_gex-dix/calls_puts.jpeg" alt="Figura 1"><br>
 <small><i><b>Legenda:</b> À esquerda, curvas de variação de Delta e Gama em função do preço à vista (Spot) para posições compradas (Long) e vendidas (Short) em Calls e Puts. À direita, matriz consolidada de sinais das quatro gregas principais e tabela de sensibilidade Vanna (efeito da variação da volatilidade implícita sobre o Delta e a direção obrigatória do hedge no mercado à vista).</i></small>
 </div>
 <br>
@@ -165,7 +165,7 @@ O indicador `Cboe_GEX_Chart` transforma a cadeia de opções do S&P 500 em um **
 <br>
 <div align="center">
 <b>Figura 2 — Ecossistema Visual GEX e DIX em Operação no MetaTrader 5 (US500, H4)</b><br>
-<img src="images_gex-dix/US500H4.png" alt="Figura 2"><br>
+<img src="images/images_gex-dix/US500H4.png"><br>
 <small><i><b>Legenda:</b> Captura de tela do terminal MetaTrader 5 exibindo os dois indicadores em execução simultânea sobre o ativo <code>US500</code> (gráfico de 4 horas). Na janela principal (<code>Cboe_GEX_Chart</code>), observam-se as linhas horizontais de níveis institucionais, o histograma horizontal de GEX por strike colado à escala de preços à direita e o painel de status no canto superior direito. Na subjanela inferior (<code>SqueezeMetrics_GEX_DIX</code>), apresentam-se o histograma diário histórico de GEX (barras verticais em azul e vermelho) e a curva normalizada do DIX (linha contínua em magenta)</i></small>
 </div>
 <br>
