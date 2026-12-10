@@ -290,15 +290,20 @@ Na versão `v5.10`, a **Trava Fixa** operava como uma chave binária (`ON/OFF`):
 - **Descontinuidade na destrava:** O retorno ao modo móvel em $\pm 0.5\sigma$ produzia um degrau abrupto na curva caso a janela móvel já tivesse se deslocado durante uma crise longa.
 - **Rigidez binária:** Choques intermediários logo abaixo do gatilho (próximos a $1.8\sigma$) não recebiam nenhuma proteção de inércia, enquanto qualquer rompimento acima de $\pm 2.0\sigma$ sofria congelamento total imediato.
 
+
 ### A2. Como Funciona a Trava Elástica (Modelo Físico MMA-02)
 
 Na versão `v5.30`, o congelamento binário foi substituído por um sistema físico **Massa-Mola-Amortecedor criticamente amortecido (MMA-02)** em tempo constante $O(1)$:
 
 1. **Regressão Linear Móvel Contínua (OLS):** Os parâmetros $\alpha_{L,t}$ e $\beta_{L,t}$ continuam sendo atualizados a cada barra via somas deslizantes, mantendo o resíduo $\varepsilon_{L,t}$ sempre ajustado à elasticidade corrente entre US500 e VIX.
 2. **Rigidez Elástica Variável ($k_t$):** Conforme a razão de estresse $r_t$ se aproxima do nível de referência (`nivel_trava` = $2.0\sigma$), a constante de mola $k_t$ reduz suavemente entre `mma_k_max` ($0.080$) e `mma_k_min` ($0.002$) segundo o expoente de curvatura $p$ (`mma_expoente` = $2.0$):
-   $$r_t = \min\left(1.0,\; \frac{\vert Z_{log, raw} \vert}{\text{nivel\_trava}}\right), \qquad k_t = k_{min} + (k_{max} - k_{min}) \cdot (1 - r_t)^p$$
+
+   $$r_t = \min\left(1.0,\; \frac{|Z_{\text{log, raw}}|}{Z_{\text{trava}}}\right), \qquad k_t = k_{\min} + (k_{\max} - k_{\min}) \cdot (1 - r_t)^p$$
+
 3. **Inércia com Amortecimento Crítico ($c_t$):** A média ($\tilde{\mu}_t$) e o desvio-padrão ($\tilde{\sigma}_t$) passam a se mover com inércia e amortecimento crítico ($c_t = 2\sqrt{k_t}$), eliminando oscilações e *overshoot*:
+
    $$v_{\mu, t} = v_{\mu, t-1} + k_t(\mu_t - \tilde{\mu}_{t-1}) - c_t v_{\mu, t-1}, \qquad \tilde{\mu}_t = \tilde{\mu}_{t-1} + v_{\mu, t}$$
+
    $$v_{\sigma, t} = v_{\sigma, t-1} + k_t(\sigma_t - \tilde{\sigma}_{t-1}) - c_t v_{\sigma, t-1}, \qquad \tilde{\sigma}_t = \max\left(10^{-12},\; \tilde{\sigma}_{t-1} + v_{\sigma, t}\right)$$
 
 ### A3. Efeito Prático no Gráfico e Comparação entre Versões
