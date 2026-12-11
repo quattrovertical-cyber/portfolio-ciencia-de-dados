@@ -380,3 +380,18 @@ Todas as métricas são calculadas em tempo real, antes do armazenamento do dado
 | **IV ATM (%)** | Média da volatilidade implícita no intervalo $S \pm 1.5\%$ | Termômetro histórico da volatilidade implícita no dinheiro. |
 
 <br>
+
+## 6. Referências e Fontes de Dados
+
+### Bases de Dados e APIs
+* **DoltHub — Cadeia Histórica de Opções (`post-no-preference/options`):** Base comunitária utilizada para extração histórica diária de gregas e volatilidade implícita do `SPY`. Disponível em: [https://dolthub.com](https://dolthub.com)
+* **DoltHub — Histórico de Ações (`post-no-preference/stocks`):** Base complementar de séries históricas OHLCV avaliada durante o desacoplamento das consultas SQL. Disponível em: [https://dolthub.com](https://dolthub.com)
+* **Yahoo Finance (`yfinance`):** Fonte utilizada para mapeamento rápido do calendário de pregões úteis e preços nominais de fechamento (*Spot*) do `SPY`. Disponível em: [https://pypi.org](https://pypi.org)
+
+### Fundamentação Teórica e Microestrutura de Opções
+* **Black, F., & Scholes, M. (1973):** *The Pricing of Options and Corporate Liabilities*. Journal of Political Economy, 81(3), 637–654. (Base analítica para derivação de $d_1$, $d_2$, Vanna e Charm).
+* **SqueezeMetrics (2017–2020):** *The Implied Order Book* & *Gamma Exposure (GEX) Whitepapers*. (Metodologia de referência para posicionamento líquido de *Market Makers*, *Gamma Flip* e exposição nocional por variação percentual). Disponível em: [https://squeezemetrics.com](https://squeezemetrics.com)
+
+### Stack Tecnológica e Automação
+* **GitHub Actions Documentation:** Orquestração de workflows agendados (`cron`) e integração contínua para persistência automatizada em repositórios Git. Disponível em: [https://github.com](https://github.com)
+* **SciPy (`scipy.stats.norm`):** Implementação numérica da função densidade de probabilidade normal padrão utilizada no cálculo das gregas de 2ª e 3ª ordem. Disponível em: [https://scipy.org](https://scipy.org)
