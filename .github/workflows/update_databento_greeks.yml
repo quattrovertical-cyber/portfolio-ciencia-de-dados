@@ -39,13 +39,13 @@ jobs:
           DATABENTO_API_KEY: ${{ secrets.DATABENTO_API_KEY }}
           DAYS_BACK: ${{ github.event.inputs.days_back || '1' }}
         run: |
-          python build_databento_greeks.py
+          python projeto_databento_greeks/src/build_databento_greeks.py
 
       - name: Commit e Push do CSV atualizado
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
-          git add projeto_databento_greeks/spy_greeks_history.csv
+          git add projeto_databento_greeks/data/spy_greeks_history.csv
           if git diff --staged --quiet; then
             echo "Nenhuma atualização nova no CSV hoje."
           else
