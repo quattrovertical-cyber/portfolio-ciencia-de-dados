@@ -1,11 +1,11 @@
 # --------------------------------------------------------------------------------
 # Título:       Pipeline Quantitativo de Exposições Históricas de Opções (SPY)
-# Descrição:    Gera localmente a grade de contratos OCC ativos (<=60d, +-12% spot)
-#               e extrai apenas a janela de fechamento do schema 'statistics' no
-#               Databento OPRA (OI + Settlement/Close), calculando IV e exposições
-#               agregadas (Net GEX, DEX, VEX, Vanna, Charm, Gamma Flip, Call Wall,
-#               Put Wall e IV ATM).
-# Versão Atual: 1.5.1
+# Descrição:    Gera localmente a grade enxuta de contratos OCC ativos (<=90d,
+#               strikes $1/$5 em +-15% spot) e extrai o dia completo do schema
+#               'statistics' no Databento OPRA (OI da abertura + Settlement/Close),
+#               calculando IV e exposições agregadas (Net GEX, DEX, VEX, Vanna,
+#               Charm, Gamma Flip, Call Wall, Put Wall e IV ATM).
+# Versão Atual: 1.6.0
 # Data:         11/12/2026
 # --------------------------------------------------------------------------------
 # Histórico de Versões:
@@ -22,7 +22,10 @@
 # - v1.5.0 (11/12/2026): Tentativa de pré-filtragem via symbology.resolve e
 #                        recorte de janela de fechamento (20:30-00:00 UTC).
 # - v1.5.1 (11/12/2026): Substituição do symbology.resolve (422 no OPRA) por
-#                        geração determinística local da grade OCC (<=60d, +-12%).
+#                        geração determinística local da grade OCC.
+# - v1.6.0 (11/12/2026): Grade OCC otimizada (<=14d diários + sextas até 90d,
+#                        strikes $1/$5) com janela diária completa para unir OI
+#                        e preços, mantendo custo diário na faixa de centavos.
 # --------------------------------------------------------------------------------
 
 from datetime import timedelta
@@ -51,13 +54,17 @@ def parse_occ_symbols(symbols: pd.Series) -> pd.DataFrame:
 
 def get_filtered_symbols(client: db.Historical, day_str: str, spot_price: float) -> list:
     base_dt = pd.to_datetime(day_str)
-    # Gera todos os dias úteis nos próximos 60 dias (cobre 0DTE, semanais e mensais)
-    exp_dates = pd.bdate_range(start=base_dt + timedelta(days=1), end=base_dt + timedelta(days=60))
+    # Próximos 14 dias úteis (diárias/semanais) + sextas-feiras até 90 dias
+    daily_exps = pd.bdate_range(start=base_dt + timedelta(days=1), end=base_dt + timedelta(days=14))
+    weekly_exps = pd.date_range(start=base_dt + timedelta(days=15), end=base_dt + timedelta(days=90), freq="W-FRI")
+    exp_dates = daily_exps.union(weekly_exps)
 
-    # Strikes inteiros de US$ 1 dentro de +-12% do preço Spot atual
-    low_k = int(np.floor(spot_price * 0.88))
-    high_k = int(np.ceil(spot_price * 1.12))
-    strikes = range(low_k, high_k + 1)
+    # Strikes de US$ 1 dentro de +-6% do Spot, e de US$ 5 entre 6% e 15%
+    s_int = int(round(spot_price))
+    near_k = list(range(int(s_int * 0.94), int(s_int * 1.06) + 1))
+    far_low = [k for k in range(int(s_int * 0.85), int(s_int * 0.94)) if k % 5 == 0]
+    far_high = [k for k in range(int(s_int * 1.06) + 1, int(s_int * 1.15) + 1) if k % 5 == 0]
+    strikes = sorted(set(far_low + near_k + far_high))
 
     symbols = []
     for dt in exp_dates:
@@ -74,8 +81,7 @@ def fetch_opra_statistics(client: db.Historical, day_str: str, spot_price: float
     if not filtered_symbols:
         return pd.DataFrame()
 
-    start_ts = f"{day_str}T20:30:00"
-    end_ts = (pd.to_datetime(day_str) + timedelta(days=1)).strftime("%Y-%m-%dT00:00:00")
+    next_day = (pd.to_datetime(day_str) + timedelta(days=1)).strftime("%Y-%m-%d")
     chunks = [filtered_symbols[i : i + 2000] for i in range(0, len(filtered_symbols), 2000)]
 
     total_cost = sum(
@@ -84,12 +90,12 @@ def fetch_opra_statistics(client: db.Historical, day_str: str, spot_price: float
             symbols=chunk,
             stype_in="raw_symbol",
             schema="statistics",
-            start=start_ts,
-            end=end_ts,
+            start=day_str,
+            end=next_day,
         )
         for chunk in chunks
     )
-    print(f"[{day_str}] {len(filtered_symbols)} contratos | Custo: US$ {total_cost:.4f}", flush=True)
+    print(f"[{day_str}] Spot={spot_price:.2f} | {len(filtered_symbols)} contratos | Custo: US$ {total_cost:.4f}", flush=True)
     if total_cost > MAX_COST_USD:
         raise RuntimeError(f"Abortado: custo US$ {total_cost:.4f} excede trava de US$ {MAX_COST_USD:.2f}.")
 
@@ -100,8 +106,8 @@ def fetch_opra_statistics(client: db.Historical, day_str: str, spot_price: float
             symbols=chunk,
             stype_in="raw_symbol",
             schema="statistics",
-            start=start_ts,
-            end=end_ts,
+            start=day_str,
+            end=next_day,
         )
         dfs.append(data.to_df(map_symbols=True).reset_index())
 
@@ -142,13 +148,14 @@ def process_day(client: db.Historical, day_str: str, spot_price: float):
         .rename(columns={"quantity": "oi"})
     )
 
-    px_df = df_stats[df_stats["stat_type"].isin([3, 11]) & (df_stats["price"] > 0)].copy()
-    px_df["prio"] = np.where(px_df["stat_type"] == 3, 1, 2)
+    px_df = df_stats[df_stats["price"].notna() & (df_stats["price"] > 0)].copy()
+    px_df["prio"] = np.where(px_df["stat_type"] == 3, 1, np.where(px_df["stat_type"] == 11, 2, 3))
     px = (
         px_df.sort_values("prio")
         .drop_duplicates("symbol", keep="first")[["symbol", "price"]]
         .rename(columns={"price": "opt_price"})
     )
+    print(f"[{day_str}] OI rows: {len(oi)} | PX rows: {len(px)} | stat_types: {df_stats['stat_type'].unique().tolist()}", flush=True)
 
     df = oi.merge(px, on="symbol")
     parsed = parse_occ_symbols(df["symbol"])
