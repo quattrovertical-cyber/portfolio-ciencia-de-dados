@@ -9,7 +9,7 @@ from scipy.stats import norm
 BASE_AV   = "https://alphavantage.co"
 API_URL   = BASE_AV + "/query"
 API_KEY   = os.environ.get("ALPHA_VANTAGE_KEY", "")
-CSV_PATH  = "projeto_dolthub_greeks/data/spy_greeks_history.csv"
+CSV_PATH  = "projeto_alphavantage_greeks/data/spy_greeks_history.csv"
 SYMBOL    = "SPY"
 RISK_FREE = 0.045
 MAX_CALLS = 24
