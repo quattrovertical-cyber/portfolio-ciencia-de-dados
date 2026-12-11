@@ -138,7 +138,11 @@ def main():
     spy_close = spy_hist["Close"].squeeze()
     valid_days = [d.strftime("%Y-%m-%d") for d in spy_close.index][-DAYS_BACK:]
 
-    existing_df = pd.read_csv(CSV_PATH) if os.path.exists(CSV_PATH) and os.path.getsize(CSV_PATH) > 0 else pd.DataFrame()
+    try:
+        existing_df = pd.read_csv(CSV_PATH)
+    except (FileNotFoundError, pd.errors.EmptyDataError):
+        existing_df = pd.DataFrame()
+
     processed_dates = set(existing_df["date"].astype(str)) if not existing_df.empty else set()
 
     new_rows = []
