@@ -8,7 +8,7 @@ from datetime import datetime, date
 
 API_OPTIONS = "https://dolthub.com"
 API_STOCKS  = "https://dolthub.com"
-CSV_PATH    = "data/spy_greeks_history.csv"
+CSV_PATH    = "projeto_dolthub_greeks/data/spy_greeks_history.csv"
 SYMBOL      = "SPY"
 RISK_FREE   = 0.045
 

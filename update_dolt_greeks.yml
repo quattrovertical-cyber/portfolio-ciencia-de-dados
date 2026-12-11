@@ -22,15 +22,16 @@ jobs:
           python-version: '3.11'
 
       - name: Instalar bibliotecas
-        run: pip install -r requirements.txt
+        run: pip install -r dolthub_greeks/requirements.txt
 
       - name: Extrair e calcular GEX, DEX, VEX, Vanna e Charm
-        run: python scripts/build_dolt_greeks.py
+        run: python dolthub_greeks/build_dolt_greeks.py
 
       - name: Salvar CSV atualizado no GitHub
         run: |
           git config --local user.email "actions@github.com"
           git config --local user.name "Quant Greeks Bot"
-          git add data/spy_greeks_history.csv
+          git add projeto_dolthub_greeks/data/spy_greeks_history.csv
           git commit -m "data: update SPY historical greeks" || exit 0
           git push
+
