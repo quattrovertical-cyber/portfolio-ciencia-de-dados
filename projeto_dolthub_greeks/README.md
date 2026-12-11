@@ -84,6 +84,8 @@ portfolio-ciencia-de-dados/
 └── projeto_dolthub_greeks/
     ├── requirements.txt              -> Dependências 
     ├── build_dolt_greeks.py          -> Motor ETL
+    ├── README.md                     -> Você está aqui (documento do projeto)
+    ├── images/                       -> Banco de imagens do projeto
     └── data/
         └── spy_greeks_history.csv    -> Banco de dados gerado
 ```
