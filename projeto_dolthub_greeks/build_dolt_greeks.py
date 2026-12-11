@@ -6,8 +6,8 @@ import pandas as pd
 from scipy.stats import norm
 from datetime import datetime, date
 
-API_OPTIONS = "https://dolthub.com"
-API_STOCKS  = "https://dolthub.com"
+API_OPTIONS = "https://dolthub.com/api/v1alpha1/post-no-preference/options/master"
+API_STOCKS  = "https://dolthub.com/api/v1alpha1/post-no-preference/stocks/master"
 CSV_PATH    = "projeto_dolthub_greeks/data/spy_greeks_history.csv"
 SYMBOL      = "SPY"
 RISK_FREE   = 0.045
