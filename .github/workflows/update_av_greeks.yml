@@ -21,16 +21,16 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r projeto_dolthub_greeks/requirements.txt
+        run: pip install -r projeto_alphavantage_greeks/requirements.txt
 
       - name: Run Alpha Vantage Greeks script
         env:
           ALPHA_VANTAGE_KEY: ${{ secrets.ALPHA_VANTAGE_KEY }}
-        run: python projeto_dolthub_greeks/build_av_greeks.py
+        run: python projeto_alphavantage_greeks/build_av_greeks.py
       - name: Commit CSV
         run: |
           git config --local user.email "actions@github.com"
           git config --local user.name "Quant Greeks Bot"
-          git add projeto_dolthub_greeks/data/spy_greeks_history.csv
+          git add projeto_alphavantage_greeks/data/spy_greeks_history.csv
           git commit -m "data: update SPY real OI greeks" || exit 0
           git push
