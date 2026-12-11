@@ -1,11 +1,11 @@
 # --------------------------------------------------------------------------------
 # Título:       Pipeline Quantitativo de Exposições Históricas de Opções (SPY)
-# Descrição:    Filtra contratos ativos via symbology.resolve gratuito (<=90d,
-#               +-15% spot) e extrai apenas a janela de fechamento do schema
-#               'statistics' no Databento OPRA (OI + Settlement/Close),
-#               calculando IV e exposições agregadas (Net GEX, DEX, VEX, Vanna,
-#               Charm, Gamma Flip, Call Wall, Put Wall e IV ATM).
-# Versão Atual: 1.5.0
+# Descrição:    Gera localmente a grade de contratos OCC ativos (<=60d, +-12% spot)
+#               e extrai apenas a janela de fechamento do schema 'statistics' no
+#               Databento OPRA (OI + Settlement/Close), calculando IV e exposições
+#               agregadas (Net GEX, DEX, VEX, Vanna, Charm, Gamma Flip, Call Wall,
+#               Put Wall e IV ATM).
+# Versão Atual: 1.5.1
 # Data:         11/12/2026
 # --------------------------------------------------------------------------------
 # Histórico de Versões:
@@ -19,9 +19,10 @@
 # - v1.3.0 (11/12/2026): Remoção do schema 'definition' via extração OCC.
 # - v1.4.0 (11/12/2026): Remoção do schema 'ohlcv-1d', usando apenas
 #                        'statistics' para OI e preço, e checagem de range.
-# - v1.5.0 (11/12/2026): Pré-filtragem gratuita via symbology.resolve (<=90d,
-#                        +-15% spot) e recorte de janela de fechamento (20:30-00:00
-#                        UTC), reduzindo o custo diário em ~90%.
+# - v1.5.0 (11/12/2026): Tentativa de pré-filtragem via symbology.resolve e
+#                        recorte de janela de fechamento (20:30-00:00 UTC).
+# - v1.5.1 (11/12/2026): Substituição do symbology.resolve (422 no OPRA) por
+#                        geração determinística local da grade OCC (<=60d, +-12%).
 # --------------------------------------------------------------------------------
 
 from datetime import timedelta
@@ -49,27 +50,24 @@ def parse_occ_symbols(symbols: pd.Series) -> pd.DataFrame:
     )
 
 def get_filtered_symbols(client: db.Historical, day_str: str, spot_price: float) -> list:
-    res = client.symbology.resolve(
-        dataset="OPRA.PILLAR",
-        symbols=["SPY.OPT"],
-        stype_in="parent",
-        stype_out="raw_symbol",
-        start_date=day_str,
-    )
-    all_symbols = list(res.get("result", {}).keys())
-    if not all_symbols:
-        return []
+    base_dt = pd.to_datetime(day_str)
+    # Gera todos os dias úteis nos próximos 60 dias (cobre 0DTE, semanais e mensais)
+    exp_dates = pd.bdate_range(start=base_dt + timedelta(days=1), end=base_dt + timedelta(days=60))
 
-    s_series = pd.Series(all_symbols)
-    parsed = parse_occ_symbols(s_series)
-    days_to_exp = (parsed["expiration"] - pd.to_datetime(day_str)).dt.days
-    mask = (
-        (days_to_exp > 0)
-        & (days_to_exp <= 90)
-        & (parsed["strike_price"] >= spot_price * 0.85)
-        & (parsed["strike_price"] <= spot_price * 1.15)
-    )
-    return s_series[mask].tolist()
+    # Strikes inteiros de US$ 1 dentro de +-12% do preço Spot atual
+    low_k = int(np.floor(spot_price * 0.88))
+    high_k = int(np.ceil(spot_price * 1.12))
+    strikes = range(low_k, high_k + 1)
+
+    symbols = []
+    for dt in exp_dates:
+        yymmdd = dt.strftime("%y%m%d")
+        for k in strikes:
+            k_str = f"{k * 1000:08d}"
+            symbols.append(f"SPY   {yymmdd}C{k_str}")
+            symbols.append(f"SPY   {yymmdd}P{k_str}")
+
+    return symbols
 
 def fetch_opra_statistics(client: db.Historical, day_str: str, spot_price: float) -> pd.DataFrame:
     filtered_symbols = get_filtered_symbols(client, day_str, spot_price)
