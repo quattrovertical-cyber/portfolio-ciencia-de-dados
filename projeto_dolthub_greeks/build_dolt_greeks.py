@@ -3,29 +3,35 @@ import time
 import requests
 import numpy as np
 import pandas as pd
+import yfinance as yf
 from scipy.stats import norm
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
-BASE_DOLT   = "https://dolthub.com"
+BASE_DOLT   = "https://www.dolthub.com"
 API_OPTIONS = BASE_DOLT + "/api/v1alpha1/post-no-preference/options/master"
-API_STOCKS  = BASE_DOLT + "/api/v1alpha1/post-no-preference/stocks/master"
 CSV_PATH    = "projeto_dolthub_greeks/data/spy_greeks_history.csv"
 SYMBOL      = "SPY"
 RISK_FREE   = 0.045
 
-def query_dolt(api_url: str, sql: str) -> pd.DataFrame:
+def fetch_day_options(date_str: str) -> pd.DataFrame:
+    sql = (
+        f"SELECT expiration, strike, call_put, vol, delta, gamma, theta, vega "
+        f"FROM option_chain WHERE date = '{date_str}' AND act_symbol = '{SYMBOL}'"
+    )
     for tentativa in range(3):
         try:
-            resp = requests.get(api_url, params={"q": sql}, timeout=90)
+            resp = requests.get(API_OPTIONS, params={"q": sql}, timeout=25)
             resp.raise_for_status()
             data = resp.json()
-            if data.get("query_execution_status") != "Success":
-                raise RuntimeError(f"Erro SQL DoltHub: {data.get('query_execution_message')}")
-            return pd.DataFrame(data.get("rows", []))
-        except Exception as e:
-            if tentativa == 2:
-                raise
-            print(f"Aviso na consulta ({e}), tentando novamente ({tentativa + 1}/3)...")
-            time.sleep(3)
+            if data.get("query_execution_status") == "Success":
+                rows = data.get("rows", [])
+                if not rows:
+                    return pd.DataFrame()
+                df = pd.DataFrame(rows)
+                df["date"] = date_str
+                return df
+        except Exception:
+            time.sleep(1.5 * (tentativa + 1))
     return pd.DataFrame()
 
 def compute_day_metrics(df_day: pd.DataFrame, spot: float) -> dict:
@@ -85,6 +91,12 @@ def compute_day_metrics(df_day: pd.DataFrame, spot: float) -> dict:
         "atm_iv": round(atm_iv, 2)
     }
 
+def process_single_day(date_str: str, spot: float):
+    df_day = fetch_day_options(date_str)
+    if df_day.empty:
+        return None
+    return compute_day_metrics(df_day, spot)
+
 def main():
     os.makedirs(os.path.dirname(CSV_PATH), exist_ok=True)
     if os.path.exists(CSV_PATH):
@@ -94,52 +106,49 @@ def main():
         existing = pd.DataFrame()
         last_date = "2019-02-01"
 
-    print(f"Buscando pregões de {SYMBOL} na tabela leve stocks após {last_date}...")
-    df_spot = query_dolt(
-        API_STOCKS,
-        f"SELECT date, close FROM ohlcv WHERE act_symbol = '{SYMBOL}' AND date > '{last_date}' ORDER BY date ASC"
-    )
-    if df_spot.empty:
-        print("Nenhuma data nova encontrada.")
+    print(f"Baixando calendário e preços de {SYMBOL} via Yahoo Finance após {last_date}...")
+    hist = yf.download(SYMBOL, start=last_date, progress=False, auto_adjust=False)
+    if hist.empty:
+        print("Nenhum dado retornado pelo Yahoo Finance.")
         return
 
-    df_spot["close"] = pd.to_numeric(df_spot["close"], errors="coerce")
-    df_spot = df_spot.dropna(subset=["close"])
-    dates_list = df_spot["date"].tolist()
-    spot_map   = dict(zip(df_spot["date"], df_spot["close"]))
+    if isinstance(hist.columns, pd.MultiIndex):
+        close_series = hist["Close"][SYMBOL]
+    else:
+        close_series = hist["Close"]
 
-    print(f"Total de {len(dates_list)} pregões para processar.")
-    batch_size = 5
+    spot_map = {}
+    for idx, val in close_series.items():
+        d_str = idx.strftime("%Y-%m-%d")
+        if d_str > last_date and pd.notna(val) and float(val) > 0:
+            spot_map[d_str] = float(val)
 
-    for i in range(0, len(dates_list), batch_size):
-        batch = dates_list[i : i + batch_size]
-        d_start, d_end = batch[0], batch[-1]
-        print(f"Lote {d_start} -> {d_end} ({i + len(batch)}/{len(dates_list)})")
+    dates_list = sorted(spot_map.keys())
+    if not dates_list:
+        print("Nenhuma data nova para processar.")
+        return
 
-        sql = (
-            f"SELECT date, expiration, strike, call_put, vol, delta, gamma, theta, vega "
-            f"FROM option_chain WHERE act_symbol = '{SYMBOL}' AND date >= '{d_start}' AND date <= '{d_end}'"
-        )
-        df_batch = query_dolt(API_OPTIONS, sql)
-        if df_batch.empty:
-            continue
+    print(f"Total de {len(dates_list)} pregões para consultar no DoltHub (via chave primária)...")
+    chunk_size = 40
 
-        batch_records = []
-        for d_str, group in df_batch.groupby("date"):
-            spot = float(spot_map.get(d_str, 0.0))
-            if spot > 0:
-                rec = compute_day_metrics(group, spot)
+    for i in range(0, len(dates_list), chunk_size):
+        chunk = dates_list[i : i + chunk_size]
+        print(f"Bloco {chunk[0]} -> {chunk[-1]} ({i + len(chunk)}/{len(dates_list)})")
+        records = []
+
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            futures = {executor.submit(process_single_day, d, spot_map[d]): d for d in chunk}
+            for fut in as_completed(futures):
+                rec = fut.result()
                 if rec:
-                    batch_records.append(rec)
+                    records.append(rec)
 
-        if batch_records:
-            df_new   = pd.DataFrame(batch_records)
+        if records:
+            df_new   = pd.DataFrame(records)
             existing = pd.concat([existing, df_new], ignore_index=True).drop_duplicates(subset=["date"]).sort_values("date")
             existing.to_csv(CSV_PATH, index=False)
 
-        time.sleep(0.2)
-
-    print(f"Concluído com sucesso! Total histórico salvo: {len(existing)} pregões.")
+    print(f"Finalizado! Total de pregões salvos no CSV: {len(existing)}")
 
 if __name__ == "__main__":
     main()
