@@ -47,10 +47,14 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
-          git add projeto_databento_greeks/data/spy_greeks_history.csv
-          if git diff --staged --quiet; then
-            echo "Nenhuma atualização nova no CSV hoje."
+          if [ -f "projeto_databento_greeks/data/spy_greeks_history.csv" ]; then
+            git add projeto_databento_greeks/data/spy_greeks_history.csv
+            if git diff --staged --quiet; then
+              echo "Nenhuma atualização nova no CSV hoje."
+            else
+              git commit -m "data: atualiza exposições históricas SPY via Databento [skip ci]"
+              git push
+            fi
           else
-            git commit -m "data: atualiza exposições históricas SPY via Databento [skip ci]"
-            git push
+            echo "Arquivo CSV ainda não gerado."
           fi

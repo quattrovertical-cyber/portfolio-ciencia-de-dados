@@ -1,11 +1,11 @@
 # --------------------------------------------------------------------------------
 # Título:       Pipeline Quantitativo de Exposições Históricas de Opções (SPY)
-# Descrição:    Extrai exclusivamente o schema 'statistics' do OPRA via Databento
-#               (Open Interest + Settlement/Close Price com mapeamento OCC),
-#               calcula a Volatilidade Implícita (IV) e as exposições agregadas
-#               (Net GEX, Net DEX, Net VEX, Net Vanna, Net Charm, Gamma Flip,
-#               Call Wall, Put Wall e IV ATM) e atualiza o CSV histórico.
-# Versão Atual: 1.4.0
+# Descrição:    Filtra contratos ativos via symbology.resolve gratuito (<=90d,
+#               +-15% spot) e extrai apenas a janela de fechamento do schema
+#               'statistics' no Databento OPRA (OI + Settlement/Close),
+#               calculando IV e exposições agregadas (Net GEX, DEX, VEX, Vanna,
+#               Charm, Gamma Flip, Call Wall, Put Wall e IV ATM).
+# Versão Atual: 1.5.0
 # Data:         11/12/2026
 # --------------------------------------------------------------------------------
 # Histórico de Versões:
@@ -17,12 +17,14 @@
 # - v1.2.0 (11/12/2026): Otimização de performance com downloads paralelos
 #                        (ThreadPoolExecutor) e cálculo vetorial de IV.
 # - v1.3.0 (11/12/2026): Remoção do schema 'definition' via extração OCC.
-# - v1.4.0 (11/12/2026): Remoção do schema 'ohlcv-1d' (US$ 600/GB), usando
-#                        apenas 'statistics' (US$ 11/GB) para OI e preço,
-#                        correção do .sum().abs() e checagem de dataset_range.
+# - v1.4.0 (11/12/2026): Remoção do schema 'ohlcv-1d', usando apenas
+#                        'statistics' para OI e preço, e checagem de range.
+# - v1.5.0 (11/12/2026): Pré-filtragem gratuita via symbology.resolve (<=90d,
+#                        +-15% spot) e recorte de janela de fechamento (20:30-00:00
+#                        UTC), reduzindo o custo diário em ~90%.
 # --------------------------------------------------------------------------------
 
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 import os
 import databento as db
 import numpy as np
@@ -32,9 +34,8 @@ import yfinance as yf
 
 API_KEY = os.environ.get("DATABENTO_API_KEY")
 DAYS_BACK = int(os.environ.get("DAYS_BACK", "1"))
-MAX_COST_USD = 0.25  # Agora cada dia custa ~US$ 0.03 a US$ 0.05!
+MAX_COST_USD = 0.25
 CSV_PATH = os.path.join("data", "spy_greeks_history.csv")
-
 
 def parse_occ_symbols(symbols: pd.Series) -> pd.DataFrame:
     s = symbols.astype(str).str.strip()
@@ -47,30 +48,66 @@ def parse_occ_symbols(symbols: pd.Series) -> pd.DataFrame:
         index=symbols.index,
     )
 
-
-def fetch_opra_statistics(client: db.Historical, day_str: str):
-    next_day = (pd.to_datetime(day_str) + timedelta(days=1)).strftime("%Y-%m-%d")
-    cost = client.metadata.get_cost(
+def get_filtered_symbols(client: db.Historical, day_str: str, spot_price: float) -> list:
+    res = client.symbology.resolve(
         dataset="OPRA.PILLAR",
         symbols=["SPY.OPT"],
         stype_in="parent",
-        schema="statistics",
-        start=day_str,
-        end=next_day,
+        stype_out="raw_symbol",
+        start_date=day_str,
     )
-    print(f"[{day_str}] Custo estimado (statistics): US$ {cost:.4f}", flush=True)
-    if cost > MAX_COST_USD:
-        raise RuntimeError(f"Abortado: custo US$ {cost:.4f} excede trava de US$ {MAX_COST_USD:.2f}.")
+    all_symbols = list(res.get("result", {}).keys())
+    if not all_symbols:
+        return []
 
-    data = client.timeseries.get_range(
-        dataset="OPRA.PILLAR",
-        symbols=["SPY.OPT"],
-        stype_in="parent",
-        schema="statistics",
-        start=day_str,
-        end=next_day,
+    s_series = pd.Series(all_symbols)
+    parsed = parse_occ_symbols(s_series)
+    days_to_exp = (parsed["expiration"] - pd.to_datetime(day_str)).dt.days
+    mask = (
+        (days_to_exp > 0)
+        & (days_to_exp <= 90)
+        & (parsed["strike_price"] >= spot_price * 0.85)
+        & (parsed["strike_price"] <= spot_price * 1.15)
     )
-    return data.to_df(map_symbols=True).reset_index()
+    return s_series[mask].tolist()
+
+def fetch_opra_statistics(client: db.Historical, day_str: str, spot_price: float) -> pd.DataFrame:
+    filtered_symbols = get_filtered_symbols(client, day_str, spot_price)
+    if not filtered_symbols:
+        return pd.DataFrame()
+
+    start_ts = f"{day_str}T20:30:00"
+    end_ts = (pd.to_datetime(day_str) + timedelta(days=1)).strftime("%Y-%m-%dT00:00:00")
+    chunks = [filtered_symbols[i : i + 2000] for i in range(0, len(filtered_symbols), 2000)]
+
+    total_cost = sum(
+        client.metadata.get_cost(
+            dataset="OPRA.PILLAR",
+            symbols=chunk,
+            stype_in="raw_symbol",
+            schema="statistics",
+            start=start_ts,
+            end=end_ts,
+        )
+        for chunk in chunks
+    )
+    print(f"[{day_str}] {len(filtered_symbols)} contratos | Custo: US$ {total_cost:.4f}", flush=True)
+    if total_cost > MAX_COST_USD:
+        raise RuntimeError(f"Abortado: custo US$ {total_cost:.4f} excede trava de US$ {MAX_COST_USD:.2f}.")
+
+    dfs = []
+    for chunk in chunks:
+        data = client.timeseries.get_range(
+            dataset="OPRA.PILLAR",
+            symbols=chunk,
+            stype_in="raw_symbol",
+            schema="statistics",
+            start=start_ts,
+            end=end_ts,
+        )
+        dfs.append(data.to_df(map_symbols=True).reset_index())
+
+    return pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame()
 
 def vectorized_iv(prices, S, K, T, r, is_call, max_iter=12, tol=1e-5):
     sigma = np.full_like(prices, 0.25, dtype=np.float64)
@@ -94,14 +131,12 @@ def vectorized_iv(prices, S, K, T, r, is_call, max_iter=12, tol=1e-5):
 
     return np.where(np.abs(diff) < 0.05, sigma, np.nan)
 
-
 def process_day(client: db.Historical, day_str: str, spot_price: float):
-    df_stats = fetch_opra_statistics(client, day_str)
+    df_stats = fetch_opra_statistics(client, day_str, spot_price)
     if df_stats.empty:
         print(f"[{day_str}] Sem registros no schema statistics.", flush=True)
         return None
 
-    # stat_type == 9: Open Interest | stat_type in (3, 11, 1): Settlement / Close / Opening price
     oi = (
         df_stats[df_stats["stat_type"] == 9][["symbol", "quantity"]]
         .dropna(subset=["quantity"])
@@ -109,7 +144,6 @@ def process_day(client: db.Historical, day_str: str, spot_price: float):
         .rename(columns={"quantity": "oi"})
     )
 
-    # Prioriza Settlement (3) ou Close (11) na coluna 'price'
     px_df = df_stats[df_stats["stat_type"].isin([3, 11]) & (df_stats["price"] > 0)].copy()
     px_df["prio"] = np.where(px_df["stat_type"] == 3, 1, 2)
     px = (
@@ -127,7 +161,6 @@ def process_day(client: db.Historical, day_str: str, spot_price: float):
         (df["oi"] > 0)
         & (df["opt_price"] > 0.01)
         & (df["T"] > 0)
-        & (df["T"] <= 1.0)
         & (df["instrument_class"].isin(["C", "P"]))
     ].copy()
 
@@ -144,23 +177,11 @@ def process_day(client: db.Historical, day_str: str, spot_price: float):
 
     intrinsic = np.where(is_call, np.maximum(0.0, S - K), np.maximum(0.0, K - S))
     valid = P > intrinsic + 1e-3
-    df, K, T, P, is_call = (
-        df[valid].copy(),
-        K[valid],
-        T[valid],
-        P[valid],
-        is_call[valid],
-    )
+    df, K, T, P, is_call = df[valid].copy(), K[valid], T[valid], P[valid], is_call[valid]
 
     sig = vectorized_iv(P, S, K, T, r, is_call)
     ok = ~np.isnan(sig)
-    df, K, T, sig, is_call = (
-        df[ok].copy(),
-        K[ok],
-        T[ok],
-        sig[ok],
-        is_call[ok],
-    )
+    df, K, T, sig, is_call = df[ok].copy(), K[ok], T[ok], sig[ok], is_call[ok]
     df["iv"] = sig
 
     sqrtT = np.sqrt(T)
@@ -267,7 +288,6 @@ def main():
         out_df = out_df.sort_values("date").drop_duplicates("date")
         out_df.to_csv(CSV_PATH, index=False)
         print(f"CSV atualizado com {len(new_rows)} dia(s).", flush=True)
-
 
 if __name__ == "__main__":
     main()
