@@ -1,0 +1,36 @@
+name: Atualizar Historico SPY Greeks (Alpha Vantage)
+
+on:
+  schedule:
+    # Roda 1x por dia útil às 22:30 UTC (19:30 Brasília, após fechamento NY)
+    - cron: '30 22 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+jobs:
+  update-csv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r projeto_dolthub_greeks/requirements.txt
+
+      - name: Run Alpha Vantage Greeks script
+        env:
+          ALPHA_VANTAGE_KEY: ${{ secrets.ALPHA_VANTAGE_KEY }}
+        run: python projeto_dolthub_greeks/build_av_greeks.py
+      - name: Commit CSV
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "Quant Greeks Bot"
+          git add projeto_dolthub_greeks/data/spy_greeks_history.csv
+          git commit -m "data: update SPY real OI greeks" || exit 0
+          git push
