@@ -1,10 +1,9 @@
-name: Atualizar Histórico SPY Greeks (DoltHub)
+name: Atualizar Historico SPY Greeks
 
 on:
   schedule:
-    # Roda 2x por dia (14:00 UTC e 22:30 UTC - após fechamento NY) de Seg a Sex
     - cron: '0 14,22 * * 1-5'
-  workflow_dispatch: # Permite você clicar em "Run workflow" agora para gerar os 7 anos de histórico
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,21 +12,21 @@ jobs:
   update-csv:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar repositório
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configurar Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Instalar bibliotecas
+      - name: Install dependencies
         run: pip install -r projeto_dolthub_greeks/requirements.txt
 
-      - name: Extrair e calcular GEX, DEX, VEX, Vanna e Charm
-        run: python dolthub_greeks/build_dolt_greeks.py
+      - name: Run DoltHub Greeks script
+        run: python projeto_dolthub_greeks/build_dolt_greeks.py
 
-      - name: Salvar CSV atualizado no GitHub
+      - name: Commit CSV
         run: |
           git config --local user.email "actions@github.com"
           git config --local user.name "Quant Greeks Bot"
