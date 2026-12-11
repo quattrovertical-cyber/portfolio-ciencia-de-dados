@@ -34,4 +34,4 @@ jobs:
           git add projeto_dolthub_greeks/data/spy_greeks_history.csv
           git commit -m "data: update SPY historical greeks" || exit 0
           git push
-
+#v1
