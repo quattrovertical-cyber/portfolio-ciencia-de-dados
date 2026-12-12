@@ -1,5 +1,5 @@
-# --------------------------------------------------------------------------------
 # Título:       Pipeline Quantitativo de Exposições Históricas de Opções (SPY)
+# --------------------------------------------------------------------------------
 # Descrição:    Gera localmente a grade enxuta de contratos OCC ativos (<=90d,
 #               strikes $1/$5 em +-15% spot) e extrai o dia completo do schema
 #               'statistics' no Databento OPRA (OI da abertura + Settlement/Close),
