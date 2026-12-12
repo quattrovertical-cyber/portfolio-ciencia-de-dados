@@ -5,7 +5,7 @@
 #               'statistics' no Databento OPRA (OI da abertura + Settlement/Close),
 #               calculando IV e exposições agregadas (Net GEX, DEX, VEX, Vanna,
 #               Charm, Gamma Flip, Call Wall, Put Wall e IV ATM).
-# Versão Atual: 1.6.0
+# Versão Atual: 1.6.1
 # Data:         11/12/2026
 # --------------------------------------------------------------------------------
 # Histórico de Versões:
@@ -26,6 +26,8 @@
 # - v1.6.0 (11/12/2026): Grade OCC otimizada (<=14d diários + sextas até 90d,
 #                        strikes $1/$5) com janela diária completa para unir OI
 #                        e preços, mantendo custo diário na faixa de centavos.
+# - v1.6.1 (11/12/2026): Substituído o cálculo do Gamma Flip estático (cumsum)
+#                        pelo Zero-Gamma dinâmico via varredura em grade S*.
 # --------------------------------------------------------------------------------
 
 from datetime import timedelta
@@ -213,8 +215,24 @@ def process_day(client: db.Historical, day_str: str, spot_price: float):
     call_wall = calls.idxmax() if not calls.empty else S
     put_wall = puts.idxmax() if not puts.empty else S
 
-    cum_gex = df.groupby("strike_price")["gex"].sum().sort_index().cumsum()
-    gamma_flip = cum_gex.abs().idxmin() if not cum_gex.empty else S
+    # ------ rev 1.6.1.
+    # cum_gex = df.groupby("strike_price")["gex"].sum().sort_index().cumsum()
+    # gamma_flip = cum_gex.abs().idxmin() if not cum_gex.empty else S
+    # ------ inicio
+    s_grid = np.linspace(S * 0.85, S * 1.15, 100)
+    gex_curve = []
+    for s_val in s_grid:
+        d1_g = (np.log(s_val / K) + (r + 0.5 * sig**2) * T) / (sig * sqrtT)
+        gamma_g = norm.pdf(d1_g) / (s_val * sig * sqrtT)
+        gex_curve.append(np.sum(gamma_g * oi_mult * (s_val**2) * 0.01 * sign))
+    gex_curve = np.array(gex_curve)
+    zero_crossings = np.where(np.diff(np.sign(gex_curve)))[0]
+    if len(zero_crossings) > 0:
+        idx = zero_crossings[np.argmin(np.abs(s_grid[zero_crossings] - S))]
+        gamma_flip = s_grid[idx]
+    else:
+        gamma_flip = s_grid[np.argmin(np.abs(gex_curve))]
+    # ------ fim
 
     atm_df = df[(df["strike_price"] - S).abs() <= 2.0]
     iv_atm = atm_df["iv"].mean() if not atm_df.empty else np.nanmedian(sig)
