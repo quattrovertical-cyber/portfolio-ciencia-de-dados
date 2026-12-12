@@ -43,6 +43,14 @@ jobs:
         run: |
           python src/build_databento_greeks.py
 
+      - name: Backup do CSV como Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spy-greeks-csv-backup
+          path: projeto_databento_greeks/data/spy_greeks_history.csv
+          if-no-files-found: ignore
+
       - name: Commit e Push do CSV atualizado
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
@@ -53,6 +61,7 @@ jobs:
               echo "Nenhuma atualização nova no CSV hoje."
             else
               git commit -m "data: atualiza exposições históricas SPY via Databento [skip ci]"
+              git pull --rebase origin main
               git push
             fi
           else
