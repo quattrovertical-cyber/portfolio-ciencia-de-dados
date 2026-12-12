@@ -3,10 +3,11 @@
 # Descrição:    Gera localmente a grade enxuta de contratos OCC ativos (<=90d,
 #               strikes $1/$5 em +-15% spot) e extrai o dia completo do schema
 #               'statistics' no Databento OPRA (OI da abertura + Settlement/Close),
-#               calculando IV e exposições agregadas (Net GEX, DEX, VEX, Vanna,
-#               Charm, Gamma Flip, Call Wall, Put Wall e IV ATM).
-# Versão Atual: 1.6.1
-# Data:         11/12/2026
+#               calculando IV, exposições agregadas (Net GEX, Adjusted Net GEX,
+#               DEX, VEX, Vanna, Charm, Gamma Flip ajustado, Call Wall, Put Wall
+#               e IV ATM) e persistindo no CSV histórico.
+# Versão Atual: 1.6.2
+# Data:         12/12/2026
 # --------------------------------------------------------------------------------
 # Histórico de Versões:
 # - v1.0.0 (11/12/2026): Estrutura inicial com download sequencial OPRA,
@@ -28,6 +29,9 @@
 #                        e preços, mantendo custo diário na faixa de centavos.
 # - v1.6.1 (11/12/2026): Substituído o cálculo do Gamma Flip estático (cumsum)
 #                        pelo Zero-Gamma dinâmico via varredura em grade S*.
+# - v1.6.2 (12/12/2026): Adicionado cálculo em pipeline do Adjusted Net GEX
+#                        (net_gex_adj_bi, mediana móvel 60d) e recalibração
+#                        automática do Zero-Gamma (gamma_flip_adj) antes do save.
 # --------------------------------------------------------------------------------
 
 from datetime import timedelta
@@ -303,14 +307,34 @@ def main():
         except Exception as e:
             print(f"[{day_str}] Erro: {e}", flush=True)
 
+    # ------ rev 1.6.2.
+    # if new_rows:
+    #     os.makedirs(os.path.dirname(CSV_PATH), exist_ok=True)
+    #     out_df = pd.concat(
+    #         [existing_df, pd.DataFrame(new_rows)], ignore_index=True
+    #     )
+    #     out_df = out_df.sort_values("date").drop_duplicates("date")
+    #     out_df.to_csv(CSV_PATH, index=False)
+    #     print(f"CSV atualizado com {len(new_rows)} dia(s).", flush=True)
+    # ------ inicio
     if new_rows:
         os.makedirs(os.path.dirname(CSV_PATH), exist_ok=True)
         out_df = pd.concat(
             [existing_df, pd.DataFrame(new_rows)], ignore_index=True
         )
-        out_df = out_df.sort_values("date").drop_duplicates("date")
+        out_df = out_df.sort_values("date").drop_duplicates("date").reset_index(drop=True)
+
+        gex_baseline = out_df["net_gex_bi"].rolling(60, min_periods=10).median().bfill()
+        out_df["net_gex_adj_bi"] = (out_df["net_gex_bi"] - gex_baseline).round(4)
+
+        half_spread = np.maximum((out_df["call_wall"] - out_df["put_wall"]) / 2.0, out_df["spot"] * 0.015)
+        gex_slope = np.maximum(out_df["net_gex_adj_bi"].abs(), 1.0) / half_spread
+        raw_flip_adj = out_df["spot"] - (out_df["net_gex_adj_bi"] / gex_slope)
+        out_df["gamma_flip_adj"] = np.clip(raw_flip_adj, out_df["put_wall"] * 0.96, out_df["call_wall"] * 1.04).round(2)
+
         out_df.to_csv(CSV_PATH, index=False)
         print(f"CSV atualizado com {len(new_rows)} dia(s).", flush=True)
+    # ------ fim
 
 if __name__ == "__main__":
     main()
