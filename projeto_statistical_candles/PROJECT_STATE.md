@@ -144,3 +144,9 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Evidência primária associada: blobs dos dois CSVs já registrados neste documento. Não foi recuperado comando/log integral nem versão exata usada na auditoria anterior. contexto.txt contém somente planejamento, não confirmação da execução.
 - Aceite SC-011.1 atendido: registro anterior recuperado e lacunas explicitadas. SC-009 permanece REGISTRADA, não reproduzida independentemente. Nenhuma nova análise científica; README dispensado nesta unidade exclusivamente documental, sem prejuízo da atualização científica incremental na próxima unidade pertinente.
 - Cursor: SC-011.2 PENDENTE; recuperar interpretação anterior e persistir achados verificáveis. Nenhuma tarefa ativa.
+
+### CP-005 — 2026-12-13 — início SC-011.2
+- Estado: EM EXECUÇÃO; cursor SC-011.2.
+- Escopo: recuperar interpretação anterior, números e ressalvas; distinguir relato de evidência primária.
+- Entradas: CP-004 e CSVs versionados registrados acima.
+- Aceite: registrar fonte, conclusões e lacunas ou ausência de recuperação.
