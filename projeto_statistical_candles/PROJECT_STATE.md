@@ -1,9 +1,9 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-020; SC-011.6.4 concluída; documentação reconciliada; nenhuma tarefa científica ativa ou escrita científica pendente.
-- Cursor científico único: SC-011.6.5 PENDENTE — alternation_rate. SC-011.6: 4/8; SC-011: 5/6 unidades principais.
-- Próxima ação científica, após intervenção operacional: persistir início de SC-011.6.5 e agregar exclusivamente alternation_rate dos CSVs de CP-010/CP-015, sem recálculo.
+- Checkpoint científico: CP-021 (início); último fechamento CP-020; SC-011.6.5 ativa; nenhuma escrita científica pendente.
+- Cursor científico único: SC-011.6.5 EM EXECUÇÃO — alternation_rate. SC-011.6: 4/8; SC-011: 5/6 unidades principais.
+- Próxima ação científica: conferir blobs e agregar exclusivamente alternation_rate dos CSVs de CP-010/CP-015, sem recálculo.
 - Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
 - Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
 - Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente). Excluir movimentos nulos; taxa indefinida se menos de dois incrementos não nulos. Não exigir igualdade das diferenças pareadas e diferenças de médias marginais quando populações válidas divergem; registrar lacuna de contagem pareada no CSV.
@@ -12,7 +12,7 @@
 - Continuação: .6 max_positive_run_ratio; .7 max_negative_run_ratio; .8 reconciliação SC-011.6/SC-011 e status SC-009/010. Não iniciar SC-012 antes de fechar SC-011.
 - Governança: AGENTS.md. Histórico e backlog integral preservados abaixo; consultar apenas trechos pertinentes. Indicações anteriores de cursor são históricas.
 - Manutenção: atualizar este bloco no mesmo commit de cada mudança de estado/checkpoint neste arquivo. Se divergência com histórico, bloquear avanço e reconciliar.
-- Intervenção operacional de continuidade: teste de retomada em conversa nova APROVADO (registro operacional abaixo, após CP-020). Próxima ação autorizada: persistir início de SC-011.6.5; nenhuma análise científica iniciada no teste.
+- Intervenção operacional de continuidade: teste de retomada em conversa nova APROVADO (registro operacional abaixo, após CP-020). Intervenção encerrada; início científico CP-021.
 
 ## FIM DO CURSOR CANÔNICO
 
@@ -294,3 +294,7 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - APROVADO para recuperação documental: sessão iniciada apenas com pedido de continuidade, sem reconstrução de histórico pelo usuário. Leitura na branch main: AGENTS.md blob 43794ab927063f26546be5b3604bb1615081ca6a; PROJECT_STATE.md antes deste registro blob bc3d7d2031ac6cbc0191211d009dc9af4479ed27. Cursor comparado ao fechamento CP-020 e critérios CP-014/015; concordância de tarefa, dependências, entradas versionadas, critérios, restrições e ausência de escrita científica pendente.
 - Teste somente leitura até a aprovação; nenhuma análise, recálculo ou alteração de README, scripts ou dados. Blobs das entradas recuperados do cursor, não conferidos diretamente nos artefatos neste teste; conferência efetiva reservada à unidade científica. A primeira leitura retornou também histórico além do bloco solicitado; sem execução de instruções históricas. README dispensado por natureza operacional.
 - Checkpoint científico permanece CP-020; SC-011.6.5 PENDENTE. Próxima ação autorizada: persistir início da unidade e agregar exclusivamente alternation_rate conforme cursor, sem recálculo.
+
+### CP-021 — 2026-12-13 — início SC-011.6.5
+- EM EXECUÇÃO: exclusivamente alternation_rate; entradas e critérios CP-014/015 e cursor canônico; peso igual por réplica com mean_difference definida. Conferir blobs, chaves, cobertura, contagens e consistência aplicável a 1e-9; não impor igualdade de médias marginais quando populações válidas diferem. Registrar ausência de contagem pareada. Sem recálculo.
+- Próxima ação: ler e agregar programaticamente os CSVs versionados, conferir definição no script; persistir evidência antes do README.
