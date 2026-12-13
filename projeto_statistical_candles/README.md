@@ -375,15 +375,15 @@ As etapas já concluídas não precisam ser executadas novamente, salvo alteraç
 
 ## 9. Estado atual e marcador de continuidade
 
-**STATUS: INTEGRAÇÃO MULTIESCALA CONCLUÍDA E AUDITADA.**
+**STATUS: INTEGRAÇÃO MULTIESCALA E ANÁLISE DESCRITIVA CONCLUÍDAS.**
 
-Última etapa concluída: **integração das quatro classes de características**.
+Última etapa executada: **análise descritiva multiescala das 50 métricas**.
 
-Última auditoria: auditoria do dataset multiescala.
+Resultado da base integrada: 483.575 registros, 58 colunas, 50 métricas e cinco escalas.
 
-Resultado: **483.575 registros, 58 colunas, zero valores ausentes ou infinitos e alinhamento aprovado nas cinco escalas.**
+Resultado da análise descritiva: 250 combinações métrica × escala, sem falhas de execução. CSV e Parquet gerados e versionados no repositório.
 
-Classes concluídas:
+Classes e etapas concluídas:
 - [x] Ingestão dos dados M1.
 - [x] Construção das janelas multiescala.
 - [x] Construção dos índices.
@@ -394,20 +394,34 @@ Classes concluídas:
 - [x] Dinâmica.
 - [x] Integração das quatro classes em dataset multiescala.
 - [x] Auditoria do dataset integrado.
+- [x] Estatística descritiva das 50 métricas nas cinco escalas.
 
 ### PONTO EXATO DE RETOMADA
 
-**Último marco validado: dataset multiescala integrado e auditado.**
+**Último marco concluído: análise descritiva multiescala.**
 
-Arquivo: `statistical_candles/data/analysis/multiscale_features.parquet`.
+Base de entrada: `statistical_candles/data/analysis/multiscale_features.parquet`.
 
-Script: `src/analysis/build_multiscale_dataset.py`.
+Script: `src/analysis/compute_multiscale_descriptive.py`.
 
-Resultado da auditoria: 483.575 registros, 58 colunas, 50 métricas, 91.313 inícios comuns às cinco escalas, zero valores ausentes e zero infinitos. Correspondência de identificadores, datas e segmentos aprovada.
+Resultados:
+- `statistical_candles/data/analysis/descriptive/multiscale_descriptive.parquet`
+- `statistical_candles/data/analysis/descriptive/multiscale_descriptive.csv`
 
-**Não iniciar uma nova classe de características sem antes definir sua hipótese, justificar a necessidade das métricas e verificar sobreposição com as classes existentes.**
+A análise resume média, mediana, desvio-padrão, mínimo, máximo, quantis, assimetria, curtose e coeficiente de variação quando aplicável. O coeficiente de variação é calculado somente para métricas não negativas com média positiva.
 
-Próxima fase: análise descritiva integrada das métricas por escala e investigação de suas relações. Não iniciar correlações, testes inferenciais ou modelos antes de caracterizar as distribuições e considerar a dependência causada pelas janelas sobrepostas.
+**Próxima etapa: análise de invariância e escalonamento.**
+
+Investigar:
+1. Métricas estáveis entre escalas.
+2. Métricas que crescem proporcionalmente ao tamanho da janela.
+3. Métricas com crescimento não linear.
+4. Métricas que diminuem com a escala.
+5. Mudanças que podem ser explicadas pelo aumento do tamanho amostral.
+
+Antes de inferência, correlação ou modelos, investigar a distribuição dos extremos e distinguir efeitos de escala de efeitos amostrais.
+
+**Restrições metodológicas:** as janelas são sobrepostas e dependentes. Os resultados atuais são descritivos; não demonstram significância estatística, causalidade, fractalidade ou capacidade preditiva. Não tratar as 483.575 janelas como observações independentes.
 
 ---
 
@@ -482,3 +496,94 @@ Os 91.313 inícios comuns correspondem à quantidade de janelas M120 e possuem c
 A base integrada está pronta para análise descritiva. Isso não significa que as janelas sejam independentes: a sobreposição permanece e deverá ser considerada em inferência e validação.
 
 A próxima etapa deverá primeiro caracterizar a distribuição das métricas por escala e suas mudanças de magnitude. Comparações diretas de valores absolutos devem ser interpretadas com cuidado quando a métrica cresce mecanicamente com o tamanho da janela.
+
+
+---
+
+## 12. Análise descritiva multiescala
+
+### 12.1 Objetivo e execução
+
+Caracterizar a distribuição das 50 métricas integradas em cada uma das cinco escalas, antes de iniciar análises relacionais ou inferenciais.
+
+Script:
+- [compute_multiscale_descriptive.py](statistical_candles/src/analysis/compute_multiscale_descriptive.py)
+
+Entrada: `statistical_candles/data/analysis/multiscale_features.parquet`.
+
+Saídas:
+- [multiscale_descriptive.csv](statistical_candles/data/analysis/descriptive/multiscale_descriptive.csv)
+- [multiscale_descriptive.parquet](statistical_candles/data/analysis/descriptive/multiscale_descriptive.parquet)
+
+Execução, a partir de `statistical_candles/`:
+
+```powershell
+uv run python src/analysis/compute_multiscale_descriptive.py
+```
+
+### 12.2 Estatísticas calculadas
+
+Para cada métrica e escala:
+- Quantidade de observações.
+- Média e mediana.
+- Desvio-padrão amostral.
+- Mínimo e máximo.
+- Quantis de 5%, 25%, 50%, 75% e 95%.
+- Assimetria.
+- Curtose excedente.
+- Coeficiente de variação, somente quando a métrica é não negativa e possui média positiva.
+
+Resultado: 250 linhas, correspondentes a 50 métricas × cinco escalas. A execução foi concluída e os arquivos CSV e Parquet foram versionados no repositório.
+
+### 12.3 Achados descritivos iniciais
+
+**Estabilidade geométrica**
+
+| Métrica | M5 | M15 | M30 | M60 | M120 |
+|---|---:|---:|---:|---:|---:|
+| Proporção média do corpo | 46,81% | 46,17% | 45,94% | 45,61% | 46,18% |
+| Posição média do fechamento | 49,61% | 49,75% | 50,12% | 50,44% | 50,79% |
+
+As duas métricas apresentam variação relativamente pequena entre as escalas. É uma regularidade descritiva a investigar, não uma demonstração de invariância ou fractalidade.
+
+**Trajetória**
+
+| Métrica | M5 | M15 | M30 | M60 | M120 |
+|---|---:|---:|---:|---:|---:|
+| Distância percorrida média | 4,80 | 16,82 | 34,92 | 71,48 | 144,63 |
+| Eficiência direcional média | 0,513 | 0,272 | 0,190 | 0,133 | 0,096 |
+| Alternâncias médias | 1,48 | 6,44 | 13,88 | 28,76 | 58,53 |
+
+A distância percorrida cresce com o tamanho da janela. A eficiência direcional diminui, em parte pelo maior número de deslocamentos e pelo cancelamento entre movimentos positivos e negativos. As alternâncias também aumentam com o número de oportunidades de alternância disponíveis na janela.
+
+A distância média por deslocamento M1 permanece aproximadamente entre 1,20 e 1,22 ponto nas cinco escalas. Essa regularidade deve ser investigada levando em conta a construção das janelas e a dependência entre elas.
+
+**Distribuições e extremos**
+
+As métricas de amplitude, pavios e trajetória apresentam assimetria positiva e curtose elevada em diferentes escalas. Como exemplo, a curtose excedente de `amplitude_negative` é aproximadamente 108,01 no M5 e 37,62 no M120. A métrica de pavio inferior apresenta curtose especialmente elevada no M5.
+
+Esses resultados sugerem concentração de valores e presença de observações extremas. É necessário examinar a frequência de zeros, a distribuição dos valores e os extremos antes de atribuir significado ao fenômeno ou modificar as métricas.
+
+### 12.4 Limitações de interpretação
+
+- Médias e quantis descrevem as janelas observadas; não representam observações independentes.
+- A sobreposição entre janelas produz dependência estatística e deverá ser considerada em inferência e validação.
+- Métricas absolutas podem crescer mecanicamente com a quantidade de observações da janela.
+- Assimetria e curtose calculadas dentro de janelas pequenas são estimadores instáveis. A distribuição dessas estimativas entre janelas também depende do tamanho amostral de cada escala.
+- A estabilidade de uma média não prova invariância da distribuição completa.
+- Curtose elevada não deve levar à remoção automática de extremos.
+- Nenhum dos resultados desta etapa comprova fractalidade, causalidade ou capacidade preditiva.
+
+### 12.5 Próxima investigação: invariância e escalonamento
+
+A próxima análise deverá classificar as métricas conforme seu comportamento entre escalas:
+
+1. Estáveis entre escalas.
+2. Com crescimento aproximadamente proporcional ao tamanho da janela.
+3. Com crescimento não linear.
+4. Com redução conforme aumenta a escala.
+5. Com mudanças possivelmente explicadas pelo tamanho amostral.
+
+Também deverá investigar a distribuição dos extremos e separar efeitos mecânicos do tamanho da janela de possíveis propriedades estatísticas do processo de preços.
+
+Não iniciar correlações, testes inferenciais ou modelos preditivos antes dessa caracterização e de uma estratégia que respeite a dependência das janelas.
