@@ -1,15 +1,15 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-025; SC-011.6.7 EM EXECUÇÃO; SC-011.6.6 concluída; DOCUMENTAÇÃO PENDENTE de SC-011.6.7 (CP-025a).
-- Cursor científico único: SC-011.6.7 EM EXECUÇÃO — max_negative_run_ratio. SC-011.6: 6/8; SC-011: 5/6 unidades principais.
-- Próxima ação científica: publicar evidência CP-025a no README §14.12.10, verificar escrita e fechar SC-011.6.7.
+- Checkpoint científico: CP-026; SC-011.6.7 concluída; documentação reconciliada; nenhuma tarefa científica ativa ou escrita científica pendente.
+- Cursor científico único: SC-011.6.8 PENDENTE — reconciliação final SC-011.6/SC-011 e status SC-009/010. SC-011.6: 7/8; SC-011: 5/6 unidades principais.
+- Próxima ação científica: conferir documentação e lacunas conforme CP-014, reconciliar SC-011.6/SC-011 e status SC-009/010 sem repetir auditoria.
 - Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
 - Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
 - Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente); confirmar definição e população válida da métrica no script antes de exigir igualdade de médias. Preservar ressalva de contagem pareada ausente para alternância (CP-022).
 - Contexto intelectual: grupos limpos/contaminados são diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores. Não inferir causalidade, fractalidade, horizonte de memória ou previsão. median_difference é mediana das diferenças, não diferença de medianas (CP-014).
-- Registro científico: README §14.12.1–9; último fechamento §14.12.9, commit b4569bb4d7d1493c0c43f47fa80520f3c58484d8. Sem reprodução independente; SC-009/010 ainda REGISTRADAS.
-- Continuação: .8 reconciliação SC-011.6/SC-011 e status SC-009/010. Não iniciar SC-012 antes de fechar SC-011.
+- Registro científico: README §14.12.1–10; último fechamento §14.12.10, commit 23dc02d3fd8a3e9cefd1d5c3d534c755c6b19af2. Sem reprodução independente; SC-009/010 ainda REGISTRADAS.
+- Continuação: concluir .8 conforme critérios CP-014; avaliar lacunas e status SC-009/010. Não iniciar SC-012 antes de fechar SC-011.
 - Governança: AGENTS.md. Histórico e backlog integral preservados abaixo; consultar apenas trechos pertinentes. Indicações anteriores de cursor são históricas.
 - Manutenção: atualizar este bloco no mesmo commit de cada mudança de estado/checkpoint neste arquivo. Se divergência com histórico, bloquear avanço e reconciliar.
 - Intervenção operacional de continuidade: teste de retomada em conversa nova APROVADO (registro operacional abaixo, após CP-020). Intervenção encerrada; retomada científica confirmada.
@@ -410,3 +410,8 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 | 120 | M60 | 0.000008819 | 200 | -0.000404459 | 200 | 53 |
 | 120 | M120 | -0.000036166 | 200 | -0.000114162 | 200 | 58 |
 - M5 limpas negativas em todos os blocos; contaminadas negativas no bloco 5 e positivas nos demais, máximo no 120. Seis médias contaminadas positivas e 19 negativas. Grupos limpos esparsos (44 e 11 réplicas) e seleção limitam interpretação. Sem recálculo ou reprodução independente. Próxima ação: publicar matriz e ressalvas no README e conferir escrita.
+
+### CP-026 — SC-011.6.7 concluída
+- Aceite atendido conforme CP-025a, evidência persistida no commit 63ebadf1fb78ff6c3585b80b7ac6946c38c36241. 10.000 registros, 8.655 diferenças definidas, zero inconsistências nos critérios conferidos; resíduo máximo 1,000049e-12.
+- README §14.12.10 publicado e conferido, commit 23dc02d3fd8a3e9cefd1d5c3d534c755c6b19af2, blob e6ca3f2e851cdeafb7b56fdb7da01d01aa219ab2. Documentação reconciliada; sem recálculo, reprodução independente ou alteração de scripts/dados.
+- Cursor SC-011.6.8 PENDENTE: reconciliação final conforme CP-014, conferir documentação e lacunas sem repetir auditoria. SC-011.6: 7/8; SC-011: 5/6 unidades principais. Nenhuma tarefa ativa.
