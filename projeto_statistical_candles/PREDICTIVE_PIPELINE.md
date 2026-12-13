@@ -112,6 +112,17 @@ Execução 20261213T211923Z_667920f1, [report.json](statistical_candles/data/pre
 
 Próxima unidade: publicar executor de treino real inicial, conforme §0.5, com dataset aceito §0.7, MLP 50→16→30, tanh, SGD, taxa .01, 100 épocas, batch 128, seed 20261213; comparar quatro referências aprovadas em mesmas amostras por horizonte, treino [0,8000), diagnóstico [8000,10000), suporte integral e máscaras antes de operações com alvos; persistir parâmetros, perdas, previsões, métricas, contagens e identidades, com readback. Sem ajuste no diagnóstico, sem exposição de alvos a partir de 10000, sem WFO ou trading. Executor de mercado ainda não publicado nesta unidade de aceite. A situação vigente é definida exclusivamente pelo cursor.
 
+### 0.13. PRED-04R — executor de treinamento real publicado (2026-12-13)
+Executor [train_multihorizon_initial.py](statistical_candles/src/predictive/train_multihorizon_initial.py), commit 594abc084dcdc3d0527aa24bb362a52497512e0f, blob 65a8838da2157d11c2ada7635ebd22cad167c932. Reutiliza módulos aceitos sem alterá-los, incluindo reconstrução portátil dos verificadores sintéticos. Configuração §0.5 preservada. Confere SHA256 e blob do dataset, sete identidades LF/CRLF de dependências e hash do executor. Lê features com end_index<10000 e alvos separadamente por h, com target_index_h<10000 e eligible_h verdadeiro, antes da materialização; não materializa alvos longos fora do prefixo por causa de elegibilidade curta. Confere contagens prefixo §0.7, chaves, timestamps e suporte, seleciona treino/diagnóstico por suporte integral, registra purga por h. MLP usa união de linhas elegíveis em treino e máscaras individuais; quatro referências são ajustadas somente nas respectivas linhas de treino. Comparação em mesmas amostras por h/partição, sem reajuste diagnóstico. Exporta métricas completas §0.5, parâmetros, histórico de perda, previsões em formato longo (uma linha por janela/h elegível na partição, colunas de três modelos por tarefa), inversões de quantis entre horizontes adjacentes na interseção elegível, sem correção retrospectiva. Confere reconstrução portátil para todos os modelos, finitude, ordem dos quantis, contagens, identidades e readback exato. Execução serial, barras de progresso, nenhuma dependência nova.
+ 
+Critérios de aceite operacional: PASS dos quatro checks identity, causal_partitions, finite_fit_comparable_metrics_portable e artifact_readback; 100 perdas finitas, configuração e identidades corretas, suportes e contagens reconciliados, artefatos íntegros. Redução de perda e vantagem preditiva não são requisitos de aceite operacional em mercado; resultados negativos permanecem válidos e serão interpretados. Diagnóstico interno não é WFA confirmatório. Nenhuma seleção de arquitetura, calibração, limiar, W/S ou trading nesta execução.
+ 
+Na raiz do repositório:
+```powershell
+uv run --locked --all-packages python projeto_statistical_candles/statistical_candles/src/predictive/train_multihorizon_initial.py
+```
+Sincronizar pasta statistical_candles/data/predictive/pred04r_market/<run>/ com report.json, parameters.json, loss_history.json e predictions.parquet, inclusive relatório de FAIL se ocorrer. Código publicado e relido, sem execução remota ou evidência nova de mercado nesta intervenção.
+ 
 ---
 
 # Histórico — contrato escalar e evidências PRED-01–04
