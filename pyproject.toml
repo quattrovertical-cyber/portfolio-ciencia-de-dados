@@ -11,3 +11,9 @@ dependencies = [
     "scipy>=1.18.1",
     "yfinance>=1.8.0",
 ]
+
+[tool.uv.workspace]
+members = [
+    "projeto_statistical_candles/statistical_candles",
+    "projeto_statistical_candles/statistical_candles/statistical_candles",
+]
