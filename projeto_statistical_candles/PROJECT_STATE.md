@@ -178,3 +178,7 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - EM EXECUÇÃO; cursor SC-011.5. Escopo: resumir diferenças médias pareadas de distância por incremento por grupo/bloco/escala, peso igual por réplica não vazia, sem recálculo do modelo C.
 - Entradas: blobs de métricas e cobertura registrados em CP-010. Aceite: conferir chaves, contagens e diferença de médias (1e-9, critério de consistência de CP-010), publicar agregados e limitações no README.
 - Próxima ação: inspecionar cabeçalho e definição da métrica, agregar registros pertinentes programaticamente.
+
+### CP-011a — 2026-12-13 — SC-011.5, evidência agregada
+- DOCUMENTAÇÃO PENDENTE: 10.000 registros da métrica path_length_per_increment, 1.345 vazios, zero duplicatas, zero inconsistências de médias/contagens válidas (1e-9); divergências de contagem frente à cobertura: 0. Blobs conferidos conforme CP-011. Agregação JavaScript, peso igual por réplica não vazia.
+- Achados: contaminadas M5 crescem de +0,014522 a +0,183310 conforme bloco 5 a 120; M120 contaminadas negativas em média nos cinco blocos. Limpas com cobertura completa: módulo da média até 0,018394; grupos esparsos exigem ressalva. Próxima ação: publicar matriz no README e verificar escrita.
