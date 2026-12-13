@@ -28,11 +28,11 @@ O projeto busca investigar essa possibilidade por meio de características estat
 
 Arquivo original:
 
-`data/raw/US500_M1.csv`
+`statistical_candles/data/raw/US500_M1.csv`
 
 Arquivo processado:
 
-`data/processed/m1.parquet`
+`statistical_candles/data/processed/m1.parquet`
 
 Os dados apresentam intervalos sem negociação. As janelas não atravessam essas descontinuidades.
 
@@ -76,76 +76,79 @@ Os índices são construídos somente dentro de segmentos contínuos de dados.
 ## 4. Estrutura do projeto
 
 ```text
-statistical_candles/
-│
-├── data/
-│   ├── raw/
-│   │   └── US500_M1.csv
-│   │
-│   ├── processed/
-│   │   ├── m1.parquet
-│   │   ├── windows.parquet
-│   │   │
-│   │   ├── windows/
-│   │   │   ├── m5.parquet
-│   │   │   ├── m15.parquet
-│   │   │   ├── m30.parquet
-│   │   │   ├── m60.parquet
-│   │   │   └── m120.parquet
-│   │   │
-│   │   └── window_index/
-│   │       ├── m5.parquet
-│   │       ├── m15.parquet
-│   │       ├── m30.parquet
-│   │       ├── m60.parquet
-│   │       └── m120.parquet
-│   │
-│   └── features/
-│       ├── distribution/
-│       │   ├── m5.parquet
-│       │   ├── m15.parquet
-│       │   ├── m30.parquet
-│       │   ├── m60.parquet
-│       │   └── m120.parquet
-│       │
-│       ├── amplitude/
-│       │   ├── m5.parquet
-│       │   ├── m15.parquet
-│       │   ├── m30.parquet
-│       │   ├── m60.parquet
-│       │   └── m120.parquet
-│       │
-│       └── trajectory/
-│           ├── m5.parquet
-│           ├── m15.parquet
-│           ├── m30.parquet
-│           ├── m60.parquet
-│           └── m120.parquet
-│
-├── src/
-│   ├── ingestion/
-│   │   └── load_data.py
-│   │
-│   ├── features/
-│   │   ├── multiscale_windows.py
-│   │   ├── build_window_index.py
-│   │   ├── compute_distribution.py
-│   │   ├── compute_amplitude.py
-│   │   └── compute_trajectory.py
-│   │
-│   ├── dataset/
-│   │   ├── validate_windows.py
-│   │   ├── validate_window_index.py
-│   │   ├── validate_distribution.py
-│   │   ├── validate_amplitude.py
-│   │   └── validate_trajectory.py
-│   │
-│   └── statistical_candles/
-│
-├── experiments/
-├── notebooks/
-├── pyproject.toml
-└── README.md
+projeto_statistical_candles/
+├── README.md
+└── statistical_candles/
+    statistical_candles/
+    │
+    ├── data/
+    │   ├── raw/
+    │   │   └── US500_M1.csv
+    │   │
+    │   ├── processed/
+    │   │   ├── m1.parquet
+    │   │   ├── windows.parquet
+    │   │   │
+    │   │   ├── windows/
+    │   │   │   ├── m5.parquet
+    │   │   │   ├── m15.parquet
+    │   │   │   ├── m30.parquet
+    │   │   │   ├── m60.parquet
+    │   │   │   └── m120.parquet
+    │   │   │
+    │   │   └── window_index/
+    │   │       ├── m5.parquet
+    │   │       ├── m15.parquet
+    │   │       ├── m30.parquet
+    │   │       ├── m60.parquet
+    │   │       └── m120.parquet
+    │   │
+    │   └── features/
+    │       ├── distribution/
+    │       │   ├── m5.parquet
+    │       │   ├── m15.parquet
+    │       │   ├── m30.parquet
+    │       │   ├── m60.parquet
+    │       │   └── m120.parquet
+    │       │
+    │       ├── amplitude/
+    │       │   ├── m5.parquet
+    │       │   ├── m15.parquet
+    │       │   ├── m30.parquet
+    │       │   ├── m60.parquet
+    │       │   └── m120.parquet
+    │       │
+    │       └── trajectory/
+    │           ├── m5.parquet
+    │           ├── m15.parquet
+    │           ├── m30.parquet
+    │           ├── m60.parquet
+    │           └── m120.parquet
+    │
+    ├── src/
+    │   ├── ingestion/
+    │   │   └── load_data.py
+    │   │
+    │   ├── features/
+    │   │   ├── multiscale_windows.py
+    │   │   ├── build_window_index.py
+    │   │   ├── compute_distribution.py
+    │   │   ├── compute_amplitude.py
+    │   │   └── compute_trajectory.py
+    │   │
+    │   ├── dataset/
+    │   │   ├── validate_windows.py
+    │   │   ├── validate_window_index.py
+    │   │   ├── validate_distribution.py
+    │   │   ├── validate_amplitude.py
+    │   │   └── validate_trajectory.py
+    │   │
+    │   └── statistical_candles/
+    │
+    ├── experiments/
+    ├── notebooks/
+    ├── pyproject.toml
+    └── README.md
 ```
 
 ---
@@ -156,28 +159,28 @@ Todos os links abaixo apontam para os arquivos do repositório.
 
 ### 5.1 Ingestão
 
-- [load_data.py](src/ingestion/load_data.py)
+- [load_data.py](statistical_candles/src/ingestion/load_data.py)
 
 Importa os dados M1, normaliza os campos, valida os registros e gera o arquivo Parquet processado.
 
 ### 5.2 Construção das janelas
 
-- [multiscale_windows.py](src/features/multiscale_windows.py)
-- [build_window_index.py](src/features/build_window_index.py)
+- [multiscale_windows.py](statistical_candles/src/features/multiscale_windows.py)
+- [build_window_index.py](statistical_candles/src/features/build_window_index.py)
 
 Gera as janelas multiescala e os respectivos índices sobre a série original.
 
 ### 5.3 Validação das janelas
 
-- [validate_windows.py](src/dataset/validate_windows.py)
-- [validate_window_index.py](src/dataset/validate_window_index.py)
+- [validate_windows.py](statistical_candles/src/dataset/validate_windows.py)
+- [validate_window_index.py](statistical_candles/src/dataset/validate_window_index.py)
 
 Verifica quantidades, continuidade temporal, dimensões e integridade dos índices.
 
 ### 5.4 Características de distribuição
 
-- [compute_distribution.py](src/features/compute_distribution.py)
-- [validate_distribution.py](src/dataset/validate_distribution.py)
+- [compute_distribution.py](statistical_candles/src/features/compute_distribution.py)
+- [validate_distribution.py](statistical_candles/src/dataset/validate_distribution.py)
 
 Calcula estatísticas dos preços de fechamento e das variações sucessivas:
 
@@ -188,14 +191,14 @@ Calcula estatísticas dos preços de fechamento e das variações sucessivas:
 - Assimetria.
 - Excesso de curtose.
 
-Saída: `data/features/distribution/`
+Saída: `statistical_candles/data/features/distribution/`
 
 Cada arquivo possui 30 colunas.
 
 ### 5.5 Características de amplitude
 
-- [compute_amplitude.py](src/features/compute_amplitude.py)
-- [validate_amplitude.py](src/dataset/validate_amplitude.py)
+- [compute_amplitude.py](statistical_candles/src/features/compute_amplitude.py)
+- [validate_amplitude.py](statistical_candles/src/dataset/validate_amplitude.py)
 
 Calcula características geométricas das janelas:
 
@@ -206,14 +209,14 @@ Calcula características geométricas das janelas:
 - Proporção do corpo.
 - Sombras superior e inferior.
 
-Saída: `data/features/amplitude/`
+Saída: `statistical_candles/data/features/amplitude/`
 
 Cada arquivo possui 14 colunas.
 
 ### 5.6 Características de trajetória
 
-- [compute_trajectory.py](src/features/compute_trajectory.py)
-- [validate_trajectory.py](src/dataset/validate_trajectory.py)
+- [compute_trajectory.py](statistical_candles/src/features/compute_trajectory.py)
+- [validate_trajectory.py](statistical_candles/src/dataset/validate_trajectory.py)
 
 Investiga o caminho percorrido pelo preço dentro de cada janela:
 
@@ -225,7 +228,7 @@ Investiga o caminho percorrido pelo preço dentro de cada janela:
 - Maior movimento positivo e negativo.
 - Maior sequência positiva e negativa.
 
-Saída: `data/features/trajectory/`
+Saída: `statistical_candles/data/features/trajectory/`
 
 Cada arquivo possui 16 colunas.
 
@@ -308,7 +311,7 @@ A redução também é influenciada pelo aumento do número de movimentos e pelo
 
 O projeto utiliza Python e `uv` para gerenciamento do ambiente.
 
-Dependências declaradas em `pyproject.toml`:
+Dependências declaradas em `statistical_candles/pyproject.toml`:
 
 - NumPy
 - Pandas
