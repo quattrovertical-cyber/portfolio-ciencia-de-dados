@@ -7,7 +7,7 @@
 - Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
 - Registro científico: EXPERIMENTS/BOUNDARY_AUDIT.md e EXPERIMENTS/INDEPENDENT_REPRODUCTION.md; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
 - Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
-- Próxima ação: HC-001.4a.3 EM EXECUÇÃO — verificar migração e compactar governança/estado; SC-013.G0 suspensa; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
+- Próxima ação: HC-001.4a.3 EM EXECUÇÃO — compactação e reconciliação; início persistido; SC-013.G0 suspensa; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
 - Governança: AGENTS.md; histórico pré-compactação em CHECKPOINTS/LEGACY_CP000_CP038.md; índice CHECKPOINTS/INDEX.md. Atualizar cursor e registro operacional no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 
