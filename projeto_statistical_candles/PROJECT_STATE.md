@@ -207,3 +207,7 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 
 ### CP-015 — 2026-12-13 — início SC-011.6.2
 - EM EXECUÇÃO: positive_move_rate exclusivamente; entradas CSVs de CP-010 (blobs 79cc9787f207d5ae1d56a34a5ac393289b58b8d5 e 8170d976e9e444325d9bb9729e7e31ff1c7508f0). Aceite conforme CP-014, consistência de médias 1e-9 conforme CP-010. Agregação JavaScript, sem recálculo das janelas. Próxima ação: ler e agregar CSVs programaticamente.
+
+### CP-015a — SC-011.6.2 — DOCUMENTAÇÃO PENDENTE
+- Blobs conferidos conforme CP-015. Agregação JavaScript: 10.000 registros, 1.345 vazios, zero duplicatas, zero inconsistências de contagem frente à cobertura, contagens válidas e diferença de médias (1e-9). Peso igual por réplica não vazia.
+- M5 contaminadas: diferenças médias -0,000127986/-0,003259480/-0,004932155/-0,004954207/-0,006882453 nos blocos 5/15/30/60/120; limpas M5 positivas, 0,000151419 a 0,000886518. Demais escalas contaminadas módulo máximo 0,000325550. Próxima ação: publicar matriz e ressalvas no README.
