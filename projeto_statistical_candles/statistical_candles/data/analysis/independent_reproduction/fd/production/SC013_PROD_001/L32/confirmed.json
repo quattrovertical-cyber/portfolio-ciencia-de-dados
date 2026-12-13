@@ -1,0 +1,20 @@
+{
+  "attempt": "8d2af81e96d1",
+  "confirmed_utc": "2026-12-13T18:54:48.090241+00:00",
+  "files": {
+    "comparison.json": "0ea4fa214564bed70bc59aaebfe25b2fb959df827b3e2fbbb7c91568225f238c",
+    "coverage.csv": "4cf67a4877ba1a7037139d3146145af8d2c80b29589c72cc8f44f51463a90d02",
+    "metrics.csv": "f4a21a206993d90e4f6eae90ac34fbc934243efd3d1c10b19aba1f397dc5072b",
+    "paired_counts.csv": "ab5c9024dcb1e05dc4093b577b7f5754a1c5c885a1dd2023963a917542f47e36",
+    "plan.json": "7cf9e647fbf5af8cfc8cb0c65c467d609a46c7ec4d0b59cb5c8b47e5203473d0",
+    "replica_evidence.json": "aa83c3863ee338b82f6cab075ffab09c501054534d7d278e9e9b39a0804a83e0",
+    "result.json": "b4f928cded88833786eed629e70abd1142bef03872eda3536e781c6f7290e93f",
+    "started.json": "d0d5f79ecb7a7c28bcc9729181876d98f0aede54dd1913ba06fd2c9aa9c73734"
+  },
+  "identity_sha256": "05b40c5b422e53a92c5dc337bc7614c8a65b9597d57918fa2e9459e3e772a1cc",
+  "lot": "L32",
+  "mode": "production",
+  "post_state_sha256": "3785aba656f8262e4917640fa0d7f4ce0a066d80ada351f4f60b443b4717b3a4",
+  "predecessor_sha256": "9c4f28a3f502636b74ec231c7cf62391c3ba18d4826342b65423d39f1d619056",
+  "schema": 1
+}
