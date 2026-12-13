@@ -7,7 +7,7 @@
 - Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
 - Registro científico: README §§14.12.1–15, último commit 91e9d515d578e83974d8bf16acfe405ce72a18d1; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
 - Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
-- Próxima ação: HC-001.2 PENDENTE — compactar estado e arquivar histórico integral, com verificação de equivalência e reversibilidade; SC-013.G0 suspensa; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
+- Próxima ação: HC-001.2 EM EXECUÇÃO — compactar estado e arquivar histórico integral, com verificação de equivalência e reversibilidade; SC-013.G0 suspensa; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
 - Governança: AGENTS.md; histórico preservado abaixo, consultar trechos pertinentes. Atualizar cursor e checkpoint no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 ## FIM DO CURSOR CANÔNICO
@@ -481,3 +481,6 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### HC-001.1 — concluída: inventário e referência verificados
 - Referência pré-migração 636626046d9743cdab6fcc3ccc77e912830b9451 recuperável: leitura por intervalo dos três arquivos confirmou os blobs registrados no início. Histórico pré-migração após o delimitador canônico é prefixo literal do histórico atual; 48 registros CP preservados. Leitura programática integral restrita à operação de migração, sem emitir histórico no contexto. Nenhuma mudança de dados/código/README.
 - Baseline de armazenamento: AGENTS 6516 bytes, PROJECT_STATE 61634 bytes, README 91538 bytes. Não equivale a consumo de tokens. Leitura seletiva por intervalo verificada; medir payload comparável após compactação e na retomada independente. Próxima HC-001.2 PENDENTE: persistir início, copiar histórico integral para arquivo versionado com índice de IDs, verificar igualdade e atualizar estado/AGENTS de forma consistente; preferir commit atômico com lease, caso indisponível manter documentação pendente até reconciliação. CP-038 congelado; SC-013.G0 suspensa. HC-001: 1/6.
+
+### HC-001.2 — início
+- Compactar PROJECT_STATE.md preservando o arquivo pré-compactação integral por identidade de blob em CHECKPOINTS/LEGACY_CP001_CP038.md; indexar IDs e linhas, manter backlog e restrições vigentes acessíveis. Atualizar AGENTS.md e estado em commit atômico com verificação de head; não iniciar ciência. Aceite: arquivo histórico idêntico, cursor coerente, redução de bytes mensurável, README e árvore de dados/código inalterados.
