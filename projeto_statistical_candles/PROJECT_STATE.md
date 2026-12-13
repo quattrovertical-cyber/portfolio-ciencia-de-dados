@@ -1,4 +1,24 @@
 # Statistical Candles — estado operacional
+
+## CURSOR CANÔNICO — leitura inicial obrigatória
+- Checkpoint científico: CP-020; SC-011.6.4 concluída; documentação reconciliada; nenhuma tarefa científica ativa ou escrita científica pendente.
+- Cursor científico único: SC-011.6.5 PENDENTE — alternation_rate. SC-011.6: 4/8; SC-011: 5/6 unidades principais.
+- Próxima ação científica, após intervenção operacional: persistir início de SC-011.6.5 e agregar exclusivamente alternation_rate dos CSVs de CP-010/CP-015, sem recálculo.
+- Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
+- Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
+- Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente). Excluir movimentos nulos; taxa indefinida se menos de dois incrementos não nulos. Não exigir igualdade das diferenças pareadas e diferenças de médias marginais quando populações válidas divergem; registrar lacuna de contagem pareada no CSV.
+- Contexto intelectual: grupos limpos/contaminados são diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores. Não inferir causalidade, fractalidade, horizonte de memória ou previsão. median_difference é mediana das diferenças, não diferença de medianas (CP-014).
+- Registro científico: README §14.12.1–7; último fechamento §14.12.7, commit 5677d6f67187b7af633e0cb0e27a8dd721528d8e. Sem reprodução independente; SC-009/010 ainda REGISTRADAS.
+- Continuação: .6 max_positive_run_ratio; .7 max_negative_run_ratio; .8 reconciliação SC-011.6/SC-011 e status SC-009/010. Não iniciar SC-012 antes de fechar SC-011.
+- Governança: AGENTS.md. Histórico e backlog integral preservados abaixo; consultar apenas trechos pertinentes. Indicações anteriores de cursor são históricas.
+- Manutenção: atualizar este bloco no mesmo commit de cada mudança de estado/checkpoint neste arquivo. Se divergência com histórico, bloquear avanço e reconciliar.
+- Intervenção operacional de continuidade EM ANDAMENTO: alinhar AGENTS.md e verificar leitura inicial; teste em conversa nova ainda pendente. Não iniciar análise científica durante intervenção.
+
+## FIM DO CURSOR CANÔNICO
+
+## Histórico preservado (não usar como cursor atual)
+
+# Statistical Candles — estado operacional
 Atualizado em 2026-12-13.
 
 ## Protocolo obrigatório de retomada
