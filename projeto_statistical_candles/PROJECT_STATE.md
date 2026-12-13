@@ -1,13 +1,13 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-037; intervenção operacional de eficiência computacional EM EXECUÇÃO; DOCUMENTAÇÃO PENDENTE; SC-012 concluída.
-- Cursor científico único: SC-013.G0 PENDENTE — pré-verificação obrigatória de ambiente, entradas, código independente e testes sintéticos; nenhuma réplica autorizada antes do gate. SC-012: 4/4. SC-011.6: 8/8; SC-011: 6/6.
+- Checkpoint científico: CP-038; intervenção operacional de eficiência computacional CONCLUÍDA (diretriz); SC-012 concluída; nenhuma subtarefa ativa; documentação reconciliada.
+- Cursor científico único: SC-013.G0 PENDENTE — pré-verificação obrigatória de ambiente, entradas, código independente, testes sintéticos, equivalência serial/paralela e benchmark conforme CP-038; nenhuma réplica autorizada antes do gate. SC-012: 4/4. SC-011.6: 8/8; SC-011: 6/6.
 - Entradas de referência: statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5), block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0); script statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1). Manifesto de oito entradas diretas fixado em CP-030; conferir blobs antes da execução.
 - Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
-- Registro científico: README §§14.12.1–14, último commit 9ab9c1e396ec7169404d93ab5396b622fb0a45b5; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
+- Registro científico: README §§14.12.1–15, último commit 91e9d515d578e83974d8bf16acfe405ce72a18d1; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
 - Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
-- Próxima ação: reconciliar diretriz de eficiência computacional autorizada antes de SC-013.G0; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
+- Próxima ação: registrar início SC-013.G0 e verificar pré-condições CP-035a/036/038, incluindo equivalência e benchmark antes de L01; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
 - Governança: AGENTS.md; histórico preservado abaixo, consultar trechos pertinentes. Atualizar cursor e checkpoint no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 ## FIM DO CURSOR CANÔNICO
@@ -469,3 +469,7 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 
 ### CP-037 — início da intervenção operacional de eficiência computacional
 - Autorizada pelo usuário antes de SC-013.G0: formalizar diretriz permanente em AGENTS.md, critérios técnicos no README e gate de equivalência/benchmark em G0. Nenhuma execução científica, alteração de tolerâncias, dados ou scripts. SC-013.G0 permanece pendente; L01–L50 não iniciados. Documentação pendente até releitura e fechamento.
+
+### CP-038 — intervenção operacional de eficiência computacional concluída (diretriz)
+- AGENTS.md atualizado e relido, commit 42d13ee378dd9c64d2925a15dabfa367a5c68d91, blob 7fdb2f1ba8bedb3d614ecc79caba4c750f25cbb5; README §14.12.15 publicado e relido, commit 91e9d515d578e83974d8bf16acfe405ce72a18d1, blob bd2943380b74746d20f84208987e599f4a9bc392. Documentação reconciliada. Preservados critérios CP-034, entradas CP-030 e manifesto CP-035a. Arquitetura candidata com coordenador RNG único e workers determinísticos; dimensionamento por CPU/RAM, baseline serial, benchmark e equivalência obrigatórios antes da adoção de configuração paralela; serial validado como alternativa justificada. Sem ganho medido, implementação ou testes realizados. Nenhum dado, script ou método científico alterado.
+- Próxima ação única SC-013.G0 PENDENTE, agora inclui gate de eficiência conforme README §14.12.15; subdividir G0 conforme dependências, antes de L01. Ambiente alvo ainda não validado; L01–L50 0/50 confirmados. Nenhuma execução científica nova.
