@@ -187,3 +187,9 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Aceite atendido: agregação e conferências CP-011a; matriz completa de 25 combinações e ressalvas no README §14.12.3, commit c86bfcaad1dfa1fdfb03f41bba575b67a4d0a629, leitura confirmada. Evidência primária: CSVs versionados com blobs de CP-010; definição da métrica no script blob 1141a7483a44f87b0f66392ee0dbef08994542b1.
 - Sem reprodução independente, alteração de código/dados ou inferência causal. Documentação reconciliada. Grupos limpos esparsos e seleção de janelas limitam interpretação.
 - Cursor: SC-011.6 PENDENTE; nenhuma tarefa ativa. Próxima ação: confirmar semântica de median_difference e delimitar demais métricas necessárias em subunidades, uma por vez. Não iniciar SC-012 antes de fechar SC-011.
+
+### CP-013 — 2026-12-13 — início SC-011.6.1
+- EM EXECUÇÃO; única unidade ativa SC-011.6.1 (definição de median_difference e inventário de métricas); dependência CP-012.
+- Entrada: script audit_block_boundary_contamination.py, blob esperado 1141a7483a44f87b0f66392ee0dbef08994542b1; discrepância CP-010.
+- Aceite: confirmar expressão e população no código, delimitar métricas restantes sem recálculo; registrar evidência e README se houver correção científica.
+- Próxima ação: inspecionar script versionado.
