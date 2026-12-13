@@ -131,3 +131,5 @@ A revisão de marco não muda objetivos, critérios ou autorizações científic
 **PRED-05.1 — FAIL de instrumentação Windows e correção.** Rodada 20261213T231337Z_2295537f, traceback fornecido pelo pesquisador; HANDLE sem argtypes, falha duplicada no registro de erro. Corrigida assinatura ctypes e proteção de FAIL; ver §3.2.3. Sem alteração de método, dados ou módulos de persistência; execução local revisada pendente. Preservar rodada negativa.
 
 **PRED-05.1 — aceite limitado benchmark I/O.** Rodada 20261213T231915Z_047542ab PASS reportado, 2.800.304 barras, 3155 transições, amostra 87976, cinco candidatos; ZSTD3/65536 serial escolhido para ingestão inicial. Evidência por extração local fornecida e inventário Git, sem decodificação remota. §3.2.3; não repetir benchmark. Próxima ação executor mensal integral retomável, sem treino/features. Leituras não integralmente aferidas.
+
+**PRED-05.1 — executor candidato ingestão integral.** §3.2.4: integração mensal recuperável, validação integral e sobreposição exata, fixture direcionada antes da execução, sem modificação dos módulos aceitos. Revisão estática; execução local e aceite pendentes. Sem treino ou alvos.
