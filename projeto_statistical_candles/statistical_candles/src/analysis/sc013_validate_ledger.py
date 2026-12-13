@@ -35,7 +35,7 @@ def fixtures():
         cs.append(c);ms.append(m)
         for rep in range(lot.first,lot.last+1):
             ss.extend({"block_size":lot.block_size,"replicate":rep,**META} for _ in range(40))
-    return pd.concat(ss,ignore_index=True),pd.concat(cs,ignore_index=True),pd.concat(ms,ignore_index=True)
+    return pd.DataFrame(ss),pd.concat(cs,ignore_index=True),pd.concat(ms,ignore_index=True)
 
 def execute(dest,report):
     report["environment"]=environment()
