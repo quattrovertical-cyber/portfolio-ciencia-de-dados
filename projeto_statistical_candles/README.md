@@ -21,10 +21,10 @@ Investigar se a organização estatística dos movimentos passados contém infor
 | PRED-01R — contrato | Concluída |
 | PRED-02R — dataset multihorizonte | Aceita |
 | PRED-03R — baselines | Aceite funcional |
-| PRED-04R — rede 50→16→30 | Implementada; verificação sintética a confirmar |
+| PRED-04R — rede 50→16→30 | Aceite sintético PASS 5/5; treino real pendente |
 | PRED-05 — WFA/WFO | Pendente |
 
-A rede prevê probabilidades de baixa/neutro/alta e quantis Q10/Q50/Q90 por horizonte. Treino real multihorizonte ainda não confirmado. Validação principal futura: rolling, anchored e cluster conforme Korotky, com métricas probabilísticas e calibração IS/OOS. Eventual refinamento de sinal separado; não há estratégia financeira nem alegação de rentabilidade.
+A rede prevê probabilidades de baixa/neutro/alta e quantis Q10/Q50/Q90 por horizonte. Treino real multihorizonte ainda não executado; aceite funcional em §0.12. Validação principal futura: rolling, anchored e cluster conforme Korotky, com métricas probabilísticas e calibração IS/OOS. Eventual refinamento de sinal separado; não há estratégia financeira nem alegação de rentabilidade.
 
 ## Organização e continuidade
 
