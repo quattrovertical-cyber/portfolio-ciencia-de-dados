@@ -218,3 +218,7 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 
 ### CP-017 — início SC-011.6.3
 - EM EXECUÇÃO: negative_move_rate exclusivamente; entradas e critérios CP-015; agregar por bloco/escala/grupo com peso igual por réplica válida, conferir cobertura e consistência 1e-9, publicar README. Sem recálculo.
+
+### CP-017a — SC-011.6.3 — DOCUMENTAÇÃO PENDENTE
+- Agregação JavaScript dos CSVs CP-015: 10.000 registros, 1.345 vazios, zero duplicatas ou inconsistências de cobertura, contagens válidas e diferença de médias (1e-9). Peso igual por réplica não vazia.
+- M5 contaminadas, blocos 5/15/30/60/120: -0,000151226/+0,002811530/+0,004524098/+0,004572274/+0,006521149. Limpas M5 negativas em todos os blocos. Demais escalas contaminadas módulo máximo 0,000426224. Próxima ação: publicar matriz no README e verificar escrita.
