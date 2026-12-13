@@ -55,3 +55,18 @@ Arquivo imutável: [CHECKPOINTS/LEGACY_CP000_CP038.md](LEGACY_CP000_CP038.md) (b
 | HC-001.1 — início da reorganização de contexto (CP-038 congelado) | 477–480 |
 | HC-001.1 — concluída: inventário e referência verificados | 481–484 |
 | HC-001.2 — início | 485–487 |
+
+## Registros posteriores à compactação (HC-001 e SC-013.G0)
+
+Fonte imutável no Git: [estado integral anterior à reconciliação](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/2b23db463fac00d42c88171ca3c5084df996ef72/projeto_statistical_candles/GOVERNANCE/PROJECT_STATE.md), blob f463e1e5bcc89d0f61f2553f20369558a061ffdf. Os intervalos abaixo referem-se exclusivamente a essa revisão, não ao estado atual. Preserva o texto integral sem copiar o diário para outro arquivo.
+
+| Registro | Intervalo na revisão fixada |
+|---|---|
+| HC-001 — reorganização, testes, ressalvas e aceite | 20–27 |
+| SC-013.G0 — início, ambiente e revisão autorizada | 29–38 |
+| SC-013.G0 — lock, integridade CP-030 e esquemas | 40–46 |
+| SC-013.G0 — implementação e evidência do preflight | 48–56 |
+| SC-013.G0 — permutação/fronteiras | 58–60 |
+| SC-013.G0 — métricas e agregação | 62–64 |
+
+A [seção 14.12.16](../../EXPERIMENTS/INDEPENDENT_REPRODUCTION.md) consolida evidências e decisões pertinentes ao experimento. Os relatos de runtime Linux das linhas 32–34 não têm comprovação instrumental recuperada e não constituem evidência confirmada. O estado vigente continua exclusivamente em PROJECT_STATE.md. 
