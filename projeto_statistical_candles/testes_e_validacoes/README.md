@@ -1,0 +1,12 @@
+# Testes e validações — arquivo histórico
+
+Esta pasta reúne a etapa exploratória encerrada, incluindo estatística descritiva, escalonamento, modelos nulos, auditorias de dados e fronteiras, testes sintéticos, benchmarks e reprodução independente SC-013. Não é dependência de execução do pipeline preditivo.
+
+Movimentação autorizada em 2026-12-13, commit a8de174bd8216aedab8d6f794478681354296175. Foram movidos 2729 arquivos, todos com o mesmo blob Git; inventários antes/depois não truncados, 2785 arquivos no projeto em ambos, nenhuma perda ou alteração de conteúdo nessa movimentação. Os dados brutos/processados, features, dataset integrado e executores de ingestão/extração/integração reutilizáveis permanecem no diretório principal statistical_candles/.
+
+Os arquivos históricos foram preservados byte a byte. Seus caminhos relativos, comandos e referências internas podem apontar para a estrutura anterior; não são instruções vigentes e não devem ser executados diretamente nesta estrutura arquivada. Para reprodução histórica, consultar o snapshot anterior à movimentação (b897204801d259d3d16cac4473513c81dd5d4b9a), incluindo ambiente e caminhos originais. Não foi realizado novo teste de execução após a movimentação, nem reaberta a exploração. O índice do projeto e cursor vigentes na raiz são os localizadores atuais.
+
+- EXPERIMENTS/: relatórios científicos históricos.
+- statistical_candles/src/analysis/: executores de exploração, auditoria e reprodução.
+- statistical_candles/src/dataset/: validadores históricos.
+- statistical_candles/data/analysis/: resultados, testes, logs, evidências e consolidações históricas.
