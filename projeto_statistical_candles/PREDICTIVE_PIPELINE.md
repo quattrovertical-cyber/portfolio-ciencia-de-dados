@@ -42,6 +42,15 @@ Prosseguimento autorizado pelo pesquisador após apresentação de §0.2–0.3. 
 
 **Aceite PRED-02R.** PASS de identidade, esquema, cobertura, chaves, causalidade, finitude dos valores válidos, nulidade dos inválidos, contagens reconciliadas, equivalência D5, fixture e readback. Não exigir que todos os h tenham a mesma quantidade de amostras. Não treinar até aceite do dataset. Escolhas técnicas iniciais registradas sob autorização de prosseguimento; revisar somente se obstáculo material ou decisão explícita. Nenhuma execução ou código alterado nesta unidade.
  
+### 0.6. PRED-02R — implementação publicada (2026-12-13)
+Executor [build_multihorizon_dataset.py](statistical_candles/src/predictive/build_multihorizon_dataset.py), commit f35b5d701d0f55ec1d1777c7375c2bc0a5fac961, blob 5bc6291d7a4c11457a4975de78ce8c33bbd7a65b. Reutiliza manifesto e funções auxiliares do executor escalar sem modificar seu conteúdo. Implementa §0.5, preserva universo M15, valida OHLC, continuidade, chaves e datas, calcula amplitudes por janelas futuras vetorizadas serialmente, máscaras e nulidade por h, aninhamento, equivalência direcional M5 e leitura de retorno exata. Fixture de 600 barras em dois segmentos inclui h=240, direção neutra, extremo na barra de previsão que deve ser excluído, gaps/fim e rejeição de OHLC inválido; comparação direta de todos os alvos elegíveis da fixture. Sem distribuição de alvos reais fora do prefixo [0,10000), somente cobertura global. Relatório inclui manifesto, hashes dos três arquivos de entrada e dois códigos, quatro checks, contagens e hash do Parquet. Sem split ou normalização. Execução local pendente; código inspecionado e relido do Git, não testado nesta intervenção.
+
+Na raiz do repositório:
+```powershell
+uv run --locked --all-packages python projeto_statistical_candles/statistical_candles/src/predictive/build_multihorizon_dataset.py
+```
+Saída statistical_candles/data/predictive/pred02r/<run>/supervised_multihorizon.parquet e report.json. Sincronizar tentativa inclusive relatório de FAIL. Aceite exige PASS, quatro checks, identidades e 98978×84, equivalência M5, contagens e cobertura reconciliadas. Nenhum treino autorizado nesta unidade. Recuperação inicial 2 consultas/16790 bytes, complementares não integralmente aferidas. Nenhuma nova evidência computacional ainda.
+
 ---
 
 # Histórico — contrato escalar e evidências PRED-01–04
