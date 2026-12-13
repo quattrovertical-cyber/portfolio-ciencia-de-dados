@@ -1,0 +1,53 @@
+{
+  "code_sha256": {
+    "sc013_consolidate.py": "e154533388dd977a491a8ffca3aeb658e967420187e92dbc9188e809b13219f0",
+    "sc013_production_ledger.py": "8e1038488668335835214621fe75c3b04da189617093d5b804ccd5f62c9eae43",
+    "sc013_validate_ledger.py": "b7e44b9d543842b2dc635c7a83a6773994b82548402ebaf589cd4f94e18ec4a6"
+  },
+  "environment": {
+    "executable": "C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\.venv\\Scripts\\python.exe",
+    "lock_sha256": "1cd5064383180178e680d2fee0eca32587a18b842c42f1749534082199f7c9e6",
+    "machine": "AMD64",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "prefix": "C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\.venv",
+    "python": "3.13.18 (main, Dec  1 2026, 16:01:25) [MSC v.1944 64 bit (AMD64)]",
+    "versions": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "pyarrow": "26.0.1"
+    }
+  },
+  "error": "TypeError(\"cannot concatenate object of type '<class 'dict'>'; only Series and DataFrame objs are valid\")",
+  "finished_utc": "2026-12-13T18:00:04.237606+00:00",
+  "gate_rejected": true,
+  "memory": {
+    "interval_seconds": 0.05,
+    "max_observed_children": 0,
+    "missed_process_samples": 0,
+    "monitor_error": null,
+    "peak_sampled_private_bytes": 94441472,
+    "peak_sampled_rss_bytes": 119296000,
+    "samples": 6
+  },
+  "production_confirmations": 0,
+  "resources": {
+    "commit_available": 17147326464,
+    "in_job": true,
+    "job_limits": {
+      "active_processes": null,
+      "cpu_flags": 0,
+      "cpu_rate_raw": 0,
+      "flags": 12288,
+      "job_memory": null,
+      "process_memory": null
+    },
+    "logical_cpus": 12,
+    "physical_available": 6960619520,
+    "physical_total": 17005821952,
+    "usable_cpus": 12
+  },
+  "scope": "artificial operational fixture, not scientific reproduction",
+  "started_utc": "2026-12-13T18:00:03.959042+00:00",
+  "status": "FAIL",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_validate_ledger.py\", line 146, in main\n    execute(dest,report)\n    ~~~~~~~^^^^^^^^^^^^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_validate_ledger.py\", line 48, in execute\n    source,cov,met=fixtures()\n                   ~~~~~~~~^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_validate_ledger.py\", line 38, in fixtures\n    return pd.concat(ss,ignore_index=True),pd.concat(cs,ignore_index=True),pd.concat(ms,ignore_index=True)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\reshape\\concat.py\", line 426, in concat\n    objs, keys, ndims = _clean_keys_and_objs(objs, keys)\n                        ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\reshape\\concat.py\", line 870, in _clean_keys_and_objs\n    raise TypeError(msg)\nTypeError: cannot concatenate object of type '<class 'dict'>'; only Series and DataFrame objs are valid\n"
+}
