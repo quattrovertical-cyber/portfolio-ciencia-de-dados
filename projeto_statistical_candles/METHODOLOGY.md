@@ -4,9 +4,7 @@ Seções originais preservadas; indicações de retomada no texto são históric
 
 ## 1. Objetivo
 
-Investigar estatisticamente o comportamento do mercado financeiro em diferentes escalas temporais, utilizando os dados originais M1 como referência.
-
-A hipótese central é que estruturas e comportamentos observados em escalas menores podem apresentar características semelhantes em escalas maiores. O projeto testa essa possibilidade por meio de características estatísticas, geométricas e dinâmicas, sem assumir previamente que o mercado seja fractal.
+Construir dataset com features pré-estabelecidas para treinamento e avaliação de modelos preditivos, inclusive redes neurais com backpropagation. A investigação estatística multiescala é exploratória, destinada a avaliar a pertinência da tentativa de modelagem. A hipótese auxiliar de similaridade entre escalas visa testar a possibilidade de transferência de aprendizado (por exemplo M1→D1), sem presumir fractalidade. Finalidade corrigida por determinação do pesquisador em 2026-12-13; ver [revisão estratégica](GOVERNANCE/STRATEGIC_REDIRECTION.md). A formulação anterior está preservada no histórico Git.
 
 **Princípio metodológico:** preservar as observações originais M1 e construir janelas multiescala diretamente sobre elas, evitando perda de informação causada por agregações intermediárias.
 
@@ -256,7 +254,7 @@ As etapas já concluídas não precisam ser executadas novamente, salvo alteraç
 
 ## 10. Direção geral do projeto
 
-O objetivo é construir uma base multiescala de características que permita investigar:
+A base multiescala de características é instrumento para treinamento preditivo. A investigação exploratória antecedente buscou caracterizar:
 - Semelhanças e diferenças estatísticas entre escalas.
 - Estruturas recorrentes de movimento.
 - Relações entre amplitude, trajetória e dinâmica.
@@ -264,7 +262,7 @@ O objetivo é construir uma base multiescala de características que permita inv
 - Comportamentos direcionais e não direcionais.
 - Possíveis propriedades de escala e estruturas fractais.
 
-A investigação deverá avançar de forma incremental, com scripts independentes, validação dos resultados e documentação de cada etapa.
+A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro de modelagem proposto está em GOVERNANCE/STRATEGIC_REDIRECTION.md e aguarda aceite; as restrições da fase anterior não autorizam treinamento por si só.
 
 **Nenhuma hipótese deverá ser considerada comprovada apenas por semelhança visual ou proximidade entre médias.**
 
