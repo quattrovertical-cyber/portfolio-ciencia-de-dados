@@ -1,13 +1,13 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-029; SC-012.1 EM EXECUÇÃO; SC-011 concluída; documentação anterior reconciliada.
-- Cursor científico único: SC-012.1 EM EXECUÇÃO — inventário de entradas e dependências da reprodução, sem executar. SC-011.6: 8/8; SC-011: 6/6.
-- Entradas de referência: statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5), block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0); script statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1). Fixar demais entradas e versões em SC-012.
+- Checkpoint científico: CP-030; SC-012.1 CONCLUÍDA; nenhuma subtarefa ativa; documentação reconciliada.
+- Cursor científico único: SC-012.2 PENDENTE — ambiente, seed e reconstrução independente, sem executar. SC-012: 1/4. SC-011.6: 8/8; SC-011: 6/6.
+- Entradas de referência: statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5), block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0); script statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1). Manifesto de oito entradas diretas fixado em CP-030; conferir blobs antes da execução.
 - Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
 - Registro científico: README §§14.12.1–11, último commit 22edce91e6867dbc244639c3aaa75b3b6d8d064b; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
 - Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
-- Próxima ação: inspecionar script e dependências diretas, fixar manifesto de entradas; não executar reprodução antes de fechar SC-012.
+- Próxima ação: registrar início SC-012.2, especificar ambiente, RNG, ordem e algoritmo independente; não executar reprodução antes de fechar SC-012.
 - Governança: AGENTS.md; histórico preservado abaixo, consultar trechos pertinentes. Atualizar cursor e checkpoint no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 ## FIM DO CURSOR CANÔNICO
@@ -422,3 +422,19 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 
 ### CP-029 — início SC-012.1
 - EM EXECUÇÃO: inventário das entradas e dependências diretas da reprodução independente. SC-012 subdividida em .1 manifesto de entradas e dependências; .2 ambiente, seed e reconstrução independente; .3 invariantes, tolerâncias e critérios de comparação; .4 reconciliação e manifesto de lotes. Apenas .1 ativa. Aceite .1: identificar caminhos, blobs e papéis de entradas efetivamente consumidas, saídas de referência e código, registrando lacunas sem executar pipeline. Próxima ação: inspeção estática do script e dependências diretas.
+
+### CP-030 — SC-012.1 concluída — manifesto de entradas
+- Inspeção estática do script blob 1141a7483a44f87b0f66392ee0dbef08994542b1 e metadados de quatro diretórios via GitHub na branch main. Caminhos relativos a statistical_candles/; oito entradas efetivamente consumidas:
+| Caminho | Blob Git | Bytes | Papel |
+|---|---|---:|---|
+| data/processed/m1.parquet | 9fd32720f1780fc8654d37c51212a9ee995277f1 | 2482046 | close, datetime; incrementos e segmentos |
+| data/processed/window_index/m5.parquet | 0b022de352cba94d85d67b52f92551175a00e024 | 3436650 | start_index M5 |
+| data/processed/window_index/m15.parquet | 7aa57f9cb8dc61f0202b8c421b48838b68627af3 | 3403696 | start_index M15 |
+| data/processed/window_index/m30.parquet | dc0a57079aec247ab3e3cd111bf38f822e924f5a | 3366172 | start_index M30 |
+| data/processed/window_index/m60.parquet | 49bc0fc67b1afd102c33ef4e0b22bf743b4a0fc1 | 3295415 | start_index M60 |
+| data/processed/window_index/m120.parquet | 729226b14b610a35dfdfa6ad900c2f4dcd27909b | 3142113 | start_index M120 |
+| data/analysis/multiscale_features.parquet | 95eb4ec3d7d1bdfeb81f7b06839d56a063713b52 | 86172572 | start_index, scale; seleção de inícios comuns |
+| data/analysis/null_models/block_shuffle_replicates.csv | e4d3eb926d0a56b334f8ba3f3dfe6c78f98a9a48 | 3323520 | metadados esperados por bloco/réplica |
+- Referências de comparação (não entradas do cálculo): data/analysis/null_models/block_boundary_contamination_coverage.csv, blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0, 730997 bytes; block_boundary_contamination_metrics.csv, blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5, 10817040 bytes. Concordam com cursor CP-028. Código de referência: src/analysis/audit_block_boundary_contamination.py, blob acima; imports pathlib, numpy, pandas; backend Parquet necessário, versão a fixar em .2. Não há import de módulos locais no script.
+- Aceite .1 atendido no escopo de inventário: metadados Git conferidos, não conteúdo binário, esquema real ou hashes recalculados localmente; verificar bytes, colunas e tipos antes de SC-013. Não se afirma ambiente histórico recuperado. README dispensado nesta unidade exclusivamente operacional de inventário; consolidar especificação científica em .4. Sem alteração de dados/scripts ou execução.
+- SC-012: 1/4; próxima ação única .2 PENDENTE: ambiente, seed, ordem de consumo RNG e algoritmo independente.
