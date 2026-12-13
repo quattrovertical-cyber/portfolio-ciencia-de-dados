@@ -12,6 +12,12 @@
 - Para lotes, fixar IDs, intervalos, versões, seed, critérios e manifesto antes da execução; retomar primeiro lote não confirmado. Não confundir relato, inspeção, execução e reprodução independente.
 - Respeitar critérios de aceite e dependências de PROJECT_STATE.md. Não mudar método ou escopo científico silenciosamente. Registrar bloqueios, discrepâncias, decisões e resultados negativos.
 
+## Eficiência computacional e reprodutibilidade
+- Planejar eficiência antes de processamentos volumosos: medir baseline serial, identificar gargalos, reutilizar cálculos invariantes, preferir vetorização e batches limitados por memória; considerar workers, memória compartilhada somente leitura ou mapeamento de arquivos quando vantajosos. Não presumir ganho.
+- Dimensionar workers por CPU efetivamente disponível, limites de RAM, memória por worker e custo de comunicação; limitar threads internas para evitar sobresubscrição. Registrar ambiente, configuração, tempo de parede, pico de memória, throughput, speedup e eficiência; escolher configuração validada por benchmark comparável, incluindo overhead. Se não houver ganho seguro, usar serial com justificativa.
+- Preservar algoritmo científico, entradas, máscaras, ordem de consumo RNG, seed, tolerâncias e chaves. Não distribuir seeds independentes quando a realização original exige RNG único; separar geração aleatória ordenada de cálculo determinístico. Validar equivalência serial/paralela em casos sintéticos e amostra representativa antes de produção, incluindo invariantes, estados RNG e retomada. Não relaxar tolerâncias para acelerar.
+- Persistir lotes, resultados e estados de forma verificável; evitar duplicações e concorrência de escrita. Só adotar otimizações após evidência de equivalência e ganho, registrar configuração escolhida e limitações. Revalidar quando mudar código, ambiente ou estratégia. Ver README §14.12.15 para aplicação inicial à SC-013.
+
 ## Persistência e documentação
 - Evidência primária primeiro; README atualizado assim que cada achado científico ou limitação relevante for verificado; depois checkpoint, backlog e cursor atualizados. Verificar gravação por leitura e referenciar commits. Se escrita incompleta, manter DOCUMENTAÇÃO PENDENTE e reconciliar antes de nova análise.
 - Não declarar tarefa científica concluída sem evidência e README correspondente. Tarefa operacional pode dispensar README mediante justificativa. Não esperar revisão final SC-017.
