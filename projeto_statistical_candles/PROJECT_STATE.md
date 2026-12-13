@@ -1,13 +1,13 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-034; SC-012.3 CONCLUÍDA; nenhuma subtarefa ativa; documentação reconciliada.
-- Cursor científico único: SC-012.4 PENDENTE — reconciliação da especificação e manifesto de lotes, sem executar. SC-012: 3/4. SC-011.6: 8/8; SC-011: 6/6.
+- Checkpoint científico: CP-035; SC-012.4 EM EXECUÇÃO; documentação reconciliada até CP-034.
+- Cursor científico único: SC-012.4 EM EXECUÇÃO — reconciliação da especificação e manifesto de lotes, sem executar. SC-012: 3/4. SC-011.6: 8/8; SC-011: 6/6.
 - Entradas de referência: statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5), block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0); script statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1). Manifesto de oito entradas diretas fixado em CP-030; conferir blobs antes da execução.
 - Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
 - Registro científico: README §§14.12.1–13, último commit 78472a137aea7a1ead1a0c0619eb03f1069120c7; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
 - Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
-- Próxima ação: registrar início SC-012.4, reconciliar especificação e fixar manifesto de lotes; não executar reprodução antes de fechar SC-012.
+- Próxima ação: reconciliar especificação e fixar manifesto de lotes; não executar reprodução antes de fechar SC-012.
 - Governança: AGENTS.md; histórico preservado abaixo, consultar trechos pertinentes. Atualizar cursor e checkpoint no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 ## FIM DO CURSOR CANÔNICO
@@ -453,3 +453,6 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### CP-034 — SC-012.3 concluída (especificação)
 - Blobs dos CSVs e script conferidos conforme CP-030; cabeçalhos e exportação %.12f inspecionados. Critérios pré-especificados: chaves/inteiros/máscaras/metadados exatos; 6.000 linhas cobertura e 80.000 métricas, 91.313 inícios por escala; invariantes de segmentos, fronteiras, cobertura, métricas, populações válidas e casos sintéticos. Comparação de todos os campos reais por erro absoluto <= 1e-9 + 1e-12*|referência|; fechamento interno de taxas por janela 1e-12 absoluto. Justificativa operacional baseada em precisão de exportação e tolerância anterior; não garantia universal. Ausência de discrepâncias inexplicadas exigida; congelar critérios, registrar e investigar falhas sem ajuste retrospectivo silencioso.
 - README §14.12.13 publicado, commit 78472a137aea7a1ead1a0c0619eb03f1069120c7, blob 8dcc86b2544c9cdcf0e4cf577faf7ff29b85aaf8, releitura confirmada. Aceite de especificação .3 atendido; sem reprodução, alteração de scripts/dados ou validação empírica do limiar. SC-012: 3/4. Próxima ação única .4 PENDENTE: reconciliar especificação, fixar lotes, estados RNG e critérios de retomada; manter gate de execução.
+
+### CP-035 — início SC-012.4
+- EM EXECUÇÃO: reconciliar CP-030/032/034 e fixar manifesto de lotes, continuidade RNG e critérios de retomada, sem execução. Gate de ambiente e entradas permanece obrigatório.
