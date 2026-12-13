@@ -1238,3 +1238,40 @@ Nos 7.654 registros não vazios com ambas as contagens marginais completas, a di
 | 120 | M120 | 0.000129751 | 200 | 0.000242145 | 124 |
 
 Nas janelas contaminadas, 20 das 25 médias são positivas. M5 é positiva nos cinco blocos, com máximo no bloco 30 (+0,006951161, ou +0,6951161 ponto percentual), sem monotonicidade em função do bloco. No bloco 120, M15/M30/M60 apresentam médias negativas, enquanto M120 permanece positiva; no bloco 60, M15/M30 têm médias negativas próximas de zero. Nas janelas limpas com 200 réplicas válidas, o maior módulo é 0,002152235 (30/M60). Os valores maiores em módulo de 5/M15 (44 réplicas) e 30/M120 (11 réplicas) exigem ressalva por cobertura esparsa. A distinção entre grupos é diagnóstica, condicionada à seleção de janelas e à posição das fronteiras; janelas sobrepostas são dependentes. Não se infere causalidade, fractalidade, memória ou capacidade preditiva. Não houve recálculo nem reprodução independente. Evidência agregada: CP-021a, commit `9d73f3faa7c5ab2731c8446e0da02bfa6696a0a0`.
+
+
+#### 14.12.9 — Maior sequência positiva relativa (max_positive_run_ratio)
+
+A métrica é o comprimento da maior sequência contígua de incrementos positivos dividido por w−1 (zero quando não há sinais positivos), conforme o script `statistical_candles/src/analysis/audit_block_boundary_contamination.py`, blob `1141a7483a44f87b0f66392ee0dbef08994542b1`. Todas as janelas têm valor definido. Agregação JavaScript de `mean_difference` (sintético − original), com peso igual por réplica válida, dos CSVs de métricas e cobertura versionados em CP-015; sem recálculo. Evidência CP-023a, commit `5017d2f200799cbaa3134c4e7a4d6d5e6c43737f`.
+
+| Bloco | Escala | Média limpa | n limpa | Média contaminada | n contaminada | n positivo contaminado |
+|---:|---|---:|---:|---:|---:|---:|
+| 5 | M5 | 0.000899280 | 200 | -0.001145395 | 200 | 9 |
+| 5 | M15 | -0.015016234 | 44 | 0.001224715 | 200 | 198 |
+| 5 | M30 | — | 0 | 0.001650719 | 200 | 199 |
+| 5 | M60 | — | 0 | 0.001403533 | 200 | 199 |
+| 5 | M120 | — | 0 | 0.001182952 | 200 | 199 |
+| 15 | M5 | 0.000832870 | 200 | -0.004437421 | 200 | 0 |
+| 15 | M15 | 0.000685226 | 200 | 0.000393825 | 200 | 161 |
+| 15 | M30 | 0.001684793 | 200 | 0.000820589 | 200 | 194 |
+| 15 | M60 | — | 0 | 0.000756810 | 200 | 198 |
+| 15 | M120 | — | 0 | 0.000699935 | 200 | 200 |
+| 30 | M5 | 0.000747977 | 200 | -0.007074180 | 200 | 0 |
+| 30 | M15 | 0.000305952 | 200 | 0.000029243 | 200 | 108 |
+| 30 | M30 | 0.000492914 | 200 | 0.000379163 | 200 | 163 |
+| 30 | M60 | 0.000941536 | 200 | 0.000299329 | 200 | 168 |
+| 30 | M120 | 0.007639419 | 11 | 0.000342771 | 200 | 187 |
+| 60 | M5 | 0.000351095 | 200 | -0.005211183 | 200 | 10 |
+| 60 | M15 | 0.000208415 | 200 | 0.000868768 | 200 | 166 |
+| 60 | M30 | 0.000149074 | 200 | 0.000801179 | 200 | 189 |
+| 60 | M60 | 0.000143273 | 200 | 0.000309263 | 200 | 169 |
+| 60 | M120 | -0.000084197 | 200 | 0.000344288 | 200 | 194 |
+| 120 | M5 | 0.000094724 | 200 | -0.007068737 | 200 | 26 |
+| 120 | M15 | 0.000103472 | 200 | 0.000918556 | 200 | 132 |
+| 120 | M30 | 0.000173801 | 200 | 0.000692013 | 200 | 133 |
+| 120 | M60 | 0.000170629 | 200 | 0.000337662 | 200 | 144 |
+| 120 | M120 | 0.000178502 | 200 | 0.000274237 | 200 | 183 |
+
+Dos 10.000 registros, 1.345 são grupos sem janelas e 8.655 têm diferença definida. Zero duplicatas, chaves ausentes, inconsistências de cobertura, contagens válidas, limites ou diferenças de médias a 1e-9; resíduo máximo 1,000054e-12. Cobertura ALL_SCALES excluída da matriz por escala.
+
+M5 contaminada apresenta média negativa nos cinco blocos, com mínimo no bloco 30 (−0,007074180); nos blocos 15 e 30 nenhuma réplica contaminada tem diferença positiva. As outras 20 combinações contaminadas apresentam média positiva. M5 limpa apresenta média positiva nos cinco blocos. Grupos limpos esparsos (5/M15: 44 réplicas; 30/M120: 11) e grupos vazios limitam comparações. São contrastes descritivos de populações selecionadas, não evidência causal de efeito de fronteira; janelas sobrepostas são dependentes. Não inferir significância, horizonte de memória, fractalidade ou previsão. A lacuna de contagem pareada de alternância (§14.12.8) permanece. Não houve reprodução independente nem alteração de scripts/dados.
