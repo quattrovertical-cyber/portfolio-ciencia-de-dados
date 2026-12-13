@@ -211,3 +211,7 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### CP-015a — SC-011.6.2 — DOCUMENTAÇÃO PENDENTE
 - Blobs conferidos conforme CP-015. Agregação JavaScript: 10.000 registros, 1.345 vazios, zero duplicatas, zero inconsistências de contagem frente à cobertura, contagens válidas e diferença de médias (1e-9). Peso igual por réplica não vazia.
 - M5 contaminadas: diferenças médias -0,000127986/-0,003259480/-0,004932155/-0,004954207/-0,006882453 nos blocos 5/15/30/60/120; limpas M5 positivas, 0,000151419 a 0,000886518. Demais escalas contaminadas módulo máximo 0,000325550. Próxima ação: publicar matriz e ressalvas no README.
+
+### CP-016 — 2026-12-13 — SC-011.6.2 concluída
+- Aceite atendido conforme CP-015a; README §14.12.5 publicado e conferido, commit e16aa3c16377b82f7e967980532a8917a23a7048. Documentação reconciliada; nenhuma tarefa ativa. Sem reprodução independente.
+- Cursor SC-011.6.3 PENDENTE: agregar exclusivamente negative_move_rate, mesmos CSVs e critérios CP-015. SC-011.6: 2/8 subunidades concluídas.
