@@ -381,13 +381,13 @@ As etapas já concluídas não precisam ser executadas novamente, salvo alteraç
 
 ## 9. Estado atual e marcador de continuidade
 
-**STATUS: INTEGRAÇÃO MULTIESCALA E ANÁLISE DESCRITIVA CONCLUÍDAS.**
+**STATUS: INTEGRAÇÃO, ANÁLISE DESCRITIVA E PRIMEIRO DIAGNÓSTICO DE ESCALONAMENTO CONCLUÍDOS.**
 
-Última etapa executada: **análise descritiva multiescala das 50 métricas**.
+Base integrada: 483.575 registros, 58 colunas, 50 métricas e cinco escalas.
 
-Resultado da base integrada: 483.575 registros, 58 colunas, 50 métricas e cinco escalas.
+Análise descritiva: 250 combinações métrica × escala.
 
-Resultado da análise descritiva: 250 combinações métrica × escala, sem falhas de execução. CSV e Parquet gerados e versionados no repositório.
+Análise de escalonamento: 91.313 inícios comuns às cinco escalas, totalizando 456.565 registros pareados. Foram avaliadas 50 métricas originais e sete métricas normalizadas, totalizando 57 métricas e 285 combinações métrica × escala.
 
 Classes e etapas concluídas:
 - [x] Ingestão dos dados M1.
@@ -401,33 +401,25 @@ Classes e etapas concluídas:
 - [x] Integração das quatro classes em dataset multiescala.
 - [x] Auditoria do dataset integrado.
 - [x] Estatística descritiva das 50 métricas nas cinco escalas.
+- [x] Primeiro diagnóstico de invariância e escalonamento.
 
 ### PONTO EXATO DE RETOMADA
 
-**Último marco concluído: análise descritiva multiescala.**
+**Último marco concluído: primeiro diagnóstico descritivo de invariância e escalonamento.**
 
 Base de entrada: `statistical_candles/data/analysis/multiscale_features.parquet`.
 
-Script: `src/analysis/compute_multiscale_descriptive.py`.
+Script: `src/analysis/analyze_multiscale_scaling.py`.
 
-Resultados:
-- `statistical_candles/data/analysis/descriptive/multiscale_descriptive.parquet`
-- `statistical_candles/data/analysis/descriptive/multiscale_descriptive.csv`
+Resultados em `statistical_candles/data/analysis/scaling/`:
+- `multiscale_scaling_summary.parquet` e `.csv`: estatísticas por métrica e escala.
+- `multiscale_scaling_diagnostics.parquet` e `.csv`: expoentes beta, R² dos ajustes log-log e razões entre M120 e M5.
 
-A análise resume média, mediana, desvio-padrão, mínimo, máximo, quantis, assimetria, curtose e coeficiente de variação quando aplicável. O coeficiente de variação é calculado somente para métricas não negativas com média positiva.
+O diagnóstico atual é exploratório. Os expoentes foram ajustados sobre apenas cinco estatísticas agregadas (uma por escala), e não sobre observações independentes. Valores assinados ou que cruzam zero não admitem o ajuste logarítmico atual. As razões M120/M5 dessas métricas não devem ser interpretadas como expoentes ou fatores de escala.
 
-**Próxima etapa: análise de invariância e escalonamento.**
+**Próxima etapa: validar a robustez dos padrões de escala e separar propriedades do processo de efeitos mecânicos da janela.** Não iniciar correlações ou modelos preditivos ainda.
 
-Investigar:
-1. Métricas estáveis entre escalas.
-2. Métricas que crescem proporcionalmente ao tamanho da janela.
-3. Métricas com crescimento não linear.
-4. Métricas que diminuem com a escala.
-5. Mudanças que podem ser explicadas pelo aumento do tamanho amostral.
-
-Antes de inferência, correlação ou modelos, investigar a distribuição dos extremos e distinguir efeitos de escala de efeitos amostrais.
-
-**Restrições metodológicas:** as janelas são sobrepostas e dependentes. Os resultados atuais são descritivos; não demonstram significância estatística, causalidade, fractalidade ou capacidade preditiva. Não tratar as 483.575 janelas como observações independentes.
+**Restrições metodológicas:** as janelas são sobrepostas e dependentes. Os resultados são descritivos; não demonstram significância estatística, causalidade, fractalidade ou capacidade preditiva. Não tratar os 91.313 inícios pareados como observações independentes.
 
 ---
 
@@ -580,16 +572,140 @@ Esses resultados sugerem concentração de valores e presença de observações 
 - Curtose elevada não deve levar à remoção automática de extremos.
 - Nenhum dos resultados desta etapa comprova fractalidade, causalidade ou capacidade preditiva.
 
-### 12.5 Próxima investigação: invariância e escalonamento
+### 12.5 Etapa seguinte
 
-A próxima análise deverá classificar as métricas conforme seu comportamento entre escalas:
+A análise descritiva foi concluída. O primeiro diagnóstico de invariância e escalonamento está documentado na Seção 13.
 
-1. Estáveis entre escalas.
-2. Com crescimento aproximadamente proporcional ao tamanho da janela.
-3. Com crescimento não linear.
-4. Com redução conforme aumenta a escala.
-5. Com mudanças possivelmente explicadas pelo tamanho amostral.
 
-Também deverá investigar a distribuição dos extremos e separar efeitos mecânicos do tamanho da janela de possíveis propriedades estatísticas do processo de preços.
+---
 
-Não iniciar correlações, testes inferenciais ou modelos preditivos antes dessa caracterização e de uma estratégia que respeite a dependência das janelas.
+## 13. Primeiro diagnóstico de invariância e escalonamento
+
+### 13.1 Objetivo e execução
+
+Investigar como as 50 métricas originais se comportam nas cinco escalas e acrescentar sete métricas normalizadas para separar, parcialmente, o crescimento absoluto do crescimento por observação.
+
+Script:
+- [analyze_multiscale_scaling.py](statistical_candles/src/analysis/analyze_multiscale_scaling.py)
+
+Entrada:
+- `statistical_candles/data/analysis/multiscale_features.parquet`
+
+Foram selecionados 91.313 valores de `start_index` presentes nas cinco escalas. Isso produziu 456.565 registros pareados (91.313 por escala).
+
+Métricas adicionais:
+- `positive_move_rate`
+- `negative_move_rate`
+- `zero_move_rate`
+- `path_length_per_increment`
+- `alternation_rate`
+- `max_positive_run_ratio`
+- `max_negative_run_ratio`
+
+Saídas:
+- [multiscale_scaling_summary.csv](statistical_candles/data/analysis/scaling/multiscale_scaling_summary.csv)
+- [multiscale_scaling_summary.parquet](statistical_candles/data/analysis/scaling/multiscale_scaling_summary.parquet)
+- [multiscale_scaling_diagnostics.csv](statistical_candles/data/analysis/scaling/multiscale_scaling_diagnostics.csv)
+- [multiscale_scaling_diagnostics.parquet](statistical_candles/data/analysis/scaling/multiscale_scaling_diagnostics.parquet)
+
+Execução, a partir de `statistical_candles/`:
+
+```powershell
+uv run python src/analysis/analyze_multiscale_scaling.py
+```
+
+### 13.2 Método e limites
+
+Para cada métrica, o script calcula estatísticas descritivas por escala. O expoente beta é estimado por regressão linear de `log(mediana)` ou `log(média)` contra `log(tamanho_da_janela)`, somente quando os cinco valores são estritamente positivos.
+
+O ajuste utiliza cinco pontos agregados. O R² descreve a aderência desses cinco pontos à reta log-log; não constitui teste estatístico nem valida uma lei de potência.
+
+As razões M120/M5 são calculadas no diagnóstico mesmo para algumas métricas assinadas. Quando há valores negativos, zeros ou mudança de sinal, essas razões podem ser enganosas e não devem ser interpretadas como fatores de escala.
+
+As janelas pareadas compartilham o mesmo início, mas são sobrepostas no tempo. O pareamento melhora a comparabilidade entre escalas, porém não elimina a dependência entre janelas.
+
+### 13.3 Achados principais
+
+**Dispersão dos níveis de preço**
+
+`close_std` apresentou:
+- beta da mediana: 0,50047;
+- R² do ajuste da mediana: 0,99979;
+- beta da média: 0,49557;
+- R² do ajuste da média: 0,99952;
+- razão entre medianas M120/M5: 4,9303.
+
+O resultado é próximo de uma relação de raiz quadrada com o tamanho da janela. `close_std` mede a dispersão dos níveis de fechamento M1 dentro da janela; não é o desvio-padrão dos retornos. A regularidade é um achado exploratório e precisa ser comparada com referências teóricas e dados simulados antes de receber interpretação estrutural.
+
+**Amplitude e geometria**
+
+As métricas absolutas de amplitude apresentaram expoentes próximos de 0,5:
+- `amplitude_total`: beta 0,525;
+- `amplitude_positive`: beta 0,515;
+- `amplitude_negative`: beta 0,536;
+- `body_absolute`: beta 0,525;
+- `upper_wick`: beta 0,533;
+- `lower_wick`: beta 0,565.
+
+Os ajustes log-log dessas métricas apresentaram R² elevado (aproximadamente 0,9994 ou superior). Isso descreve a regularidade nas cinco escalas testadas, sem provar uma lei de escala.
+
+As proporções geométricas permaneceram relativamente estáveis:
+- `body_range_ratio`: mediana de 0,4703 em M5 e 0,4624 em M120;
+- `close_position`: mediana de 0,4948 em M5 e 0,5134 em M120.
+
+**Trajetória**
+
+- `path_length`: beta da mediana 1,097; R² 0,9991.
+- `positive_moves` e `negative_moves`: beta 1,061 para ambas; R² 0,9993.
+- `directional_efficiency`: beta -0,561; R² 0,9945.
+- `alternations`: beta 1,268; R² 0,9862.
+
+A distância percorrida cresce aproximadamente de forma linear com o tamanho da janela. A eficiência direcional diminui. Parte dessa redução pode decorrer da própria definição da eficiência: o deslocamento líquido sofre cancelamento entre movimentos, enquanto a distância percorrida acumula os módulos dos deslocamentos.
+
+**Dinâmica**
+
+- `mean_abs_acceleration`: beta da mediana 0,044; R² 0,950.
+- `std_acceleration`: beta 0,058; R² 0,971.
+- `max_acceleration`: beta 0,403; R² 0,962.
+- `std_abs_delta`: beta 0,106; R² 0,966.
+
+As medidas centrais de aceleração variam pouco em comparação com os extremos. Os máximos aumentam mais rapidamente, indicando que estatísticas de extremos e estatísticas centrais têm comportamentos de escala distintos.
+
+**Métricas normalizadas**
+
+- `path_length_per_increment`: mediana de 0,8875 em M5 e 0,9859 em M120.
+- `alternation_rate`: mediana 0,5 nas cinco escalas.
+- `positive_move_rate` e `negative_move_rate`: médias próximas de 0,493 e 0,499, respectivamente, em todas as escalas.
+
+Esses resultados sugerem estabilidade aproximada de algumas frequências e razões, mas ainda exigem auditoria da definição e dos casos-limite de cada métrica.
+
+### 13.4 Correções e ressalvas identificadas
+
+A implementação atual de `alternation_rate` preenche com zero as janelas sem oportunidades de alternância (`nonzero_moves <= 1`). Esses casos não representam taxa zero observada: representam ausência de oportunidade para calcular a taxa. Na próxima revisão, devem ser registrados como `NaN` e quantificados separadamente.
+
+O expoente log-log não é calculado para métricas que contenham valores não positivos em qualquer escala. Isso é adequado para evitar logaritmos inválidos, mas deixa métricas assinadas sem diagnóstico de magnitude. A próxima revisão deve separar sinal, magnitude absoluta e frequência de zeros, sem descartar a informação de sinal.
+
+O ajuste atual usa somente cinco pontos agregados por métrica. Um R² elevado não prova lei de potência. Além disso, as janelas móveis se sobrepõem e não são independentes.
+
+### 13.5 Interpretação consolidada
+
+O primeiro diagnóstico aponta três padrões exploratórios:
+1. Amplitude e dispersão dos níveis de preço crescem com expoentes próximos de 0,5.
+2. Distância percorrida e contagem de movimentos crescem aproximadamente de forma linear.
+3. Eficiência direcional e proporções de sequências máximas diminuem com o aumento da escala.
+
+Esses padrões podem combinar propriedades do processo de preços com consequências matemáticas da construção das métricas e do aumento do tamanho da janela. Ainda não é possível separar essas causas.
+
+### 13.6 Próxima etapa: validação da robustez dos padrões
+
+Antes de correlações ou modelos, a próxima etapa deverá:
+
+1. Corrigir os casos sem oportunidade em `alternation_rate` e registrar sua frequência por escala.
+2. Criar diagnóstico específico para métricas assinadas: frequência de zeros, proporção de sinais positivos/negativos e escalonamento da magnitude absoluta.
+3. Examinar o comportamento das métricas em cada início pareado, em vez de depender somente de cinco medianas agregadas. A distribuição dos expoentes por início deverá ser interpretada considerando a sobreposição temporal.
+4. Investigar especialmente `close_std` e as métricas de amplitude, comparando o comportamento observado com um processo de referência de incrementos independentes e com referências que preservem dependência local.
+5. Separar resultados de tendência central, dispersão e extremos; não presumir que todos compartilham o mesmo expoente.
+
+O objetivo dessa etapa não é procurar confirmação de fractalidade, mas determinar quais regularidades permanecem após controlar efeitos mecânicos do tamanho da janela e quais podem ser explicadas por modelos de referência mais simples.
+
+**PONTO DE RETOMADA:** primeiro diagnóstico de escalonamento concluído. Próxima execução deve ser uma auditoria e validação de robustez, não uma análise de correlação ou modelagem preditiva.
