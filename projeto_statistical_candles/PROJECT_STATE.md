@@ -193,3 +193,8 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Entrada: script audit_block_boundary_contamination.py, blob esperado 1141a7483a44f87b0f66392ee0dbef08994542b1; discrepância CP-010.
 - Aceite: confirmar expressão e população no código, delimitar métricas restantes sem recálculo; registrar evidência e README se houver correção científica.
 - Próxima ação: inspecionar script versionado.
+
+### CP-013a — SC-011.6.1 — DOCUMENTAÇÃO PENDENTE
+- Script conferido: blob 1141a7483a44f87b0f66392ee0dbef08994542b1. summarize_group acumula simulated - observed por janela de mesmo início e aplica safe_median (np.nanmedian se houver valor finito, senão NaN). median_difference é mediana das diferenças, não diferença das medianas. A discrepância CP-010 não é teste válido dessa coluna; valores não reproduzidos independentemente.
+- Seis métricas restantes: positive_move_rate, negative_move_rate, zero_move_rate, alternation_rate, max_positive_run_ratio, max_negative_run_ratio. Alternância indefinida se menos de dois incrementos não nulos; médias marginais podem ter populações distintas.
+- Próxima ação: publicar definição e ressalva no README §14.12; conferir escrita; fechar SC-011.6.1 e delimitar unidades individuais para as seis métricas.
