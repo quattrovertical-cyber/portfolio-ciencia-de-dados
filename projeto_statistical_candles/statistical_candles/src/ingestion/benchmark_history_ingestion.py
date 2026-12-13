@@ -48,9 +48,12 @@ def peak_rss():
         counters = Counters()
         counters.cb = ctypes.sizeof(counters)
         kernel = ctypes.windll.kernel32
+        kernel.GetCurrentProcess.argtypes = []
         kernel.GetCurrentProcess.restype = wintypes.HANDLE
-        ok = ctypes.windll.psapi.GetProcessMemoryInfo(
-            kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb)
+        get_memory = ctypes.windll.psapi.GetProcessMemoryInfo
+        get_memory.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+        get_memory.restype = wintypes.BOOL
+        ok = get_memory(kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb)
         require(ok, "GetProcessMemoryInfo failed")
         return int(counters.PeakWorkingSetSize)
     import resource
@@ -59,9 +62,19 @@ def peak_rss():
 
 
 def emit(rows, stage, candidate, status, started, count=0, size=0, detail=""):
+    # Never mask the primary failure with a second instrumentation failure.
+    if status == "FAIL":
+        try:
+            rss = peak_rss()
+        except Exception as exc:
+            rss = None
+            detail += f"; RSS unavailable: {exc!r}"
+    else:
+        rss = peak_rss()
+        require(rss > 0, "Invalid peak RSS measurement")
     rows.append(dict(stage=stage, candidate=candidate, status=status,
                      seconds=time.perf_counter()-started, rows=count, bytes=size,
-                     peak_rss_bytes=peak_rss(), detail=detail))
+                     peak_rss_bytes=rss, detail=detail))
 
 
 def sample_source(run, rows):
@@ -222,6 +235,8 @@ def main():
             "device":["cpu"], "scope":["source scan + three monthly M1 samples; no targets"],
         }), root/"environment.parquet")
         begin = time.perf_counter()
+        # Fail early if platform instrumentation is unavailable.
+        require(peak_rss() > 0, "Invalid peak RSS preflight")
         recovery_test(root)
         emit(rows,"synthetic_recovery","recovery","PASS",begin)
         sample_source(root,rows)
