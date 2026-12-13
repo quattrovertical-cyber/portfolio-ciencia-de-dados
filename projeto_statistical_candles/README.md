@@ -1275,3 +1275,40 @@ A métrica é o comprimento da maior sequência contígua de incrementos positiv
 Dos 10.000 registros, 1.345 são grupos sem janelas e 8.655 têm diferença definida. Zero duplicatas, chaves ausentes, inconsistências de cobertura, contagens válidas, limites ou diferenças de médias a 1e-9; resíduo máximo 1,000054e-12. Cobertura ALL_SCALES excluída da matriz por escala.
 
 M5 contaminada apresenta média negativa nos cinco blocos, com mínimo no bloco 30 (−0,007074180); nos blocos 15 e 30 nenhuma réplica contaminada tem diferença positiva. As outras 20 combinações contaminadas apresentam média positiva. M5 limpa apresenta média positiva nos cinco blocos. Grupos limpos esparsos (5/M15: 44 réplicas; 30/M120: 11) e grupos vazios limitam comparações. São contrastes descritivos de populações selecionadas, não evidência causal de efeito de fronteira; janelas sobrepostas são dependentes. Não inferir significância, horizonte de memória, fractalidade ou previsão. A lacuna de contagem pareada de alternância (§14.12.8) permanece. Não houve reprodução independente nem alteração de scripts/dados.
+
+
+### 14.12.10 — Sequência negativa máxima (SC-011.6.7)
+
+A métrica `max_negative_run_ratio` é a maior sequência contígua de sinais −1 dividida pelo número de incrementos da janela, com zero na ausência dessa sequência. A inspeção do script (blob 1141a7483a44f87b0f66392ee0dbef08994542b1) confirma sua definição para todas as janelas. Agregação dos CSVs versionados CP-015, sem recálculo, por bloco/escala/grupo, com peso igual por réplica válida. Diferenças: sintético menos original.
+
+| Bloco | Escala | Média limpa | n limpa | Média contaminada | n contaminada | n positivo contaminado |
+|---:|---|---:|---:|---:|---:|---:|
+| 5 | M5 | -0.001334563 | 200 | -0.000939297 | 200 | 21 |
+| 5 | M15 | -0.016233766 | 44 | -0.000287099 | 200 | 66 |
+| 5 | M30 | — | 0 | -0.000033430 | 200 | 93 |
+| 5 | M60 | — | 0 | 0.000023851 | 200 | 100 |
+| 5 | M120 | — | 0 | -0.000057235 | 200 | 84 |
+| 15 | M5 | -0.001301951 | 200 | 0.000931126 | 200 | 150 |
+| 15 | M15 | -0.000934781 | 200 | -0.000577584 | 200 | 20 |
+| 15 | M30 | -0.001575676 | 200 | -0.000495776 | 200 | 16 |
+| 15 | M60 | — | 0 | -0.000437100 | 200 | 15 |
+| 15 | M120 | — | 0 | -0.000382289 | 200 | 17 |
+| 30 | M5 | -0.000959862 | 200 | 0.001858240 | 200 | 158 |
+| 30 | M15 | -0.000666658 | 200 | -0.000252428 | 200 | 68 |
+| 30 | M30 | -0.000479517 | 200 | -0.000548163 | 200 | 14 |
+| 30 | M60 | -0.000536806 | 200 | -0.000493126 | 200 | 8 |
+| 30 | M120 | -0.001480138 | 11 | -0.000353262 | 200 | 8 |
+| 60 | M5 | -0.000699529 | 200 | 0.001902800 | 200 | 138 |
+| 60 | M15 | -0.000502246 | 200 | -0.000047527 | 200 | 101 |
+| 60 | M30 | -0.000332374 | 200 | -0.000453324 | 200 | 49 |
+| 60 | M60 | 0.000044595 | 200 | -0.000436829 | 200 | 14 |
+| 60 | M120 | 0.000068952 | 200 | -0.000284638 | 200 | 13 |
+| 120 | M5 | -0.000526499 | 200 | 0.004461413 | 200 | 156 |
+| 120 | M15 | -0.000505656 | 200 | 0.001729827 | 200 | 144 |
+| 120 | M30 | -0.000205949 | 200 | -0.000321086 | 200 | 79 |
+| 120 | M60 | 0.000008819 | 200 | -0.000404459 | 200 | 53 |
+| 120 | M120 | -0.000036166 | 200 | -0.000114162 | 200 | 58 |
+
+Foram conferidos 10.000 registros, dos quais 1.345 vazios e 8.655 com diferenças definidas. Não foram detectadas duplicatas, chaves esperadas ausentes, inconsistências de cobertura, contagens válidas, limites ou diferença de médias à tolerância de 1e-9; resíduo máximo 1,000049e-12. Cobertura ALL_SCALES excluída da matriz. Evidência primária agregada: CP-025a, commit 63ebadf1fb78ff6c3585b80b7ac6946c38c36241.
+
+Em M5, médias limpas negativas em todos os blocos; contaminadas negativas no bloco 5 e positivas nos quatro demais, máximo no bloco 120 (+0,004461413). No conjunto das 25 células contaminadas, seis médias positivas e 19 negativas. Células limpas bloco 5/M15 (44 réplicas) e 30/M120 (11) exigem cautela; grupos vazios não equivalem a diferenças zero. Grupos limpos/contaminados são diagnósticos sujeitos à seleção e à posição das fronteiras. Janelas sobrepostas são dependentes; não há teste inferencial, reprodução independente, evidência causal, horizonte de memória ou previsão. A lacuna de contagem pareada da alternância permanece conforme §14.12.8.
