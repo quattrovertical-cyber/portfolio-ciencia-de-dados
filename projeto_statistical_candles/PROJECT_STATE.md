@@ -156,3 +156,6 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Não recuperadas diferenças pareadas, conclusões completas nem ressalvas específicas da interpretação anterior. contexto.txt registra planejamento, não resultados da auditoria. SC-010 permanece REGISTRADA.
 - Aceite documental atendido pela recuperação parcial e identificação explícita das lacunas. README não alterado nesta unidade: nenhum achado novo verificado contra evidência primária; não promover números relatados a resultados confirmados. Atualizar README incrementalmente a partir de SC-011.3 quando verificados.
 - Cursor: SC-011.3 PENDENTE; agregar exclusivamente cobertura limpa por bloco/escala a partir do CSV versionado, conferir denominadores e ausência de janelas limpas, reconciliar números recuperados e persistir resultado no README. Nenhuma tarefa ativa.
+
+### CP-007 — 2026-12-13 — início SC-011.3
+- EM EXECUÇÃO: agregar cobertura limpa do CSV versionado, verificar denominadores e zeros por bloco/escala; comparar CP-006 e documentar README.
