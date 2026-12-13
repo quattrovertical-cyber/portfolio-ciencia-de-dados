@@ -135,3 +135,5 @@ A revisão de marco não muda objetivos, critérios ou autorizações científic
 **PRED-05.1 — executor candidato ingestão integral.** §3.2.4: integração mensal recuperável, validação integral e sobreposição exata, fixture direcionada antes da execução, sem modificação dos módulos aceitos. Revisão estática; execução local e aceite pendentes. Sem treino ou alvos.
 
 **PRED-05.1 — aceite operacional ingestão integral M1.** Rodada 20261213T232726Z_f3614e4a PASS reportado, 2800304×8, 96 meses, 46602647 bytes, 37,349018 s, pico RSS 397418496 bytes; sobreposição 100000/100000 exata. §3.2.4; evidência por extração local e inventário Git, sem reprodução independente. Base antiga preservada. Próxima ação: adaptação mensal das features M15 existentes, sem alvos ou treino.
+
+**PRED-05.1 — adaptação mensal M15, validação candidata.** §3.2.5: quatro funções matemáticas e manifesto X reutilizados; janela móvel de 15 M1, halo 14, fixture fronteira/gap e prefixo legado, um mês real e auditoria de momentos indefinidos. Revisão estática, execução local pendente. Sem alvos ou treino.
