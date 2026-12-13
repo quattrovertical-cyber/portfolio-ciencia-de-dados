@@ -178,6 +178,8 @@ Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
 
 ## 7. Premissas metodológicas
 
+**Validação preditiva obrigatória:** Walk-Forward Analysis (WFA) sobre toda a extensão temporal elegível, após aquecimento inicial, com reestimativa causal por fold, purga de suportes cruzados e métricas OOS. Definição e regras em [PREDICTIVE_PIPELINE.md §3](PREDICTIVE_PIPELINE.md#3-walk-forward-analysis-wfa--validador-principal-obrigatório). Parâmetros de janelas a congelar antes da avaliação; não utilizar resultados OOS para ajustar retrospectivamente a receita.
+
 1. Os dados M1 originais são a referência de todas as escalas.
 2. Não são utilizadas agregações intermediárias para calcular as características.
 3. As amplitudes e deslocamentos são expressos em pontos absolutos do ativo.
