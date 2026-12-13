@@ -1,9 +1,9 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-022; SC-011.6.5 concluída; documentação reconciliada; nenhuma tarefa científica ativa ou escrita científica pendente.
-- Cursor científico único: SC-011.6.6 PENDENTE — max_positive_run_ratio. SC-011.6: 5/8; SC-011: 5/6 unidades principais.
-- Próxima ação científica: persistir início de SC-011.6.6 e agregar exclusivamente max_positive_run_ratio dos CSVs CP-010/015, sem recálculo.
+- Checkpoint científico: CP-023; SC-011.6.6 EM EXECUÇÃO; SC-011.6.5 concluída; documentação anterior reconciliada.
+- Cursor científico único: SC-011.6.6 EM EXECUÇÃO — max_positive_run_ratio. SC-011.6: 5/8; SC-011: 5/6 unidades principais.
+- Próxima ação científica: agregar exclusivamente max_positive_run_ratio dos CSVs CP-010/015, sem recálculo.
 - Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
 - Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
 - Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente); confirmar definição e população válida da métrica no script antes de exigir igualdade de médias. Preservar ressalva de contagem pareada ausente para alternância (CP-022).
@@ -335,3 +335,7 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Aceite atendido no escopo agregado conforme CP-021a; evidência persistida no commit 9d73f3faa7c5ab2731c8446e0da02bfa6696a0a0. 10.000 registros, 8.655 diferenças definidas, zero inconsistências nos critérios aplicáveis; 977 divergências de médias marginais em populações potencialmente distintas não constituem teste válido de diferença pareada. Lacuna de contagem pareada preservada.
 - README §14.12.8 publicado e conferido, commit e1c23e5761da86dda337da73b53ea966be48e8e4, blob 3fba19e3e3480a23cf8c092fee543d09039b5743. Documentação reconciliada. Sem alteração de scripts/dados, recálculo ou reprodução independente.
 - Cursor SC-011.6.6 PENDENTE: max_positive_run_ratio exclusivamente; mesmas entradas e critérios CP-014/015, confirmar definição e população válida antes de aplicar testes de consistência. SC-011.6: 5/8 subunidades concluídas; SC-011: 5/6 unidades principais. Nenhuma tarefa ativa.
+
+### CP-023 — 2026-12-13 — início SC-011.6.6
+- EM EXECUÇÃO: exclusivamente max_positive_run_ratio; entradas e critérios CP-014/015 e cursor canônico; confirmar definição e população válida no script, agregar com peso igual por réplica válida, conferir chaves, cobertura, contagens e consistência aplicável a 1e-9. Sem recálculo.
+- Próxima ação: conferir blobs e processar CSVs programaticamente; persistir evidência antes do README.
