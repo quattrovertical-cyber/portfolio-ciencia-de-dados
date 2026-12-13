@@ -4,7 +4,7 @@ Seções originais preservadas; indicações de retomada no texto são históric
 
 ## 1. Objetivo
 
-Construir dataset com features pré-estabelecidas para treinamento e avaliação de modelos preditivos, inclusive redes neurais com backpropagation. A investigação estatística multiescala é exploratória, destinada a avaliar a pertinência da tentativa de modelagem. A exploração de similaridade entre escalas foi instrumental e está encerrada. O desenvolvimento e validação preditiva concentram-se em M1; aplicação no terminal de trading é externa ao escopo. Finalidade corrigida por determinação do pesquisador em 2026-12-13; ver [revisão estratégica](GOVERNANCE/STRATEGIC_REDIRECTION.md). A formulação anterior está preservada no histórico Git.
+Construir dataset com features pré-estabelecidas para modelos probabilísticos de direção e amplitude futuras em 5/15/30/60/240 barras M1, inclusive redes neurais com backpropagation. O contrato vigente em [PREDICTIVE_PIPELINE.md §0](PREDICTIVE_PIPELINE.md) substitui a regressão escalar anterior. A investigação estatística multiescala é exploratória, destinada a avaliar a pertinência da tentativa de modelagem. A exploração de similaridade entre escalas foi instrumental e está encerrada. O desenvolvimento e validação preditiva concentram-se em M1; aplicação no terminal de trading é externa ao escopo. Finalidade corrigida por determinação do pesquisador em 2026-12-13; ver [revisão estratégica](GOVERNANCE/STRATEGIC_REDIRECTION.md). A formulação anterior está preservada no histórico Git.
 
 **Princípio metodológico:** preservar as observações originais M1 e construir janelas multiescala diretamente sobre elas, evitando perda de informação causada por agregações intermediárias.
 
@@ -178,7 +178,7 @@ Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
 
 ## 7. Premissas metodológicas
 
-**Validação preditiva obrigatória:** Walk-Forward Analysis (WFA) sobre toda a extensão temporal elegível, após aquecimento inicial, com reestimativa causal por fold, purga de suportes cruzados e métricas OOS. Definição e regras em [PREDICTIVE_PIPELINE.md §3](PREDICTIVE_PIPELINE.md#3-walk-forward-analysis-wfa--validador-principal-obrigatório). Referência oficial: [Korotky, 2017](https://www.mql5.com/en/articles/3279); modos rolling, anchored e cluster, parâmetros D/W/S/k e cadeia de relatório IS/OOS. Parâmetros de janelas a congelar antes da avaliação; não utilizar resultados OOS para ajustar retrospectivamente a receita.
+**Validação preditiva obrigatória:** Walk-Forward Analysis (WFA) sobre toda a extensão temporal elegível, após aquecimento inicial, com reestimativa causal por fold, purga de suportes cruzados e métricas OOS. Definição dos novos alvos e regras em [PREDICTIVE_PIPELINE.md §§0,3](PREDICTIVE_PIPELINE.md#3-walk-forward-analysis-wfa--validador-principal-obrigatório). Referência oficial: [Korotky, 2017](https://www.mql5.com/en/articles/3279); modos rolling, anchored e cluster, parâmetros D/W/S/k e cadeia de relatório IS/OOS. Parâmetros de janelas a congelar antes da avaliação; não utilizar resultados OOS para ajustar retrospectivamente a receita.
 
 1. Os dados M1 originais são a referência de todas as escalas.
 2. Não são utilizadas agregações intermediárias para calcular as características.
@@ -266,7 +266,7 @@ A base multiescala de características é instrumento para treinamento preditivo
 - Comportamentos direcionais e não direcionais.
 - Possíveis propriedades de escala e estruturas fractais.
 
-A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro PRED-01–05 aprovado está em GOVERNANCE/STRATEGIC_REDIRECTION.md; treinamento após contrato e dataset supervisionado aprovados, conforme cursor.
+A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro revisado PRED-01R–04R e PRED-05 está em PREDICTIVE_PIPELINE.md §0.2; treinamento após contrato e dataset supervisionado aprovados, conforme cursor.
 
 **Nenhuma hipótese deverá ser considerada comprovada apenas por semelhança visual ou proximidade entre médias.**
 
