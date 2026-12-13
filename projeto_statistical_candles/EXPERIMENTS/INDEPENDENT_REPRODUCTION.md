@@ -1,6 +1,6 @@
 # Protocolo de reprodução independente
 
-Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 1322–1366. Referências numeradas remetem aos documentos do [índice](../PROJECT_INDEX.md).
+Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 1322–1366. Referências numeradas remetem aos documentos do [índice](../GOVERNANCE/PROJECT_INDEX.md).
 
 ### 14.12.12 — Especificação da reprodução independente: ambiente e algoritmo (SC-012.2)
 
@@ -39,7 +39,7 @@ Especificação apenas; critérios CP-034 e entradas CP-030 permanecem congelado
 
 ### 14.12.15 — Eficiência computacional e equivalência serial/paralela
 
-Diretriz permanente autorizada antes de SC-013 (CP-037), complementar ao AGENTS.md. Otimização é operacional, não autorização para mudar o experimento. Preservar entradas CP-030, ambiente CP-032, critérios CP-034 e manifesto CP-035a. Nenhuma aceleração demonstrada nesta especificação.
+Diretriz permanente autorizada antes de SC-013 (CP-037), complementar ao GOVERNANCE/AGENTS.md. Otimização é operacional, não autorização para mudar o experimento. Preservar entradas CP-030, ambiente CP-032, critérios CP-034 e manifesto CP-035a. Nenhuma aceleração demonstrada nesta especificação.
 
 Arquitetura candidata: coordenador único gera permutações na ordem bloco/réplica/segmento fixada em CP-032, registra hashes de ordens e estado PCG64 e entrega tarefas determinísticas identificadas por chave. Workers não consomem RNG experimental; resultados são reunidos por chave independentemente da ordem de conclusão. Pré-computar apenas estruturas comprovadamente invariantes; considerar vetorização, batches e memória compartilhada somente leitura ou memmap, sem alterar máscaras, tipos ou definições. Limitar filas em voo e threads internas de BLAS/OpenMP quando aplicável; um único coordenador persiste saídas e confirma lotes. Não confirmar lote parcialmente, não avançar para próximo lote sem estado pós verificado. Benchmark usa instância isolada do RNG com mesmo estado pré fixado, sem consumir o estado de produção.
 

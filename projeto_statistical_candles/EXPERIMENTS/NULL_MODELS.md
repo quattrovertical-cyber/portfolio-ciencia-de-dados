@@ -1,6 +1,6 @@
 # Modelos nulos
 
-Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 736–994. Referências numeradas remetem aos documentos do [índice](../PROJECT_INDEX.md).
+Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 736–994. Referências numeradas remetem aos documentos do [índice](../GOVERNANCE/PROJECT_INDEX.md).
 
 ## 14. Modelos nulos de trajetória
 

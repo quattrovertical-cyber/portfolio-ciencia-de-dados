@@ -1,11 +1,11 @@
-// Verificador documental, sem dependências. Node >= 18: node validate_context.cjs [--self-test]
+// Verificador documental, sem dependências. Node >= 18: node GOVERNANCE/validate_context.cjs [--self-test] (raiz do projeto)
 // Executar a partir de qualquer diretório. Não executa ciência nem certifica compreensão.
 function validate(snapshot) {
   const {files, paths, blobs} = snapshot;
   const errors = [], warnings = [];
   const check = (ok, msg) => { if (!ok) errors.push(msg); };
-  const state = files["PROJECT_STATE.md"] || "";
-  const agents = files["AGENTS.md"] || "";
+  const state = files["GOVERNANCE/PROJECT_STATE.md"] || "";
+  const agents = files["GOVERNANCE/AGENTS.md"] || "";
   const start = "## CURSOR CANÔNICO — leitura inicial obrigatória";
   const end = "## FIM DO CURSOR CANÔNICO";
   check(state.split(start).length === 2 && state.split(end).length === 2 && state.indexOf(start) < state.indexOf(end), "delimitadores do cursor");
@@ -25,10 +25,10 @@ function validate(snapshot) {
   check(refs.length > 0, "TCC sem localizador documental verificável");
   for (const ref of refs) check(paths.includes(ref), "fonte TCC inexistente: "+ref);
   check(agents.includes("Continuidade contextual") && agents.includes("N1") && agents.includes("N2") && agents.includes("N3"), "governança contextual ausente");
-  const archive = "CHECKPOINTS/LEGACY_CP000_CP038.md";
+  const archive = "GOVERNANCE/CHECKPOINTS/LEGACY_CP000_CP038.md";
   check(blobs[archive] === "085e286e308306f0c2e19840dd79e22cca4a82a4", "blob histórico divergente");
   const lines = (files[archive] || "").split("\n");
-  const idx = files["CHECKPOINTS/INDEX.md"] || "";
+  const idx = files["GOVERNANCE/CHECKPOINTS/INDEX.md"] || "";
   const ids = new Set();
   for (const row of idx.matchAll(/^\| ((?:CP-|HC-).*?) \| (\d+)–(\d+) \|$/gm)) {
     const id = row[1].split(" —")[0];
@@ -48,29 +48,37 @@ function validate(snapshot) {
       check(paths.includes(resolved), "link local inválido: "+name+" -> "+target);
     }
   }
-  for (const p of ["README.md","PROJECT_STATE.md","AGENTS.md","SCIENTIFIC_CONTEXT.md","PROJECT_INDEX.md","CHECKPOINTS/INDEX.md"]) check(typeof files[p]==="string","documento ausente: "+p);
-  const bytes = Object.fromEntries(["AGENTS.md","PROJECT_STATE.md","SCIENTIFIC_CONTEXT.md","PROJECT_INDEX.md"].map(p=>[p, new TextEncoder().encode(files[p]||"").length]));
-  if (bytes["PROJECT_STATE.md"]>6000) warnings.push("revisar crescimento do estado; bytes não são tokens");
-  if (bytes["AGENTS.md"]>9000) warnings.push("revisar crescimento da governança; bytes não são tokens");
+  for (const p of ["README.md","GOVERNANCE/PROJECT_STATE.md","GOVERNANCE/AGENTS.md","GOVERNANCE/SCIENTIFIC_CONTEXT.md","GOVERNANCE/PROJECT_INDEX.md","GOVERNANCE/CHECKPOINTS/INDEX.md"]) check(typeof files[p]==="string","documento ausente: "+p);
+  for (const p of ["AGENTS.md","PROJECT_STATE.md"]) {
+    const body=files[p]||"";
+    check(body.includes("](GOVERNANCE/"+p+")"), "localizador de entrada inválido: "+p);
+    check(!body.includes(start) && !body.includes(end) && !/^- TCC ativo \|/m.test(body), "estado duplicado na raiz: "+p);
+  }
+  check((Object.values(files).filter((body)=>body.includes(start)).length - Number((files[archive]||"").includes(start)))===1,"cursor canônico duplicado");
+  const bytes = Object.fromEntries(["GOVERNANCE/AGENTS.md","GOVERNANCE/PROJECT_STATE.md","GOVERNANCE/SCIENTIFIC_CONTEXT.md","GOVERNANCE/PROJECT_INDEX.md"].map(p=>[p, new TextEncoder().encode(files[p]||"").length]));
+  if (bytes["GOVERNANCE/PROJECT_STATE.md"]>6000) warnings.push("revisar crescimento do estado; bytes não são tokens");
+  if (bytes["GOVERNANCE/AGENTS.md"]>9000) warnings.push("revisar crescimento da governança; bytes não são tokens");
   return {errors,warnings,bytes};
 }
 function selfTest(snapshot) {
   const cases = [
     ["positivo", ()=>{}, null],
-    ["ticket ausente", s=>{s.files["PROJECT_STATE.md"]=s.files["PROJECT_STATE.md"].replace(/^- TCC ativo \|.*\n/m,"");}, "TCC único"],
-    ["ticket duplicado", s=>{const v=s.files["PROJECT_STATE.md"];s.files["PROJECT_STATE.md"]=v.replace("## FIM DO CURSOR CANÔNICO",v.match(/^- TCC ativo \|.*$/m)[0]+"\n## FIM DO CURSOR CANÔNICO");}, "TCC único"],
-    ["ticket divergente", s=>{s.files["PROJECT_STATE.md"]=s.files["PROJECT_STATE.md"].replace(/TCC ativo \| [\w.-]+/,"TCC ativo | INVALIDO");}, "TCC incompatível"],
-    ["fonte ausente", s=>{s.files["PROJECT_STATE.md"]=s.files["PROJECT_STATE.md"].replace("Fontes obrigatórias:","Fontes obrigatórias: INEXISTENTE.md,");}, "fonte TCC inexistente"],
-    ["link inválido", s=>{s.files["PROJECT_INDEX.md"]+="\n[x](INEXISTENTE.md)";}, "link local inválido"],
-    ["blob divergente", s=>{s.blobs["CHECKPOINTS/LEGACY_CP000_CP038.md"]="invalid";}, "blob histórico divergente"],
-    ["intervalo inválido", s=>{s.files["CHECKPOINTS/INDEX.md"]=s.files["CHECKPOINTS/INDEX.md"].replace(/\| 88–138 \|/,"| 89–138 |");}, "intervalo histórico inválido"],
+    ["ticket ausente", s=>{s.files["GOVERNANCE/PROJECT_STATE.md"]=s.files["GOVERNANCE/PROJECT_STATE.md"].replace(/^- TCC ativo \|.*\n/m,"");}, "TCC único"],
+    ["ticket duplicado", s=>{const v=s.files["GOVERNANCE/PROJECT_STATE.md"];s.files["GOVERNANCE/PROJECT_STATE.md"]=v.replace("## FIM DO CURSOR CANÔNICO",v.match(/^- TCC ativo \|.*$/m)[0]+"\n## FIM DO CURSOR CANÔNICO");}, "TCC único"],
+    ["ticket divergente", s=>{s.files["GOVERNANCE/PROJECT_STATE.md"]=s.files["GOVERNANCE/PROJECT_STATE.md"].replace(/TCC ativo \| [\w.-]+/,"TCC ativo | INVALIDO");}, "TCC incompatível"],
+    ["fonte ausente", s=>{s.files["GOVERNANCE/PROJECT_STATE.md"]=s.files["GOVERNANCE/PROJECT_STATE.md"].replace("Fontes obrigatórias:","Fontes obrigatórias: INEXISTENTE.md,");}, "fonte TCC inexistente"],
+    ["link inválido", s=>{s.files["GOVERNANCE/PROJECT_INDEX.md"]+="\n[x](INEXISTENTE.md)";}, "link local inválido"],
+    ["blob divergente", s=>{s.blobs["GOVERNANCE/CHECKPOINTS/LEGACY_CP000_CP038.md"]="invalid";}, "blob histórico divergente"],
+    ["localizador inválido", s=>{s.files["PROJECT_STATE.md"]="sem destino";}, "localizador de entrada inválido"],
+    ["cursor duplicado na raiz", s=>{s.files["PROJECT_STATE.md"]+="\n## CURSOR CANÔNICO — leitura inicial obrigatória";}, "estado duplicado na raiz"],
+    ["intervalo inválido", s=>{s.files["GOVERNANCE/CHECKPOINTS/INDEX.md"]=s.files["GOVERNANCE/CHECKPOINTS/INDEX.md"].replace(/\| 88–138 \|/,"| 89–138 |");}, "intervalo histórico inválido"],
   ];
   return cases.map(([name,mutate,expected])=>{const copy=JSON.parse(JSON.stringify(snapshot));mutate(copy);const result=validate(copy);return {name,passed:expected?result.errors.some(e=>e.includes(expected)):result.errors.length===0,errors:result.errors};});
 }
 if (typeof module !== "undefined") module.exports={validate,selfTest};
 if (typeof require !== "undefined" && require.main === module) {
   const fs=require("node:fs"), path=require("node:path"), cp=require("node:child_process");
-  const root=__dirname;
+  const root=path.resolve(__dirname, "..");
   const git=(...args)=>cp.execFileSync("git",["-C",root,...args],{encoding:"utf8"}).trim();
   const paths=git("ls-files").split("\n").filter(Boolean);
   // ls-files is relative to cwd; add directories for link validation.

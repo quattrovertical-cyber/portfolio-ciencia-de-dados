@@ -2,7 +2,7 @@
 
 ## Um estudo de caso reproduzível no projeto Statistical Candles
 
-**Versão:** 1.0 — 13 de dezembro de 2026.  
+**Versão:** 1.1 — 13 de dezembro de 2026.  
 **Natureza:** estudo de caso técnico, com intervenção iterativa e avaliação documental; não constitui experimento controlado de desempenho de modelos de linguagem.
 
 ## Resumo
@@ -79,15 +79,17 @@ A unidade básica de continuidade não é a conversa, mas um conjunto de arquivo
 | Componente | Função | Política de atualização |
 |---|---|---|
 | README.md | Apresentação e mapa público do projeto | Quando propósito ou organização mudar |
-| AGENTS.md | Regras de condução, execução, recuperação e rigor | Quando um protocolo realmente mudar |
-| PROJECT_STATE.md | Cursor canônico, unidade ativa, dependências, bloqueios e TCC | Substituição incremental a cada checkpoint |
-| SCIENTIFIC_CONTEXT.md | Síntese intelectual, hipóteses, evidências e limitações | Quando fatos ou decisões relevantes mudarem |
-| PROJECT_INDEX.md | Localizadores de fontes científicas | Quando fontes ou organização mudarem |
+| GOVERNANCE/AGENTS.md | Regras de condução, execução, recuperação e rigor | Quando um protocolo realmente mudar |
+| GOVERNANCE/PROJECT_STATE.md | Cursor canônico, unidade ativa, dependências, bloqueios e TCC | Substituição incremental a cada checkpoint |
+| GOVERNANCE/SCIENTIFIC_CONTEXT.md | Síntese intelectual, hipóteses, evidências e limitações | Quando fatos ou decisões relevantes mudarem |
+| GOVERNANCE/PROJECT_INDEX.md | Localizadores de fontes científicas | Quando fontes ou organização mudarem |
 | METHODOLOGY.md | Método geral e definições | Revisões metodológicas versionadas |
 | EXPERIMENTS/ | Relatórios de experimentos, métodos específicos, resultados e interpretação | A cada evidência relevante verificada |
-| CHECKPOINTS/ | Histórico e índice por identificador | Preservar registros; consultar seletivamente |
+| GOVERNANCE/CHECKPOINTS/ | Histórico e índice por identificador | Preservar registros; consultar seletivamente |
 | Código, dados e manifestos | Evidência primária e execução reproduzível | Conforme protocolo e controle de versões |
-| validate_context.cjs | Verificação estrutural | Quando o contrato documental mudar |
+| GOVERNANCE/validate_context.cjs | Verificação estrutural | Quando o contrato documental mudar |
+
+A partir da versão 1.1, a infraestrutura de governança fica isolada em GOVERNANCE/. Dois localizadores mínimos na raiz (AGENTS.md e PROJECT_STATE.md) preservam as instruções de retomada anteriores; não contêm regras ou estado concorrentes. A metodologia, relatórios científicos, código e dados permanecem fora da governança, pois constituem artefatos da investigação, mesmo quando sua organização foi criada durante a intervenção. O critério é a finalidade do conteúdo, não a data de criação do arquivo. Os snapshots históricos referidos nas medições continuam com seus caminhos originais.
 
 O README não é diário, o índice não é evidência, a síntese não substitui as fontes e o histórico não determina o estado atual. A única autoridade operacional corrente é o cursor canônico; a evidência primária continua sendo a autoridade científica.
 
@@ -219,18 +221,22 @@ Esta seção é uma especificação de transferência baseada na arquitetura do 
 
 ### 7.1 Implantação mínima
 
-Comece por um repositório versionado e três arquivos: README, AGENTS e PROJECT_STATE. Acrescente síntese e índice quando a complexidade intelectual justificar; organize metodologia, experimentos e evidência primária conforme a natureza do projeto. Não copie o histórico do Statistical Candles para um projeto novo.
+Comece por um repositório versionado, um README na raiz e uma pasta GOVERNANCE com AGENTS e PROJECT_STATE canônicos. Mantenha localizadores mínimos nos caminhos antigos se houver instruções externas que dependam deles. Acrescente síntese e índice quando a complexidade intelectual justificar; organize metodologia, experimentos e evidência primária conforme a natureza do projeto. Não copie o histórico do Statistical Candles para um projeto novo.
 
 ```text
 projeto/
   README.md
-  AGENTS.md
-  PROJECT_STATE.md
-  SCIENTIFIC_CONTEXT.md
-  PROJECT_INDEX.md
+  AGENTS.md                  # localizador
+  PROJECT_STATE.md           # localizador
+  GOVERNANCE/
+    AGENTS.md                # protocolo canônico
+    PROJECT_STATE.md         # cursor e TCC únicos
+    SCIENTIFIC_CONTEXT.md
+    PROJECT_INDEX.md
+    CHECKPOINTS/
+    validate_context.cjs
   METHODOLOGY.md
   EXPERIMENTS/
-  CHECKPOINTS/
   src/
   data/ ou manifesto de dados externos
   tests/
@@ -238,13 +244,13 @@ projeto/
 
 A árvore é ilustrativa. Dados grandes podem ficar fora do Git, com identificadores, hashes, controle de acesso e procedimento de recuperação. Não versionar segredos, credenciais ou dados cuja publicação seja indevida.
 
-### 7.2 Modelo de AGENTS.md
+### 7.2 Modelo de GOVERNANCE/AGENTS.md
 
 ```markdown
 # Protocolo do projeto
 
 ## Retomada
-- Ler este arquivo e o cursor canônico do PROJECT_STATE.md.
+- Ler GOVERNANCE/AGENTS.md e o cursor canônico de GOVERNANCE/PROJECT_STATE.md.
 - Conferir branch, versão, unidade e bloqueios.
 - Recuperar as fontes obrigatórias do TCC; ampliar quando necessário.
 - Executar somente a próxima ação autorizada e não confirmada.
@@ -304,7 +310,7 @@ O formato em múltiplas linhas é pedagógico; no verificador do Statistical Can
 6. Avaliar retrospectivamente a próxima tarefa e substituir o ticket.
 7. Persistir atomicamente quando possível, reler e confirmar a versão.
 
-Uma instrução de inicialização suficiente é: “Continue o projeto conforme o protocolo persistido em [URL do repositório]. Leia AGENTS.md e o cursor canônico do PROJECT_STATE.md e execute somente a próxima ação autorizada.” O acesso ao repositório deve existir no ambiente; a presença dos arquivos não garante carregamento automático em qualquer interface.
+Uma instrução de inicialização suficiente é: “Continue o projeto conforme o protocolo persistido em [URL do repositório]. Leia GOVERNANCE/AGENTS.md e o cursor canônico de GOVERNANCE/PROJECT_STATE.md (ou siga os localizadores na raiz) e execute somente a próxima ação autorizada.” O acesso ao repositório deve existir no ambiente; a presença dos arquivos não garante carregamento automático em qualquer interface.
 
 ### 7.5 Testes de aceitação e monitoramento
 
@@ -316,9 +322,9 @@ Em um projeto novo, antes de depender da arquitetura, realizar:
 - Cenários de omissão e contradição, idealmente preparados por avaliador diferente do executor, com critérios antecipados.
 - Comparação entre tarefas equivalentes, mesma versão de modelo quando possível, mesmas ferramentas e mesmo critério de qualidade. Medir consultas, bytes efetivamente entregues, tokens de entrada/saída quando disponíveis, tempo e retrabalho. Não reler documentos apenas para contar bytes.
 
-O [verificador do caso](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/2366af4b024782ef8b0fa537272de04a504d8638/projeto_statistical_candles/validate_context.cjs) pode servir como ponto de partida. No checkout do Statistical Candles, o comando previsto é `node validate_context.cjs --self-test`, a partir do diretório do projeto. Sua CLI local ainda precisa de confirmação; os oito testes referidos neste artigo foram executados no núcleo com adaptador.
+O [verificador do caso](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/2366af4b024782ef8b0fa537272de04a504d8638/projeto_statistical_candles/validate_context.cjs) pode servir como ponto de partida. No checkout do Statistical Candles, o comando atual é `node GOVERNANCE/validate_context.cjs --self-test`, a partir do diretório do projeto. O caminho histórico permanece válido apenas nos respectivos commits anteriores. Sua CLI local ainda precisa de confirmação; os oito testes referidos neste artigo foram executados no núcleo com adaptador.
 
-### 7.6 Receita de aferição documental
+### 7.6 Receita de aferição documental (snapshots históricos)
 
 O exemplo Python abaixo utiliza apenas a biblioteca padrão e um checkout local contendo os commits. É uma receita proposta para reproduzir a regra de medição, não um benchmark de tokens. Não materializa os dados científicos.
 
@@ -350,6 +356,10 @@ for ref in (BASE, TEST):
 ```
 
 Executar a partir da raiz do repositório. Esperam-se, para os snapshots indicados, as tuplas (6516, 2257, 8773) e (7697, 3382, 11079), conforme a aferição registrada. O código ilustrativo não foi executado como parte da HC-001; a medição original utilizou os textos recuperados pelo conector GitHub e contagem UTF-8 programática. Para estimar tokens, usar tokenizer identificado, registrar versão e escopo; para medir consumo real, utilizar telemetria do ambiente quando disponível.
+
+### 7.7 Migração da estrutura e compatibilidade
+
+A reorganização posterior aos testes moveu os arquivos de infraestrutura para GOVERNANCE/, preservando o arquivo histórico por blob e corrigindo links relativos e referências do TCC. A migração deve ser publicada atomicamente com os localizadores e a adaptação do verificador. O núcleo adaptado foi testado sobre a estrutura candidata em V8: os oito casos anteriores e dois novos casos (localizador inválido e cursor duplicado na raiz) foram aprovados, sem erros estruturais; permaneceu o aviso de tamanho do estado. Não se trata de um novo teste independente de retomada, nem de execução da CLI local. Os resultados quantitativos das seções anteriores permanecem vinculados aos snapshots anteriores à mudança; não são uma medição da arquitetura 1.1.
 
 ## 8. Limitações, validade e trabalhos futuros
 
