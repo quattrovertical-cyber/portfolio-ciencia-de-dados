@@ -137,3 +137,5 @@ A revisão de marco não muda objetivos, critérios ou autorizações científic
 **PRED-05.1 — aceite operacional ingestão integral M1.** Rodada 20261213T232726Z_f3614e4a PASS reportado, 2800304×8, 96 meses, 46602647 bytes, 37,349018 s, pico RSS 397418496 bytes; sobreposição 100000/100000 exata. §3.2.4; evidência por extração local e inventário Git, sem reprodução independente. Base antiga preservada. Próxima ação: adaptação mensal das features M15 existentes, sem alvos ou treino.
 
 **PRED-05.1 — adaptação mensal M15, validação candidata.** §3.2.5: quatro funções matemáticas e manifesto X reutilizados; janela móvel de 15 M1, halo 14, fixture fronteira/gap e prefixo legado, um mês real e auditoria de momentos indefinidos. Revisão estática, execução local pendente. Sem alvos ou treino.
+
+**PRED-05.1 — aceite limitado da adaptação M15.** Rodada 20261213T233821Z_71ca9c9c PASS reportado, 9888 janelas históricas exatas, 28514×58 janeiro, seis células não finitas (3 assimetria e 3 curtose delta). §3.2.5; extração local e inventário Git, sem reprodução remota. Próxima ação executor integral mensal com auditoria de não finitos; sem alvos ou treino.
