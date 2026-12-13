@@ -60,7 +60,11 @@ def execute(dest,report):
     with ledger.writer():
         rejected(lambda:consolidate(ledger,SEGMENTS,source,cov,ref,progress=lambda _:None),
                  "Complete manifest required")
-        rejected(lambda:Ledger(dest,"full",provenance).writer().__enter__(),"")
+        try:
+            with Ledger(dest,"full",provenance).writer():
+                raise AssertionError("Concurrent writer accepted")
+        except FileExistsError:
+            pass
         def interrupted(*args):
             raise ValueError("Controlled fixture interruption")
         rejected(lambda:ledger.run_next(SEGMENTS,evaluate,interrupted),"Controlled fixture interruption")
