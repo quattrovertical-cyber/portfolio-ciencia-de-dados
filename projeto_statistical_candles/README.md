@@ -1005,7 +1005,7 @@ Saídas versionadas:
 - `data/analysis/null_models/block_boundary_contamination_coverage.csv`
 - `data/analysis/null_models/block_boundary_contamination_metrics.csv`
 
-**Status:** execução registrada e ambos os CSVs versionados; cobertura verificada em SC-011.3. Análise pareada e reprodução independente ainda pendentes. A classificação limpa/contaminada é diagnóstica e não constitui, por si só, uma correção inferencial. Janelas que atravessam gaps continuam excluídas pela regra original.
+**Status:** execução registrada e ambos os CSVs versionados; cobertura verificada em SC-011.3. Análise pareada de eficiência direcional e distância por incremento documentada; demais métricas e reprodução independente pendentes. A classificação limpa/contaminada é diagnóstica e não constitui, por si só, uma correção inferencial. Janelas que atravessam gaps continuam excluídas pela regra original.
 
 ### 14.12.1 Cobertura limpa — verificação dos resultados versionados
 
@@ -1058,3 +1058,39 @@ Fonte: [CSV de métricas](statistical_candles/data/analysis/null_models/block_bo
 Nas 18 combinações limpas com 200 réplicas não vazias, o módulo da diferença média não supera 0,00112. Nas 25 combinações contaminadas, a média é positiva; 4.996/5.000 registros contaminados têm diferença estritamente positiva. Os dois grupos limpos com poucas réplicas (44 e 11) têm cobertura ínfima e não são comparáveis diretamente aos demais. O padrão associa fronteiras artificiais a maior eficiência sintética, mas não identifica efeito causal isolado: seleção de janelas e deslocamento temporal de blocos permanecem possíveis mecanismos. Não se trata de teste inferencial nem reprodução independente.
 
 Observação de semântica: em 8.561 dos 8.655 registros não vazios, median_difference difere de synthetic_median - original_median (tolerância 1e-9). Isso pode refletir mediana das diferenças pareadas, não diferença de medianas; confirmar definição no script antes de interpretar essa coluna. A presente análise usa exclusivamente mean_difference. Registrar essa verificação como pendência de SC-011.6.
+
+### 14.12.3 Distância percorrida por incremento — diferenças pareadas (SC-011.5)
+
+Métrica `path_length_per_increment`: soma dos módulos dos incrementos dividida pelo número de incrementos da janela (script blob `1141a7483a44f87b0f66392ee0dbef08994542b1`). Mesmas fontes e procedimento de agregação de §14.12.2: média de mean_difference (sintético menos original), peso igual por réplica não vazia. Dos 10.000 registros, 1.345 vazios excluídos; zero duplicatas, zero divergências de contagem frente à cobertura ou de contagens válidas e zero inconsistências de diferença de médias (1e-9). Não houve recálculo das janelas.
+
+| Bloco | Escala | Limpo: média | n limpo | Contaminado: média | n positivo contaminado (de 200) |
+|---:|---|---:|---:|---:|---:|
+| 5 | M5 | -0,001455 | 200 | 0,014522 | 200 |
+| 5 | M15 | 0,039334 | 44 | 0,007922 | 200 |
+| 5 | M30 | — | 0 | 0,005604 | 200 |
+| 5 | M60 | — | 0 | -0,001501 | 43 |
+| 5 | M120 | — | 0 | -0,014262 | 0 |
+| 15 | M5 | -0,000466 | 200 | 0,040078 | 200 |
+| 15 | M15 | 0,000851 | 200 | 0,008452 | 200 |
+| 15 | M30 | 0,004176 | 200 | 0,005124 | 192 |
+| 15 | M60 | — | 0 | -0,001819 | 52 |
+| 15 | M120 | — | 0 | -0,014407 | 0 |
+| 30 | M5 | 0,001818 | 200 | 0,072666 | 200 |
+| 30 | M15 | 0,003123 | 200 | 0,015660 | 200 |
+| 30 | M30 | 0,005308 | 200 | 0,006089 | 185 |
+| 30 | M60 | 0,018394 | 200 | -0,001305 | 72 |
+| 30 | M120 | -0,202518 | 11 | -0,014296 | 0 |
+| 60 | M5 | 0,003531 | 200 | 0,098356 | 200 |
+| 60 | M15 | 0,001943 | 200 | 0,030370 | 200 |
+| 60 | M30 | 0,001093 | 200 | 0,011026 | 182 |
+| 60 | M60 | 0,003653 | 200 | -0,001813 | 83 |
+| 60 | M120 | 0,011625 | 200 | -0,013973 | 0 |
+| 120 | M5 | 0,005271 | 200 | 0,183310 | 200 |
+| 120 | M15 | 0,000327 | 200 | 0,085737 | 200 |
+| 120 | M30 | -0,006696 | 200 | 0,053951 | 200 |
+| 120 | M60 | -0,006639 | 200 | 0,007656 | 148 |
+| 120 | M120 | -0,005665 | 200 | -0,013582 | 18 |
+
+Nas contaminadas, médias positivas em M5–M30 para todos os blocos e negativas em M120 para todos os blocos; M60 muda de sinal no bloco 120. Em M5, a diferença contaminada cresce monotonicamente com o tamanho do bloco, enquanto a limpa permanece entre -0,001455 e +0,005271. Nas 18 combinações limpas com 200 réplicas não vazias, o módulo da média não excede 0,018394; isso não implica cobertura elevada nem equivalência. Bloco 30/M60 tem apenas 0,197699% de cobertura limpa média; bloco 5/M15 e 30/M120 têm somente 44 e 11 réplicas não vazias e médias instáveis, com extremos de diferenças por réplica de -2,5425 a +1,738929 e -1,657521 a +0,978235, respectivamente.
+
+O padrão por escala é compatível com o contraste descritivo de §14.8, mas não identifica efeito causal das fronteiras. A métrica é aditiva nos módulos dos incrementos; a permutação preserva esses módulos globalmente, mas altera sua posição e sua representação nos subconjuntos de janelas. Seleção, sobreposição e cobertura desigual impedem interpretar a diferença como efeito isolado de junção. Não é teste inferencial nem reprodução independente.
