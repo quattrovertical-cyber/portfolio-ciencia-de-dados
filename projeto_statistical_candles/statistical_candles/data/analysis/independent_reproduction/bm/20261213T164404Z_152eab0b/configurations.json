@@ -1,0 +1,50 @@
+[
+  {
+    "batch": 4096,
+    "eligible": false,
+    "estimated_memory_bytes": 1610612736,
+    "exclusion_reason": "RAM/commit headroom",
+    "id": "w1b4096",
+    "workers": 1
+  },
+  {
+    "batch": 2048,
+    "eligible": false,
+    "estimated_memory_bytes": 1610612736,
+    "exclusion_reason": "RAM/commit headroom",
+    "id": "w1b2048",
+    "workers": 1
+  },
+  {
+    "batch": 4096,
+    "eligible": false,
+    "estimated_memory_bytes": 2147483648,
+    "exclusion_reason": "RAM/commit headroom",
+    "id": "w2b4096",
+    "workers": 2
+  },
+  {
+    "batch": 2048,
+    "eligible": false,
+    "estimated_memory_bytes": 2147483648,
+    "exclusion_reason": "RAM/commit headroom",
+    "id": "w2b2048",
+    "workers": 2
+  },
+  {
+    "batch": 4096,
+    "eligible": false,
+    "estimated_memory_bytes": 3221225472,
+    "exclusion_reason": "RAM/commit headroom",
+    "id": "w4b4096",
+    "workers": 4
+  },
+  {
+    "batch": 2048,
+    "eligible": false,
+    "estimated_memory_bytes": 3221225472,
+    "exclusion_reason": "RAM/commit headroom",
+    "id": "w4b2048",
+    "workers": 4
+  }
+]
