@@ -73,3 +73,6 @@ Na raiz do repositório:
 uv run --locked --all-packages python projeto_statistical_candles/statistical_candles/src/predictive/check_baselines.py
 ```
 Sincronizar relatório inclusive em caso de FAIL. Recuperação inicial 2 consultas/16201 bytes; fontes complementares 7 consultas/61000 bytes aproximadamente (aferição seletiva). Nenhuma execução real nesta intervenção.
+
+### 7.1 Aceite PRED-03
+Execução 20261213T195635Z_7c0c3014, [report.json](statistical_candles/data/predictive/pred03/20261213T195635Z_7c0c3014/report.json), blob c09b8403b34fcbf7c1269c13e617b5facdd25096. PASS, quatro checks, market_rows_used=0, 0,0240271 s, Python 3.13.18, NumPy 2.5.5, sklearn 1.10.0. MAE sintético zero 3,8785523584742303, Ridge 0,011497511271803056; não são resultados financeiros. Recomputados blobs LF e CRLF dos três executores: versões locais 8154ec01f463d5dc19af69309596d0d93293a75e, 003ee43d31d48c6a4856df9895827b8ea5154f57 e 54573bd90b16d9b5dc0ad7573a2abc4502c02639 coincidem exatamente com conversão CRLF das fontes aprovadas. Aceite funcional por relatório e identidade, sem reexecução remota. PRED-03 concluída. PRED-04 autorizada por comando de prosseguimento.
