@@ -230,3 +230,33 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### CP-019 — início SC-011.6.4
 - EM EXECUÇÃO: zero_move_rate e fechamento das três taxas de sinal, conforme CP-018. Entradas: blobs CP-015; peso igual por réplica válida, chaves, cobertura, contagens, diferença de médias e fechamento por chave (1e-9). Sem recálculo.
 - Cursor explícito: SC-011.6.4; próxima ação: agregar CSVs programaticamente. CP-018 é o último fechamento efetivamente persistido; a indicação de .5 no chat não substitui o cursor.
+
+### CP-019a — SC-011.6.4 — DOCUMENTAÇÃO PENDENTE
+- Agregação JavaScript dos CSVs com blobs CP-015 conferidos. Evidência agregada: {"n":10000,"empty":1345,"dup":0,"coverage":0,"valid":0,"mean":0,"range":0,"closure":0,"missing":0,"maxClosure":1.000088900582341e-12,"keys":10000}. Peso igual por réplica válida; fechamento das três taxas nas médias original/sintética e diferenças por chave, tolerância 1e-9.
+- Matriz (bloco, escala, média limpa, n limpo, média contaminada, n positivo contaminado):
+| 5 | M5 | 0.000220619 | 200 | 0.000279212 | 200 |
+| 5 | M15 | 0.000811688 | 44 | 0.000250650 | 200 |
+| 5 | M30 | — | 0 | 0.000257542 | 200 |
+| 5 | M60 | — | 0 | 0.000321621 | 200 |
+| 5 | M120 | — | 0 | 0.000332447 | 200 |
+| 15 | M5 | 0.000204891 | 200 | 0.000447950 | 197 |
+| 15 | M15 | 0.000220844 | 200 | 0.000256788 | 198 |
+| 15 | M30 | 0.000498052 | 200 | 0.000258480 | 199 |
+| 15 | M60 | — | 0 | 0.000322109 | 200 |
+| 15 | M120 | — | 0 | 0.000334056 | 200 |
+| 30 | M5 | 0.000237890 | 200 | 0.000408057 | 175 |
+| 30 | M15 | 0.000250724 | 200 | 0.000257578 | 190 |
+| 30 | M30 | 0.000190388 | 200 | 0.000268923 | 197 |
+| 30 | M60 | 0.000510297 | 200 | 0.000324530 | 200 |
+| 30 | M120 | 0.006541253 | 11 | 0.000336735 | 200 |
+| 60 | M5 | 0.000236382 | 200 | 0.000381933 | 157 |
+| 60 | M15 | 0.000276459 | 200 | 0.000116785 | 140 |
+| 60 | M30 | 0.000286208 | 200 | 0.000203932 | 180 |
+| 60 | M60 | 0.000006863 | 200 | 0.000338952 | 200 |
+| 60 | M120 | 0.000236651 | 200 | 0.000330801 | 200 |
+| 120 | M5 | 0.000236634 | 200 | 0.000361304 | 120 |
+| 120 | M15 | 0.000296295 | 200 | -0.000282562 | 62 |
+| 120 | M30 | 0.000311292 | 200 | -0.000003502 | 108 |
+| 120 | M60 | 0.000140443 | 200 | 0.000479728 | 194 |
+| 120 | M120 | 0.000067046 | 200 | 0.000342068 | 199 |
+- Próxima ação: publicar matriz e interpretação no README, verificar escrita e fechar SC-011.6.4.
