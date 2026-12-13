@@ -164,3 +164,6 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Entrada: CSV cobertura blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0. Procedimento: agregação JavaScript por bloco/escala de clean_fraction, contagem clean_windows=0, conferência denominadores, soma e fração (1e-9).
 - 6.000 linhas, 30 grupos de 200, denominador 91.313, zero linhas inválidas ou inconsistências nos critérios conferidos. Matriz completa e contagens de ausência publicadas no README §14.12.1; commit ba98797bf67a3baeb4299a42b6cc759a76b669e7. Valores anteriores compatíveis por arredondamento; lacunas bloco 120 M60/M120 preenchidas (54,029569%/10,045612%).
 - Aceite atendido; README conferido. Não é reprodução independente; não reexecutado modelo C. Cursor SC-011.4 PENDENTE: diferenças pareadas de eficiência direcional por grupo/bloco/escala. Nenhuma tarefa ativa.
+
+### CP-009 — 2026-12-13 — início SC-011.4
+- EM EXECUÇÃO: agregar diferenças pareadas de eficiência direcional por grupo/bloco/escala; verificar contagens e diferenças; publicar README. Entrada: blob de métricas registrado acima.
