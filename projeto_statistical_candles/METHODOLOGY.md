@@ -205,9 +205,22 @@ Dependências declaradas em `statistical_candles/pyproject.toml`:
 - Scikit-learn
 - Matplotlib
 
-Executar os comandos a partir da pasta `statistical_candles/`.
+### Ambiente vigente para SC-013
 
-Exemplo de execução:
+Na raiz do repositório portfolio-ciencia-de-dados, utilizar o workspace uv principal (.venv), Windows 11 AMD64, CPython 3.13.18, NumPy 2.5.5, pandas 3.1.2 e PyArrow 26.0.1, conforme CP-032 revisado e §14.12.16 do [relatório](EXPERIMENTS/INDEPENDENT_REPRODUCTION.md). O lock congelado tem SHA256 1cd5064383180178e680d2fee0eca32587a18b842c42f1749534082199f7c9e6. A sincronização integral instala as dependências já declaradas dos membros, inclusive threadpoolctl 3.8.0, sem alterar o lock. Não adicionar dependências nem executar ML nesta fase.
+
+```powershell
+uv sync --locked --all-packages
+uv pip check
+uv lock --check
+(Get-FileHash uv.lock -Algorithm SHA256).Hash
+```
+
+A forma vigente para executar um script autorizado é `uv run --locked --all-packages python projeto_statistical_candles/statistical_candles/src/analysis/<script>.py`, a partir da raiz do repositório, substituindo o nome pelo executor indicado no cursor. Não executar etapas já aceitas nem produção antes do gate G0. Consultar AGENTS.md para barras de progresso e limites computacionais.
+
+### Comandos históricos das etapas fundacionais
+
+Os exemplos abaixo foram preservados como registro histórico, com diretório de trabalho statistical_candles/; não constituem instruções vigentes de retomada:
 
 ```powershell
 uv run python src/ingestion/load_data.py
