@@ -17,7 +17,7 @@ A seção 14.12 do README está desatualizada quanto à existência das saídas:
 Essa conferência parcial não é nova auditoria estrutural nem reprodução independente.
 
 ## Próxima ação única
-Recuperar a interpretação já consolidada da auditoria de fronteiras e delimitar a reprodução independente, usando os CSVs existentes e o script statistical_candles/src/analysis/audit_block_boundary_contamination.py. Caso o registro anterior não seja recuperável, extrair somente os resumos necessários à decisão, sem repetir o pipeline. Quantificar cobertura limpa e diferenças pareadas por escala/bloco apenas na medida necessária para verificar as conclusões. Decidir sobre modelo alternativo somente após esse marco. Registrar resultado aqui e atualizar a seção científica pertinente do README.
+Recuperar a interpretação já consolidada da auditoria de fronteiras e delimitar a reprodução independente, usando os CSVs existentes e o script statistical_candles/src/analysis/audit_block_boundary_contamination.py. Caso o registro anterior não seja recuperável, extrair somente os resumos necessários à decisão, sem repetir o pipeline. Quantificar cobertura limpa e diferenças pareadas por escala/bloco apenas na medida necessária para verificar as conclusões. Decidir sobre modelo alternativo somente após esse marco. Registrar cada achado científico no README no mesmo ciclo de trabalho em que for verificado, conforme o protocolo de documentação incremental abaixo.
 
 ## Restrições e decisões
 Janelas sobrepostas e dependentes; percentis empíricos exploratórios, não p-valores; fronteiras artificiais e posição dos blocos podem afetar resultados; grupos limpos/contaminados são diagnósticos, não correção inferencial. Não inferir horizonte de memória, causalidade, fractalidade ou capacidade preditiva. Não iniciar ML/previsão.
@@ -44,7 +44,7 @@ Estados: CONCLUÍDA (documentada), REGISTRADA (relato anterior, evidência detal
 | SC-014 | Consolidar sensibilidade e limitações | SC-013 | PENDENTE | Comparar grupos limpos/contaminados e cobertura por escala/bloco; explicitar seleção, casos sem janelas limpas, dependência e limites de interpretação; registrar quais conclusões resistem |
 | SC-015 | Decidir necessidade de nulo alternativo | SC-014 | PENDENTE | Decisão justificada por evidência; se necessário, especificar hipótese, propriedades preservadas/destruídas e critérios de validação; se não, justificar encerramento |
 | SC-016 | Implementar e validar alternativa, se aprovada | SC-015 | PENDENTE | Somente se SC-015 autorizar; protocolo e resultados versionados; caso contrário marcar NÃO APLICÁVEL |
-| SC-017 | Consolidar documentação científica | SC-015, SC-016 | PENDENTE | README atualizado com resultados, limitações, decisão e links; SC-016 concluída ou não aplicável; próximo marco definido |
+| SC-017 | Revisão final de consistência documental | SC-015, SC-016 | PENDENTE | Conferir documentação incremental já persistida, links, estados e próximo marco; não acumular documentação até esta tarefa |
 
 ## Cursor de execução
 - Próxima tarefa: SC-011. Nenhuma outra tarefa ativa.
@@ -74,3 +74,54 @@ Modelo de registro (preencher, não tratar como evidência):
 - Limitação: não houve nova execução científica, nem recuperação integral da interpretação anterior nesta intervenção.
 - Decisão: backlog sequencial com gate para alternativa; critérios de reprodução a especificar em SC-012, sem inventar tolerâncias.
 - Próxima ação: SC-011.
+
+## Protocolo de documentação incremental (obrigatório; prevalece sobre instruções anteriores)
+- PROJECT_STATE.md é o controle operacional; README.md é o registro científico canônico. CSVs, scripts e relatórios versionados são evidência primária.
+- Antes de iniciar cada unidade: persistir ID ativo, escopo, entradas, critério de aceite e próximo passo no PROJECT_STATE.
+- Durante a unidade: persistir cada resultado parcial útil e sua referência assim que obtido; não esperar fim de conversa. Achado ainda não verificado fica explicitamente preliminar no checkpoint ou relatório de evidência, não como conclusão no README.
+- Assim que um achado científico for verificado contra o critério de aceite, atualizar a seção pertinente do README, com método, resultado quantitativo, referência aos artefatos, limitações e status. Registrar também resultados negativos, divergências e decisões metodológicas relevantes. Não esperar SC-017.
+- Ordem de fechamento: persistir evidência primária → atualizar README (quando houver conteúdo científico novo ou correção) → atualizar checkpoint e backlog com referências aos commits → verificar leitura dos trechos alterados. Preferir commit atômico quando disponível; se commits separados, registrar estado DOCUMENTAÇÃO PENDENTE até completar ambos. Se interrupção, retomar a escrita pendente antes de nova análise.
+- Nenhuma unidade científica é CONCLUÍDA sem documentação correspondente. Unidade puramente operacional pode dispensar README, com justificativa no checkpoint. Não duplicar dados brutos no README; usar tabelas resumidas e links. Não reescrever seções históricas sem necessidade.
+- SC-017 é revisão de consistência, não primeira documentação.
+
+## Granularidade e orçamento operacional
+Cada unidade executável deve responder a uma única pergunta, produzir uma saída verificável, ter entradas delimitadas e um critério de aceite. Tarefas-pai são agrupadores, não unidades de execução. Apenas uma subtarefa ativa. Uma unidade deve caber em um ciclo curto de trabalho, com checkpoint após cada operação relevante; meta de até 3–5 operações substantivas de leitura/análise por unidade, excluídas escritas e verificações de persistência. Se exceder, subdividir antes de continuar. Não é uma estimativa garantida de tokens ou duração.
+- Ler apenas cursor, tarefa ativa e trechos pertinentes; não carregar README integral, CSV integral ou histórico completo por padrão. Processar dados programaticamente e trazer apenas agregados, exceções e referências. Se processamento integral for necessário, fazê-lo fora do texto do chat.
+- Antes de uma operação volumosa, registrar estado e dividir por arquivo, escala, bloco ou lote de réplicas conforme a pergunta. Para execução longa, persistir manifesto de lotes, entradas, seed, saídas e último lote confirmado; retomar do primeiro lote não confirmado. Não prometer execução em segundo plano sem recurso disponível.
+- Não existe medidor confiável de contexto restante nesta conversa. Por isso, persistir preventivamente a cada unidade e antes de operações grandes; encerrar ciclo em fronteira de checkpoint, não esperar aviso de limite. Se ferramenta ou ambiente indisponível, marcar BLOQUEADA com ação concreta.
+- Estados adicionais: DOCUMENTAÇÃO PENDENTE (evidência obtida, README/checkpoint ainda não reconciliados). Tarefa-pai só encerra após filhas obrigatórias e documentação.
+
+## Unidades executáveis da fase atual
+| ID | Unidade / saída verificável | Dependência |
+|---|---|---|
+| SC-011.1 | Recuperar registro anterior da auditoria estrutural; registrar fonte ou ausência | SC-008 |
+| SC-011.2 | Recuperar interpretação anterior; registrar conclusões, números e ressalvas ou ausência | SC-011.1 |
+| SC-011.3 | Se houver lacunas, extrair resumo de cobertura limpa por bloco/escala, incluindo ausência de janelas limpas; caso contrário NÃO APLICÁVEL | SC-011.2 |
+| SC-011.4 | Se houver lacunas, extrair diferenças pareadas de eficiência direcional por grupo/bloco/escala; caso contrário NÃO APLICÁVEL | SC-011.3 |
+| SC-011.5 | Se houver lacunas, extrair diferenças pareadas de distância por incremento; caso contrário NÃO APLICÁVEL | SC-011.4 |
+| SC-011.6 | Recuperar ou resumir demais métricas necessárias, uma métrica por subunidade derivada se necessário; reconciliar evidências e atualizar README §14.12 com status real e achados verificados | SC-011.5 |
+| SC-012.1 | Fixar manifesto de entradas, versões, ambiente e seed | SC-011 |
+| SC-012.2 | Especificar algoritmo independente para fronteiras e classificação; definir invariantes | SC-012.1 |
+| SC-012.3 | Especificar comparação de métricas, tolerâncias justificadas e plano de lotes; registrar protocolo antes de execução | SC-012.2 |
+| SC-013.1 | Implementar verificador independente e testar casos pequenos controlados | SC-012 |
+| SC-013.2 | Verificar reconstrução de fronteiras por tamanho de bloco, em subunidades .1–.5 para 5/15/30/60/120; subdividir réplicas em lotes se necessário | SC-013.1 |
+| SC-013.3 | Verificar cobertura e classificação por tamanho de bloco, em cinco subunidades; registrar divergências | SC-013.2 |
+| SC-013.4 | Verificar métricas pareadas por tamanho de bloco e família de métricas; criar subunidades antes de executar cada lote | SC-013.3 |
+| SC-013.5 | Reconciliar divergências, registrar resultado da reprodução e atualizar README | SC-013.4 |
+| SC-014.1 | Avaliar cobertura e viés de seleção dos grupos | SC-013 |
+| SC-014.2 | Avaliar robustez da eficiência direcional | SC-014.1 |
+| SC-014.3 | Avaliar robustez da distância por incremento | SC-014.2 |
+| SC-014.4 | Avaliar demais métricas relevantes, uma por subunidade se necessário; consolidar limites e atualizar README | SC-014.3 |
+| SC-015.1 | Definir quais lacunas científicas permanecem após sensibilidade | SC-014 |
+| SC-015.2 | Comparar desenhos alternativos pertinentes ou justificar ausência de necessidade; registrar decisão no README | SC-015.1 |
+| SC-016 | Condicional: decompor desenho, implementação, testes controlados, execução em lotes, análise e documentação somente após decisão SC-015 | SC-015 |
+| SC-017 | Revisar consistência entre README, evidências e checkpoints | SC-015, SC-016 |
+
+Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente NÃO APLICÁVEIS. Critério de aceite: saída indicada na linha, evidência rastreável, dependências satisfeitas e fechamento documental conforme protocolo. Antes de executar lotes, fixar IDs, intervalos e critérios no checkpoint; não presumir resultados nem tolerâncias.
+
+### CP-001 — 2026-12-13 — governança incremental
+- Estado: planejamento refinado, sem nova análise científica.
+- Decisão: README incremental obrigatório por achado verificado; SC-017 apenas revisão final; orçamento operacional e subtarefas definidos.
+- Cursor atualizado: SC-011.1 (pendente); nenhuma tarefa ativa. Este cursor substitui o cursor de tarefa-pai SC-011 acima.
+- Próxima ação exata: recuperar exclusivamente o registro anterior da auditoria estrutural, persistir fonte ou ausência e fechar SC-011.1 antes de avançar.
+- Limitação: plano de lotes e tolerâncias dependem da especificação SC-012; não há garantia de tamanho de contexto nem de acesso ao histórico anterior.
