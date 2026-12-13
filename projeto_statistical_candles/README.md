@@ -1168,3 +1168,37 @@ M5 contaminadas apresentam diferença média negativa crescente em módulo com o
 | 120 | M120 | -0.000326800 | 200 | -0.000334316 |
 
 Em M5 contaminadas, blocos 15–120, o aumento médio de movimentos negativos compensa predominantemente a redução de positivos de §14.12.5; bloco 5 é exceção, ambas diminuem. Limpas M5 têm diferenças negativas em todos os blocos. Demais escalas contaminadas têm módulo máximo 0,000426224. Grupos limpos esparsos (5/M15 e 30/M120) exigem ressalva. A próxima unidade verificará diretamente a taxa de movimentos nulos. Seleção, cobertura desigual e dependência das janelas impedem atribuição causal isolada. Não houve recálculo nem reprodução independente.
+
+### 14.12.7 Taxa de movimentos nulos e fechamento direcional (SC-011.6.4)
+
+`zero_move_rate`: proporção de incrementos nulos. Agregação JavaScript dos CSVs versionados de §14.12.2, blobs conferidos, peso igual por réplica válida; diferença sintético menos original. 10.000 registros, 1.345 vazios excluídos, zero duplicatas, divergências de cobertura, contagens válidas, inconsistências de médias ou taxas marginais fora de [0,1]. Nas 8.655 chaves não vazias, fechamento das três médias marginais (original e sintética, soma 1) e das diferenças (soma 0) sem violações a 1e-9; máximo resíduo absoluto 1,000089e-12. Não faltaram métricas nas 10.000 chaves.
+
+| Bloco | Escala | Limpo: média | n limpo | Contaminado: média | n positivo contaminado (de 200) |
+|---:|---|---:|---:|---:|---:|
+| 5 | M5 | 0.000220619 | 200 | 0.000279212 | 200 |
+| 5 | M15 | 0.000811688 | 44 | 0.000250650 | 200 |
+| 5 | M30 | — | 0 | 0.000257542 | 200 |
+| 5 | M60 | — | 0 | 0.000321621 | 200 |
+| 5 | M120 | — | 0 | 0.000332447 | 200 |
+| 15 | M5 | 0.000204891 | 200 | 0.000447950 | 197 |
+| 15 | M15 | 0.000220844 | 200 | 0.000256788 | 198 |
+| 15 | M30 | 0.000498052 | 200 | 0.000258480 | 199 |
+| 15 | M60 | — | 0 | 0.000322109 | 200 |
+| 15 | M120 | — | 0 | 0.000334056 | 200 |
+| 30 | M5 | 0.000237890 | 200 | 0.000408057 | 175 |
+| 30 | M15 | 0.000250724 | 200 | 0.000257578 | 190 |
+| 30 | M30 | 0.000190388 | 200 | 0.000268923 | 197 |
+| 30 | M60 | 0.000510297 | 200 | 0.000324530 | 200 |
+| 30 | M120 | 0.006541253 | 11 | 0.000336735 | 200 |
+| 60 | M5 | 0.000236382 | 200 | 0.000381933 | 157 |
+| 60 | M15 | 0.000276459 | 200 | 0.000116785 | 140 |
+| 60 | M30 | 0.000286208 | 200 | 0.000203932 | 180 |
+| 60 | M60 | 0.000006863 | 200 | 0.000338952 | 200 |
+| 60 | M120 | 0.000236651 | 200 | 0.000330801 | 200 |
+| 120 | M5 | 0.000236634 | 200 | 0.000361304 | 120 |
+| 120 | M15 | 0.000296295 | 200 | -0.000282562 | 62 |
+| 120 | M30 | 0.000311292 | 200 | -0.000003502 | 108 |
+| 120 | M60 | 0.000140443 | 200 | 0.000479728 | 194 |
+| 120 | M120 | 0.000067046 | 200 | 0.000342068 | 199 |
+
+Todas as 20 combinações limpas não vazias têm diferença média positiva, incluindo as duas esparsas (5/M15 e 30/M120). Nas contaminadas, 23 de 25 médias são positivas; exceções bloco 120/M15 e M30. Em M5 contaminadas, o aumento médio de nulos varia entre 0,000279212 e 0,000447950, menor que a redistribuição entre positivos e negativos nos blocos 15–120. O fechamento confirma a consistência agregada da composição direcional, não a organização sequencial nem a correção independente por janela. Cobertura desigual, seleção e dependência das janelas limitam a interpretação; não houve recálculo nem reprodução independente. A próxima métrica é alternation_rate, com população válida potencialmente distinta.
