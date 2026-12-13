@@ -98,7 +98,7 @@ Cada unidade executável deve responder a uma única pergunta, produzir uma saí
 | SC-011.1 | Recuperar registro anterior da auditoria estrutural; registrar fonte ou ausência — CONCLUÍDA (CP-004) | SC-008 |
 | SC-011.2 | Recuperar interpretação anterior; registrar conclusões, números e ressalvas ou ausência — CONCLUÍDA (recuperação parcial, CP-006) | SC-011.1 |
 | SC-011.3 | Resumo de cobertura limpa por bloco/escala — CONCLUÍDA (CP-008) | SC-011.2 |
-| SC-011.4 | Se houver lacunas, extrair diferenças pareadas de eficiência direcional por grupo/bloco/escala; caso contrário NÃO APLICÁVEL | SC-011.3 |
+| SC-011.4 | Diferenças pareadas de eficiência direcional — CONCLUÍDA (CP-010) | SC-011.3 |
 | SC-011.5 | Se houver lacunas, extrair diferenças pareadas de distância por incremento; caso contrário NÃO APLICÁVEL | SC-011.4 |
 | SC-011.6 | Recuperar ou resumir demais métricas necessárias, uma métrica por subunidade derivada se necessário; reconciliar evidências e atualizar README §14.12 com status real e achados verificados | SC-011.5 |
 | SC-012.1 | Fixar manifesto de entradas, versões, ambiente e seed | SC-011 |
@@ -167,3 +167,9 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 
 ### CP-009 — 2026-12-13 — início SC-011.4
 - EM EXECUÇÃO: agregar diferenças pareadas de eficiência direcional por grupo/bloco/escala; verificar contagens e diferenças; publicar README. Entrada: blob de métricas registrado acima.
+
+### CP-010 — 2026-12-13 — SC-011.4 concluída
+- Entradas: métricas blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5; cobertura blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0. Agregação JavaScript por grupo/bloco/escala, peso igual por réplica não vazia; conferência de chaves, contagens e diferença de médias (1e-9).
+- 10.000 registros, 1.345 vazios, zero duplicatas ou inconsistências nos critérios de média. 18 combinações limpas completas com módulo da média <=0,00112; 25 contaminadas positivas em média, 4.996/5.000 diferenças positivas. README §14.12.2 publicado e conferido, commit a2aa901fbe20e622fe62ee2139b1a084a735f699.
+- Pendência SC-011.6: confirmar semântica de median_difference no script; 8.561/8.655 não vazios diferem da diferença de medianas. Não declarar erro sem conferir definição. Sem reprodução independente ou alteração de dados/código.
+- Aceite atendido para diferenças médias. Cursor SC-011.5 PENDENTE: distância por incremento. Nenhuma tarefa ativa.
