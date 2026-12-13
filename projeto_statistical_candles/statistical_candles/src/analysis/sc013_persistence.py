@@ -36,7 +36,7 @@ def utc():
 
 def write_new(path, data):
     """Exclusive publication via hard link; no overwrite, readback checked."""
-    tmp = path.with_name(path.name + "." + uuid4().hex + ".tmp")
+    tmp = path.with_name(".tmp-" + uuid4().hex[:12])
     with tmp.open("xb") as stream:
         stream.write(data)
         stream.flush()
@@ -67,7 +67,7 @@ class Sandbox:
     def __init__(self, parent, run_id, provenance):
         require(re.fullmatch(r"[A-Za-z0-9_-]{1,80}", run_id) is not None, "Invalid run ID")
         require(provenance.get("mode") == "synthetic", "Production blocked by G0")
-        self.root = Path(parent).resolve() / ("g0_synthetic_" + run_id)
+        self.root = Path(parent).resolve() / ("g0_" + run_id)
         self.root.mkdir(parents=True, exist_ok=True)
         self.provenance = json.loads(json.dumps(provenance, allow_nan=False))
         self.provenance_hash = canonical_hash(self.provenance)
@@ -116,7 +116,7 @@ class Sandbox:
             require(record["provenance_sha256"] == self.provenance_hash
                     and record["predecessor_sha256"] == predecessor, "Chain identity mismatch")
             attempt_id = record["attempt"]
-            require(re.fullmatch(r"[0-9a-f]{32}", attempt_id) is not None, "Invalid attempt ID")
+            require(re.fullmatch(r"[0-9a-f]{12}", attempt_id) is not None, "Invalid attempt ID")
             attempt = directory / attempt_id
             require(set(record["files"]) == set(FILES) | {"started.json", "result.json"},
                     "Incomplete artifact manifest")
@@ -152,7 +152,7 @@ class Sandbox:
         lot = MANIFEST[completed]
         directory = self.root / lot.id
         directory.mkdir(exist_ok=True)
-        attempt_id = uuid4().hex
+        attempt_id = uuid4().hex[:12]
         attempt = directory / attempt_id
         attempt.mkdir()
         write_json(attempt / "started.json", {
