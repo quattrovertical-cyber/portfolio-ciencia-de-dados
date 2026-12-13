@@ -1,13 +1,13 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-032; SC-012.2 CONCLUÍDA; nenhuma subtarefa ativa; documentação reconciliada.
-- Cursor científico único: SC-012.3 PENDENTE — invariantes, tolerâncias e critérios de comparação, sem executar. SC-012: 2/4. SC-011.6: 8/8; SC-011: 6/6.
+- Checkpoint científico: CP-033; SC-012.3 EM EXECUÇÃO; documentação anterior reconciliada.
+- Cursor científico único: SC-012.3 EM EXECUÇÃO — invariantes, tolerâncias e critérios de comparação, sem executar. SC-012: 2/4. SC-011.6: 8/8; SC-011: 6/6.
 - Entradas de referência: statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5), block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0); script statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1). Manifesto de oito entradas diretas fixado em CP-030; conferir blobs antes da execução.
 - Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
 - Registro científico: README §§14.12.1–12, último commit d8aab2e173521219d886686776fe997d548d39df; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
 - Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
-- Próxima ação: registrar início SC-012.3 e especificar invariantes, tolerâncias justificadas e critérios de comparação; não executar reprodução antes de fechar SC-012.
+- Próxima ação: especificar invariantes, tolerâncias justificadas e critérios de comparação; não executar reprodução antes de fechar SC-012.
 - Governança: AGENTS.md; histórico preservado abaixo, consultar trechos pertinentes. Atualizar cursor e checkpoint no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 ## FIM DO CURSOR CANÔNICO
@@ -446,3 +446,6 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - .python-version blob 24ee5b1be9961e38a503c8e764b7385dbb6ba124 indica 3.13; pyproject.toml blob 5374f7fa3cf89d95708f79a03a9dc087cc279504 declara mínimos NumPy 2.5.5, pandas 3.1.2, PyArrow 26.0.1. Ambiente alvo escolhido: CPython 3.13.0, essas versões exatas, Linux x86_64; não comprovado como histórico nem instalado. Disponibilidade e compatibilidade exigem pré-verificação; falha bloqueia execução até revisão explícita. Lock transitivo e plataforma efetiva devem ser registrados antes de SC-013.
 - Algoritmo separado especificado: RNG único seed 20261215, confirmar PCG64, mesma ordem bloco/réplica/segmento e chamadas permutation somente para múltiplos blocos; fronteiras por indicadores e prefixos, oito métricas por varredura/prefixos, contagem pareada adicional para alternância, saída separada. Metadados iguais não provam identidade de fronteiras. Preservar estado RNG nos lotes. Sem execução.
 - Evidência: README §14.12.12, commit d8aab2e173521219d886686776fe997d548d39df, blob bcbbb91d638bf69de1cfc79d95ed0803b57f55f4, releitura confirmada. Aceite de especificação .2 atendido; nenhuma alteração de scripts/dados. SC-012: 2/4. Próxima ação única .3 PENDENTE: invariantes, tolerâncias e critérios de comparação.
+
+### CP-033 — início SC-012.3
+- EM EXECUÇÃO: fixar invariantes, tolerâncias e critérios de comparação antes da reprodução. Entradas CP-030/032, script e CSVs de referência; conferir esquemas e precisão de exportação por inspeção, sem recálculo. Aceite: regras exatas, tolerâncias justificadas por classe de campo, tratamento de ausências e discrepâncias, critérios de aprovação e limites de interpretação documentados.
