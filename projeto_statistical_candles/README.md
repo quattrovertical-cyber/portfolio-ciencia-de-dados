@@ -18,4 +18,4 @@ O roteiro aprovado inclui especificação do problema preditivo, dataset supervi
 
 Consulte o [cursor vigente](GOVERNANCE/PROJECT_STATE.md) e o [roteiro aprovado](GOVERNANCE/STRATEGIC_REDIRECTION.md). Ambiente Python/uv na raiz do repositório. Não executar os experimentos arquivados como parte do pipeline corrente.
 
-PRED-02: [executor do dataset supervisionado](statistical_candles/src/predictive/build_supervised_dataset.py) concluído e aceito: 98.613 amostras supervisionadas, 50 features e 62 colunas totais; PRED-03: modelos de referência zero/Ridge publicados, verificação funcional pendente. Consulte [contrato e instruções](PREDICTIVE_PIPELINE.md#6-pred-02--implementação-publicada-execução-local-pendente).
+PRED-02: [executor do dataset supervisionado](statistical_candles/src/predictive/build_supervised_dataset.py) concluído e aceito: 98.613 amostras supervisionadas, 50 features e 62 colunas totais; PRED-03: modelos zero/Ridge com aceite funcional. PRED-04: rede neural com backpropagation explícita publicada, verificação funcional pendente. Consulte [contrato e instruções](PREDICTIVE_PIPELINE.md#6-pred-02--implementação-publicada-execução-local-pendente).
