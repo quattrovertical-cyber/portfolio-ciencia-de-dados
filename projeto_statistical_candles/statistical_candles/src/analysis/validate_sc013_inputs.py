@@ -3,6 +3,13 @@ from pathlib import Path
 from itertools import product
 import hashlib
 import json
+import platform
+import sys
+import traceback
+import os
+from datetime import datetime, timezone
+from importlib.metadata import version
+from uuid import uuid4
 import numpy as np
 import pandas as pd
 
@@ -61,7 +68,7 @@ def exact_keys(frame, columns, domains, label):
     require(actual == expected, f"{label}: missing={len(expected-actual)}, extra={len(actual-expected)}")
 
 
-def main():
+def validate():
     modes = verify_manifest()
     m1 = pd.read_parquet(ROOT / "data/processed/m1.parquet", columns=["datetime", "close"])
     require(len(m1) == 100000, "M1 row count")
@@ -133,12 +140,53 @@ def main():
         require(np.array_equal(rows.window_count.to_numpy(), expected), f"{group}: group count")
     for column in ("original_valid_count", "synthetic_valid_count"):
         require(((met[column] >= 0) & (met[column] <= met.window_count)).all(), f"{column}: bounds")
-    print(json.dumps({"status": "PASS", "scope": "CP-030 input preflight only",
+    return {"status": "PASS", "scope": "CP-030 input preflight only",
                       "blob_modes": modes, "m1": len(m1), "valid_increments": int(valid.sum()),
                       "scale_rows": counts, "common_starts": len(common),
                       "source_rows": len(source), "coverage_rows": len(cov),
-                      "metric_rows": len(met), "replicas_executed": 0}, indent=2))
+                      "metric_rows": len(met), "replicas_executed": 0}
+
+
+def main():
+    started = datetime.now(timezone.utc)
+    report = {
+        "schema_version": 1,
+        "started_utc": started.isoformat(),
+        "scope": "CP-030 input preflight only",
+        "replicas_executed": 0,
+        "environment": {"python": sys.version, "platform": platform.platform(),
+                        "machine": platform.machine(), "numpy": np.__version__,
+                        "pandas": pd.__version__},
+        "expected_git_blobs": MANIFEST,
+        "validator_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    }
+    try:
+        report["environment"]["pyarrow"] = version("pyarrow")
+        lock = ROOT.parents[1] / "uv.lock"
+        report["lock_sha256"] = hashlib.sha256(lock.read_bytes()).hexdigest()
+        report.update(validate())
+    except Exception as exc:
+        report.update(status="FAIL", error_type=type(exc).__name__,
+                      error=str(exc), traceback=traceback.format_exc())
+    report["finished_utc"] = datetime.now(timezone.utc).isoformat()
+    output = ROOT / "data/analysis/independent_reproduction/preflight"
+    output.mkdir(parents=True, exist_ok=True)
+    name = started.strftime("%Y%m%dT%H%M%S%fZ") + "_" + uuid4().hex
+    destination = output / (name + ".json")
+    temporary = output / (name + ".tmp")
+    serialized = json.dumps(report, indent=2, ensure_ascii=True, allow_nan=False) + "\n"
+    with temporary.open("x", encoding="utf-8", newline="\n") as stream:
+        stream.write(serialized)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.rename(destination)
+    if destination.read_bytes() != serialized.encode("utf-8"):
+        raise OSError("Persisted report readback mismatch")
+    print(serialized, end="")
+    print("Report:", destination)
+    print("Report SHA256:", hashlib.sha256(destination.read_bytes()).hexdigest())
+    return 0 if report["status"] == "PASS" else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
