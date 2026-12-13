@@ -8,7 +8,7 @@ Base integrada: 483.575 janelas, 50 features de distribuição, amplitude, traje
 
 O primeiro experimento escalar (deslocamento h=5) foi concluído: 98.613 amostras supervisionadas; treinamento neural e baselines executados, com diagnóstico interno desfavorável à rede. Evidências preservadas em [contrato histórico, §8.4](PREDICTIVE_PIPELINE.md). Não é resultado dos novos alvos.
 
-O [contrato vigente, §0](PREDICTIVE_PIPELINE.md) estabelece direção com probabilidades de alta/baixa/neutro e amplitude futura com incerteza preditiva. Continuidade proposta: adaptar alvos, baselines e aprendizagem; depois validação principal WFA/WFO integral rolling, anchored e cluster, conforme Korotky. Refinamento de sinal separado, sem estratégia de trading no escopo atual. Nenhum treinamento multihorizonte executado.
+O [contrato vigente, §0](PREDICTIVE_PIPELINE.md) estabelece direção com probabilidades de alta/baixa/neutro e amplitude futura com incerteza preditiva. Especificação operacional PRED-01R concluída (§0.5); próxima etapa PRED-02R: adaptar dataset e alvos, depois baselines e aprendizagem; depois validação principal WFA/WFO integral rolling, anchored e cluster, conforme Korotky. Refinamento de sinal separado, sem estratégia de trading no escopo atual. Nenhum treinamento multihorizonte executado.
 
 ## Organização
 
