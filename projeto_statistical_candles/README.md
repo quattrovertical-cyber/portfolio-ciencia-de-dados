@@ -21,14 +21,14 @@ Investigar se a organização estatística dos movimentos passados contém infor
 | PRED-01R — contrato | Concluída |
 | PRED-02R — dataset multihorizonte | Aceita |
 | PRED-03R — baselines | Aceite funcional |
-| PRED-04R — rede 50→16→30 | Aceite sintético PASS 5/5; treino real pendente |
+| PRED-04R — rede 50→16→30 | Treino real PASS 4/4; aceite operacional |
 | PRED-05 — WFA/WFO | Pendente |
 
-A rede prevê probabilidades de baixa/neutro/alta e quantis Q10/Q50/Q90 por horizonte. Treino real multihorizonte ainda não executado; aceite funcional em §0.12. Validação principal futura: rolling, anchored e cluster conforme Korotky, com métricas probabilísticas e calibração IS/OOS. Eventual refinamento de sinal separado; não há estratégia financeira nem alegação de rentabilidade.
+A rede prevê probabilidades de baixa/neutro/alta e quantis Q10/Q50/Q90 por horizonte. Treino real PRED-04R aceito operacionalmente por relatório e identidades (§0.14): loss 0,685081→0,450338, 46499 previsões janela/h. Diagnóstico: neural acurácia h240 59,21%, mas log loss inferior às referências em qualidade em todos h; amplitude pinball melhor que empírico 5/5, Ridge menor MAE 5/5. Calibração insuficiente e 517 inversões inter-horizonte. Evidência preliminar, sem generalização, persistência ou causalidade demonstradas. Validação principal futura: rolling, anchored e cluster conforme Korotky, com métricas probabilísticas e calibração IS/OOS. Eventual refinamento de sinal separado; não há estratégia financeira nem alegação de rentabilidade.
 
 ## Organização e continuidade
 
-- [Contrato e evidências](PREDICTIVE_PIPELINE.md): §0.5 especificação; §§0.7,0.9 aceites; §0.10 rede publicada; §0.11 síntese científica; §3 geometria WFO; §8.4 experimento escalar histórico.
+- [Contrato e evidências](PREDICTIVE_PIPELINE.md): §0.5 especificação; §§0.7,0.9 aceites; §0.10 rede publicada; §0.11 síntese científica; [§0.14 relatório do primeiro treino real](PREDICTIVE_PIPELINE.md#014-pred-04r--primeiro-treinamento-real-multihorizonte-relatório-científico-2026-12-13); §3 geometria WFO; §8.4 experimento escalar histórico.
 - [Metodologia](METHODOLOGY.md): dados, features, suporte temporal e validação.
 - [Contexto científico](GOVERNANCE/SCIENTIFIC_CONTEXT.md) e [redirecionamento](GOVERNANCE/STRATEGIC_REDIRECTION.md).
 - [Índice](GOVERNANCE/PROJECT_INDEX.md) e [histórico](GOVERNANCE/CHECKPOINTS/INDEX.md).

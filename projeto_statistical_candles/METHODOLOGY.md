@@ -189,7 +189,7 @@ Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
 7. Janelas não atravessam lacunas de dados.
 8. Janelas sobrepostas geram dependência entre observações.
 9. Resultados descritivos não constituem prova de fractalidade.
-10. O experimento escalar está concluído; a rede probabilística multihorizonte foi publicada e aceita funcionalmente em teste sintético (§0.12); aguarda treino real. Não confundir implementação, teste funcional e generalização de mercado.
+10. O experimento escalar está concluído; a rede probabilística multihorizonte foi publicada e aceita funcionalmente em teste sintético (§0.12); treino real aceito operacionalmente (§0.14); WFA principal pendente. Não confundir implementação, teste funcional e generalização de mercado.
 
 ---
 
@@ -266,7 +266,7 @@ A base multiescala de características é instrumento para treinamento preditivo
 - Comportamentos direcionais e não direcionais.
 - Possíveis propriedades de escala e estruturas fractais.
 
-A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro revisado e especificado em PREDICTIVE_PIPELINE.md §§0.5,0.11 é vigente; aceite funcional da rede antes do treino real e WFA conforme cursor.
+A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro revisado e especificado em PREDICTIVE_PIPELINE.md §§0.5,0.11 é vigente; aceite funcional e treino real concluídos; WFA conforme cursor.
 
 **Nenhuma hipótese deverá ser considerada comprovada apenas por semelhança visual ou proximidade entre médias.**
 

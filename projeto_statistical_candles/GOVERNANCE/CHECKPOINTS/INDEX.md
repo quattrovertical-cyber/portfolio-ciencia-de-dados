@@ -119,3 +119,5 @@ Registros científicos nas revisões fixadas abaixo; não são cursores alternat
 | Revisão documental de marco, achados e hipótese de persistência | [c95ed71](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/c95ed714b0a5343beb98eb16527a18c125347c29), §0.11 |
 
 A revisão de marco não muda objetivos, critérios ou autorizações científicas. Relatórios históricos e artefatos preservados; próxima ação exclusivamente no cursor.
+
+**PRED-04R — primeiro treino real, aceite operacional e consolidação documental (2026-12-13).** [Relatório §0.14](../../PREDICTIVE_PIPELINE.md); execução 20261213T213159Z_26c782e2, report blob 610e13e539f4fc70fe47099c61afa04b13e9c45b. PASS 4/4, 100 perdas finitas, identidades reconciliadas (10 textos CRLF e dois binários por blob). Revisão N2, sem reprodução integral; evidências negativas preservadas. Próxima unidade PRED-05.1 especificação WFA/WFO, sem acesso a OOS. Nenhuma alteração de código ou dados; leituras não integralmente aferidas.
