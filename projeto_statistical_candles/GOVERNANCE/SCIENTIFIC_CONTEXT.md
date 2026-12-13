@@ -48,3 +48,6 @@ Fonte: PREDICTIVE_PIPELINE.md §§0.5,0.7,0.9–0.11,8.4. Prefixo de desenvolvim
 
 ## Primeiro treino real PRED-04R
 Treino real PRED-04R aceito operacionalmente por relatório e identidades (§0.14): loss 0,685081→0,450338, 46499 previsões janela/h. Diagnóstico: neural acurácia h240 59,21%, mas log loss inferior às referências em qualidade em todos h; amplitude pinball melhor que empírico 5/5, Ridge menor MAE 5/5. Calibração insuficiente e 517 inversões inter-horizonte. Evidência preliminar, sem generalização, persistência ou causalidade demonstradas. Ver [relatório científico §0.14](../PREDICTIVE_PIPELINE.md) e evidência primária. PRED-05.1 especificação prévia à WFA.
+
+
+Restrição aprovada PRED-05.1 (§3.2.1): referência mensal/semanal; teto trimestral por ajuste; anchored limitado; grade 12 células; CPU padrão/GPU opcional selecionável e sujeita a validação. Nova fonte LFS desde 2019 pendente de validação, sem substituir base vigente. Hipóteses de acumulação e estabilidade abertas.

@@ -26,6 +26,8 @@ Investigar se a organização estatística dos movimentos passados contém infor
 
 A rede prevê probabilidades de baixa/neutro/alta e quantis Q10/Q50/Q90 por horizonte. Treino real PRED-04R aceito operacionalmente por relatório e identidades (§0.14): loss 0,685081→0,450338, 46499 previsões janela/h. Diagnóstico: neural acurácia h240 59,21%, mas log loss inferior às referências em qualidade em todos h; amplitude pinball melhor que empírico 5/5, Ridge menor MAE 5/5. Calibração insuficiente e 517 inversões inter-horizonte. Evidência preliminar, sem generalização, persistência ou causalidade demonstradas. Validação principal futura: rolling, anchored e cluster conforme Korotky, com métricas probabilísticas e calibração IS/OOS. Eventual refinamento de sinal separado; não há estratégia financeira nem alegação de rentabilidade.
 
+WFA aprovada: referência mensal/semanal, teto trimestral por ajuste, CPU padrão e GPU opcional selecionável. Fonte 2019–2026 sincronizada via LFS (ponteiro verificado), ainda pendente de validação e adoção. Ver §3.2.1.
+
 ## Organização e continuidade
 
 - [Contrato e evidências](PREDICTIVE_PIPELINE.md): §0.5 especificação; §§0.7,0.9 aceites; §0.10 rede publicada; §0.11 síntese científica; [§0.14 relatório do primeiro treino real](PREDICTIVE_PIPELINE.md#014-pred-04r--primeiro-treinamento-real-multihorizonte-relatório-científico-2026-12-13); §3 geometria WFO; §8.4 experimento escalar histórico.
