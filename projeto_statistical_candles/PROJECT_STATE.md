@@ -97,7 +97,7 @@ Cada unidade executável deve responder a uma única pergunta, produzir uma saí
 |---|---|---|
 | SC-011.1 | Recuperar registro anterior da auditoria estrutural; registrar fonte ou ausência — CONCLUÍDA (CP-004) | SC-008 |
 | SC-011.2 | Recuperar interpretação anterior; registrar conclusões, números e ressalvas ou ausência — CONCLUÍDA (recuperação parcial, CP-006) | SC-011.1 |
-| SC-011.3 | Se houver lacunas, extrair resumo de cobertura limpa por bloco/escala, incluindo ausência de janelas limpas; caso contrário NÃO APLICÁVEL | SC-011.2 |
+| SC-011.3 | Resumo de cobertura limpa por bloco/escala — CONCLUÍDA (CP-008) | SC-011.2 |
 | SC-011.4 | Se houver lacunas, extrair diferenças pareadas de eficiência direcional por grupo/bloco/escala; caso contrário NÃO APLICÁVEL | SC-011.3 |
 | SC-011.5 | Se houver lacunas, extrair diferenças pareadas de distância por incremento; caso contrário NÃO APLICÁVEL | SC-011.4 |
 | SC-011.6 | Recuperar ou resumir demais métricas necessárias, uma métrica por subunidade derivada se necessário; reconciliar evidências e atualizar README §14.12 com status real e achados verificados | SC-011.5 |
@@ -159,3 +159,8 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 
 ### CP-007 — 2026-12-13 — início SC-011.3
 - EM EXECUÇÃO: agregar cobertura limpa do CSV versionado, verificar denominadores e zeros por bloco/escala; comparar CP-006 e documentar README.
+
+### CP-008 — 2026-12-13 — SC-011.3 concluída
+- Entrada: CSV cobertura blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0. Procedimento: agregação JavaScript por bloco/escala de clean_fraction, contagem clean_windows=0, conferência denominadores, soma e fração (1e-9).
+- 6.000 linhas, 30 grupos de 200, denominador 91.313, zero linhas inválidas ou inconsistências nos critérios conferidos. Matriz completa e contagens de ausência publicadas no README §14.12.1; commit ba98797bf67a3baeb4299a42b6cc759a76b669e7. Valores anteriores compatíveis por arredondamento; lacunas bloco 120 M60/M120 preenchidas (54,029569%/10,045612%).
+- Aceite atendido; README conferido. Não é reprodução independente; não reexecutado modelo C. Cursor SC-011.4 PENDENTE: diferenças pareadas de eficiência direcional por grupo/bloco/escala. Nenhuma tarefa ativa.
