@@ -1022,3 +1022,39 @@ Fonte: [CSV de cobertura](statistical_candles/data/analysis/null_models/block_bo
 Réplicas sem nenhuma janela limpa (de 200): bloco 5/M15: 156; bloco 5/M30, M60, M120 e ALL_SCALES: 200 cada; bloco 15/M60, M120 e ALL_SCALES: 200 cada; bloco 30/M120 e ALL_SCALES: 189 cada. Todas as demais combinações: zero réplicas sem janelas limpas.
 
 A cobertura cai com a escala e cresce com o tamanho de bloco nesta amostra. Mesmo no bloco 120, somente cerca de 10,05% dos inícios são limpos simultaneamente nas cinco escalas. Grupos limpos muito pequenos ou ausentes limitam comparações; não representam necessariamente a população completa de janelas. Ausência de grupo limpo não equivale a diferença de métrica zero. A cobertura não quantifica isoladamente o efeito das fronteiras sobre as métricas. A análise pareada e a reprodução independente permanecem pendentes.
+
+### 14.12.2 Eficiência direcional — diferenças pareadas (SC-011.4)
+
+Fonte: [CSV de métricas](statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv), blob `79cc9787f207d5ae1d56a34a5ac393289b58b8d5`. Agregação direta de mean_difference (sintético menos original) por bloco, escala e grupo, com peso igual por réplica não vazia. Conferência contra CSV de cobertura blob `8170d976e9e444325d9bb9729e7e31ff1c7508f0`: 10.000 registros, 1.345 vazios excluídos, nenhuma chave duplicada, nenhuma divergência de contagem ou diferença de médias (tolerância 1e-9). Contagens válidas iguais ao tamanho do grupo não vazio.
+
+| Bloco | Escala | Limpo: média | n limpo | Contaminado: média | n positivo contaminado (de 200) |
+|---:|---|---:|---:|---:|---:|
+| 5 | M5 | -0,00024428 | 200 | 0,02228878 | 200 |
+| 5 | M15 | -0,02543133 | 44 | 0,02283256 | 200 |
+| 5 | M30 | — | 0 | 0,02188925 | 200 |
+| 5 | M60 | — | 0 | 0,01968944 | 200 |
+| 5 | M120 | — | 0 | 0,01347010 | 200 |
+| 15 | M5 | -0,00013340 | 200 | 0,02013350 | 200 |
+| 15 | M15 | 0,00000626 | 200 | 0,01057440 | 200 |
+| 15 | M30 | -0,00012629 | 200 | 0,01109606 | 200 |
+| 15 | M60 | — | 0 | 0,01321967 | 200 |
+| 15 | M120 | — | 0 | 0,01010466 | 200 |
+| 30 | M5 | 0,00000068 | 200 | 0,01469642 | 200 |
+| 30 | M15 | 0,00006953 | 200 | 0,01059807 | 200 |
+| 30 | M30 | 0,00064674 | 200 | 0,00692318 | 200 |
+| 30 | M60 | -0,00013320 | 200 | 0,00983907 | 200 |
+| 30 | M120 | -0,02604218 | 11 | 0,00846065 | 200 |
+| 60 | M5 | 0,00008462 | 200 | 0,01820339 | 200 |
+| 60 | M15 | -0,00030309 | 200 | 0,01183448 | 200 |
+| 60 | M30 | -0,00105769 | 200 | 0,00957714 | 200 |
+| 60 | M60 | -0,00058555 | 200 | 0,00765691 | 200 |
+| 60 | M120 | -0,00072337 | 200 | 0,00615895 | 200 |
+| 120 | M5 | -0,00001511 | 200 | 0,01930810 | 197 |
+| 120 | M15 | -0,00010647 | 200 | 0,01356687 | 199 |
+| 120 | M30 | -0,00109460 | 200 | 0,01383388 | 200 |
+| 120 | M60 | -0,00111121 | 200 | 0,00980383 | 200 |
+| 120 | M120 | 0,00021176 | 200 | 0,00440933 | 200 |
+
+Nas 18 combinações limpas com 200 réplicas não vazias, o módulo da diferença média não supera 0,00112. Nas 25 combinações contaminadas, a média é positiva; 4.996/5.000 registros contaminados têm diferença estritamente positiva. Os dois grupos limpos com poucas réplicas (44 e 11) têm cobertura ínfima e não são comparáveis diretamente aos demais. O padrão associa fronteiras artificiais a maior eficiência sintética, mas não identifica efeito causal isolado: seleção de janelas e deslocamento temporal de blocos permanecem possíveis mecanismos. Não se trata de teste inferencial nem reprodução independente.
+
+Observação de semântica: em 8.561 dos 8.655 registros não vazios, median_difference difere de synthetic_median - original_median (tolerância 1e-9). Isso pode refletir mediana das diferenças pareadas, não diferença de medianas; confirmar definição no script antes de interpretar essa coluna. A presente análise usa exclusivamente mean_difference. Registrar essa verificação como pendência de SC-011.6.
