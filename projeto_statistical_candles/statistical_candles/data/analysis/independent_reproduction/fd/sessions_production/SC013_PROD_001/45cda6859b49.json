@@ -1,0 +1,52 @@
+{
+  "final_state_sha256": "fc8a54d1b406e72fef5b7603fbddbbc74694c964feb8780d07cad97da7942a5a",
+  "finished_utc": "2026-12-13T18:49:03.781842+00:00",
+  "initial_production_confirmations": 0,
+  "initial_replay_seconds": 0.0026324999998905696,
+  "last_marker_sha256": "b6d188eca8eb6dd9193c88f7d69f87080810713605a8c491f908a3b93f3bb5c8",
+  "limit": 1,
+  "memory": {
+    "interval_seconds": 0.05,
+    "max_observed_children": 4,
+    "missed_process_samples": 0,
+    "monitor_error": null,
+    "peak_sampled_private_bytes": 694956032,
+    "peak_sampled_rss_bytes": 787329024,
+    "samples": 99
+  },
+  "mode": "production",
+  "preparation_seconds": 2.460079799999221,
+  "production_confirmations": 1,
+  "resources": {
+    "commit_available": 19471568896,
+    "in_job": true,
+    "job_limits": {
+      "active_processes": null,
+      "cpu_flags": 0,
+      "cpu_rate_raw": 0,
+      "flags": 12288,
+      "job_memory": null,
+      "process_memory": null
+    },
+    "logical_cpus": 12,
+    "physical_available": 8192008192,
+    "physical_total": 17005821952,
+    "usable_cpus": 12
+  },
+  "run_id": "SC013_PROD_001",
+  "scope": "SC-013 coordinator",
+  "started_utc": "2026-12-13T18:48:57.169594+00:00",
+  "status": "PASS",
+  "transactions": [
+    {
+      "comparison_seconds": 0.0933102000017243,
+      "isolated_plan_seconds": 0.02428910000162432,
+      "lot": "L01",
+      "post_transaction_replay_seconds": 0.028708000001643086,
+      "transaction_residual_seconds": 0.11597070000061649,
+      "transaction_seconds": 3.9026283000021067,
+      "worker_wall_seconds": 3.693347399999766
+    }
+  ],
+  "wall_seconds": 6.6124608000027365
+}
