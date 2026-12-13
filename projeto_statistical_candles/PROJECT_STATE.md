@@ -1,9 +1,9 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-024; SC-011.6.6 concluída; documentação reconciliada; nenhuma tarefa científica ativa ou escrita científica pendente.
-- Cursor científico único: SC-011.6.7 PENDENTE — max_negative_run_ratio. SC-011.6: 6/8; SC-011: 5/6 unidades principais.
-- Próxima ação científica: persistir início de SC-011.6.7 e agregar exclusivamente max_negative_run_ratio dos CSVs CP-010/015, sem recálculo.
+- Checkpoint científico: CP-025; SC-011.6.7 EM EXECUÇÃO; SC-011.6.6 concluída; documentação anterior reconciliada.
+- Cursor científico único: SC-011.6.7 EM EXECUÇÃO — max_negative_run_ratio. SC-011.6: 6/8; SC-011: 5/6 unidades principais.
+- Próxima ação científica: conferir blobs e agregar exclusivamente max_negative_run_ratio dos CSVs CP-010/015, sem recálculo.
 - Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
 - Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
 - Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente); confirmar definição e população válida da métrica no script antes de exigir igualdade de médias. Preservar ressalva de contagem pareada ausente para alternância (CP-022).
@@ -375,3 +375,7 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Aceite atendido conforme CP-023a; evidência agregada persistida no commit 5017d2f200799cbaa3134c4e7a4d6d5e6c43737f. 10.000 registros, 8.655 diferenças definidas, zero inconsistências nos critérios conferidos; resíduo máximo 1,000054e-12.
 - README §14.12.9 publicado e conferido, commit b4569bb4d7d1493c0c43f47fa80520f3c58484d8, blob 7ec3d1954b37fa028bd98dc952a17a8a55d88652. Documentação reconciliada. Sem recálculo, reprodução independente ou alteração de scripts/dados. Ressalvas de seleção e lacuna de contagem pareada de alternância preservadas.
 - Cursor SC-011.6.7 PENDENTE: max_negative_run_ratio exclusivamente, mesmos CSVs e critérios CP-014/015. SC-011.6: 6/8; SC-011: 5/6 unidades principais. Nenhuma tarefa ativa.
+
+### CP-025 — 2026-12-13 — início SC-011.6.7
+- EM EXECUÇÃO: exclusivamente max_negative_run_ratio; entradas e critérios CP-014/015 e cursor canônico; confirmar definição e população válida no script, agregar com peso igual por réplica válida, conferir chaves, cobertura, contagens e consistência aplicável a 1e-9. Sem recálculo.
+- Próxima ação: conferir blobs e processar CSVs programaticamente; persistir evidência antes do README.
