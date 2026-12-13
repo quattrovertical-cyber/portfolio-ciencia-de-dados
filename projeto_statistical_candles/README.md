@@ -6,7 +6,7 @@ Pipeline de ciência de dados para construir features, treinar e avaliar modelos
 
 Base integrada: 483.575 janelas, 50 features de distribuição, amplitude, trajetória e dinâmica, e 8 metadados. O dataset de features está disponível em [multiscale_features.parquet](statistical_candles/data/analysis/multiscale_features.parquet). A etapa exploratória foi encerrada e arquivada; não é pré-requisito adicional para treinamento.
 
-O roteiro aprovado inclui especificação do problema preditivo, dataset supervisionado, baselines, treinamento neural e validação cronológica fora da amostra. Treinamento ainda não iniciado. [Contrato supervisionado PRED-01](PREDICTIVE_PIPELINE.md) especificado como proposta para aceite.
+O roteiro aprovado inclui especificação do problema preditivo, dataset supervisionado, baselines, treinamento neural e validação principal por Walk-Forward Analysis (WFA) integral, cronológica e fora da amostra. Treinamento ainda não iniciado. [Contrato supervisionado PRED-01](PREDICTIVE_PIPELINE.md) aprovado, com WFA obrigatório.
 
 ## Organização
 
