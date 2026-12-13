@@ -1,8 +1,8 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-026; SC-011.6.7 concluída; documentação reconciliada; nenhuma tarefa científica ativa ou escrita científica pendente.
-- Cursor científico único: SC-011.6.8 PENDENTE — reconciliação final SC-011.6/SC-011 e status SC-009/010. SC-011.6: 7/8; SC-011: 5/6 unidades principais.
+- Checkpoint científico: CP-027; SC-011.6.8 EM EXECUÇÃO; documentação anterior reconciliada.
+- Cursor científico único: SC-011.6.8 EM EXECUÇÃO — reconciliação final SC-011.6/SC-011 e status SC-009/010. SC-011.6: 7/8; SC-011: 5/6 unidades principais.
 - Próxima ação científica: conferir documentação e lacunas conforme CP-014, reconciliar SC-011.6/SC-011 e status SC-009/010 sem repetir auditoria.
 - Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
 - Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
@@ -415,3 +415,6 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Aceite atendido conforme CP-025a, evidência persistida no commit 63ebadf1fb78ff6c3585b80b7ac6946c38c36241. 10.000 registros, 8.655 diferenças definidas, zero inconsistências nos critérios conferidos; resíduo máximo 1,000049e-12.
 - README §14.12.10 publicado e conferido, commit 23dc02d3fd8a3e9cefd1d5c3d534c755c6b19af2, blob e6ca3f2e851cdeafb7b56fdb7da01d01aa219ab2. Documentação reconciliada; sem recálculo, reprodução independente ou alteração de scripts/dados.
 - Cursor SC-011.6.8 PENDENTE: reconciliação final conforme CP-014, conferir documentação e lacunas sem repetir auditoria. SC-011.6: 7/8; SC-011: 5/6 unidades principais. Nenhuma tarefa ativa.
+
+### CP-027 — início SC-011.6.8
+- EM EXECUÇÃO: reconciliação documental final conforme CP-014 e CP-026, sem repetir auditoria; conferir README §§14.12.1–10, lacunas e critérios SC-009/010; entradas versionadas conforme cursor. Próxima ação: confrontar registros e documentar decisão.
