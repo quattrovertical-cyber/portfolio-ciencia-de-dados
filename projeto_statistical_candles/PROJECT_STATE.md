@@ -96,7 +96,7 @@ Cada unidade executável deve responder a uma única pergunta, produzir uma saí
 | ID | Unidade / saída verificável | Dependência |
 |---|---|---|
 | SC-011.1 | Recuperar registro anterior da auditoria estrutural; registrar fonte ou ausência — CONCLUÍDA (CP-004) | SC-008 |
-| SC-011.2 | Recuperar interpretação anterior; registrar conclusões, números e ressalvas ou ausência | SC-011.1 |
+| SC-011.2 | Recuperar interpretação anterior; registrar conclusões, números e ressalvas ou ausência — CONCLUÍDA (recuperação parcial, CP-006) | SC-011.1 |
 | SC-011.3 | Se houver lacunas, extrair resumo de cobertura limpa por bloco/escala, incluindo ausência de janelas limpas; caso contrário NÃO APLICÁVEL | SC-011.2 |
 | SC-011.4 | Se houver lacunas, extrair diferenças pareadas de eficiência direcional por grupo/bloco/escala; caso contrário NÃO APLICÁVEL | SC-011.3 |
 | SC-011.5 | Se houver lacunas, extrair diferenças pareadas de distância por incremento; caso contrário NÃO APLICÁVEL | SC-011.4 |
@@ -150,3 +150,9 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Escopo: recuperar interpretação anterior, números e ressalvas; distinguir relato de evidência primária.
 - Entradas: CP-004 e CSVs versionados registrados acima.
 - Aceite: registrar fonte, conclusões e lacunas ou ausência de recuperação.
+
+### CP-006 — 2026-12-13 — SC-011.2 concluída (recuperação parcial)
+- Busca no histórico recuperou resposta do assistente de 2026-12-13 11:05:45 UTC com cobertura limpa média relatada (%; M5/M15/M30/M60/M120): bloco 5: 40,26/0,001/0/0/0; 15: 80,23/14,33/0,16/0/0; 30: 90,22/57,63/8,77/0,20/~0; 60: 95,22/79,30/55,42/7,68/0,34; 120: 97,62/89,69/77,80/[não recuperado]/[não recuperado]. Trecho truncado; valores relatados, não verificados contra CSV nesta unidade.
+- Não recuperadas diferenças pareadas, conclusões completas nem ressalvas específicas da interpretação anterior. contexto.txt registra planejamento, não resultados da auditoria. SC-010 permanece REGISTRADA.
+- Aceite documental atendido pela recuperação parcial e identificação explícita das lacunas. README não alterado nesta unidade: nenhum achado novo verificado contra evidência primária; não promover números relatados a resultados confirmados. Atualizar README incrementalmente a partir de SC-011.3 quando verificados.
+- Cursor: SC-011.3 PENDENTE; agregar exclusivamente cobertura limpa por bloco/escala a partir do CSV versionado, conferir denominadores e ausência de janelas limpas, reconciliar números recuperados e persistir resultado no README. Nenhuma tarefa ativa.
