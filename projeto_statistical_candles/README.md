@@ -1202,3 +1202,39 @@ Em M5 contaminadas, blocos 15–120, o aumento médio de movimentos negativos co
 | 120 | M120 | 0.000067046 | 200 | 0.000342068 | 199 |
 
 Todas as 20 combinações limpas não vazias têm diferença média positiva, incluindo as duas esparsas (5/M15 e 30/M120). Nas contaminadas, 23 de 25 médias são positivas; exceções bloco 120/M15 e M30. Em M5 contaminadas, o aumento médio de nulos varia entre 0,000279212 e 0,000447950, menor que a redistribuição entre positivos e negativos nos blocos 15–120. O fechamento confirma a consistência agregada da composição direcional, não a organização sequencial nem a correção independente por janela. Cobertura desigual, seleção e dependência das janelas limitam a interpretação; não houve recálculo nem reprodução independente. A próxima métrica é alternation_rate, com população válida potencialmente distinta.
+
+### 14.12.8 Taxa de alternância (SC-011.6.5)
+
+`alternation_rate`: proporção de mudanças de sinal entre movimentos não nulos consecutivos na sequência filtrada; indefinida se houver menos de dois incrementos não nulos. Agregação JavaScript dos CSVs versionados de §14.12.2, com os blobs dos dois CSVs e do script conferidos conforme CP-021a. Média de `mean_difference` (sintético − original), peso igual por réplica com diferença definida, sem recálculo. 10.000 registros, 1.345 grupos sem janelas e sem diferença definida, 8.655 diferenças definidas; zero duplicatas, chaves ausentes, divergências de cobertura, inconsistências de contagens marginais ou violações dos limites numéricos conferidos. Todas as combinações contaminadas têm 200 réplicas válidas.
+
+Nos 7.654 registros não vazios com ambas as contagens marginais completas, a diferença pareada coincide com a diferença das médias marginais a 1e-9 (resíduo máximo 1,0001084162214458e-12). Nos outros 1.001 registros, pelo menos uma população marginal é parcial e a diferença pareada está definida; 977 apresentam diferença frente à subtração das médias marginais acima de 1e-9. Essa igualdade não é critério de consistência para populações válidas potencialmente distintas. O CSV não informa a contagem de pares válidos nem a interseção das máscaras; não é possível verificar integralmente o denominador pareado ou identificar a configuração exata das máscaras a partir desses agregados.
+
+| Bloco | Escala | Média limpa | n limpa | Média contaminada | n positivo contaminado |
+|---:|---|---:|---:|---:|---:|
+| 5 | M5 | 0.000690270 | 200 | 0.001064401 | 155 |
+| 5 | M15 | 0.015085293 | 44 | 0.000920065 | 166 |
+| 5 | M30 | — | 0 | 0.000866457 | 164 |
+| 5 | M60 | — | 0 | 0.000659941 | 152 |
+| 5 | M120 | — | 0 | 0.000693736 | 156 |
+| 15 | M5 | 0.000495507 | 200 | 0.004159012 | 189 |
+| 15 | M15 | 0.000773533 | 200 | 0.001295603 | 196 |
+| 15 | M30 | 0.000341541 | 200 | 0.001153372 | 197 |
+| 15 | M60 | — | 0 | 0.000932862 | 190 |
+| 15 | M120 | — | 0 | 0.000956457 | 192 |
+| 30 | M5 | 0.000091916 | 200 | 0.006951161 | 193 |
+| 30 | M15 | 0.000212718 | 200 | 0.001595699 | 189 |
+| 30 | M30 | -0.000055354 | 200 | 0.000789435 | 182 |
+| 30 | M60 | -0.002152235 | 200 | 0.000505209 | 165 |
+| 30 | M120 | -0.010666958 | 11 | 0.000530157 | 170 |
+| 60 | M5 | 0.000262537 | 200 | 0.003848735 | 154 |
+| 60 | M15 | 0.000561336 | 200 | -0.000021166 | 95 |
+| 60 | M30 | 0.000671660 | 200 | -0.000020770 | 100 |
+| 60 | M60 | -0.000558398 | 200 | 0.000178924 | 122 |
+| 60 | M120 | -0.001806473 | 200 | 0.000133459 | 125 |
+| 120 | M5 | 0.000372852 | 200 | 0.002880318 | 127 |
+| 120 | M15 | 0.000808065 | 200 | -0.002639093 | 45 |
+| 120 | M30 | 0.001065383 | 200 | -0.001932472 | 41 |
+| 120 | M60 | 0.001091223 | 200 | -0.000869591 | 54 |
+| 120 | M120 | 0.000129751 | 200 | 0.000242145 | 124 |
+
+Nas janelas contaminadas, 20 das 25 médias são positivas. M5 é positiva nos cinco blocos, com máximo no bloco 30 (+0,006951161, ou +0,6951161 ponto percentual), sem monotonicidade em função do bloco. No bloco 120, M15/M30/M60 apresentam médias negativas, enquanto M120 permanece positiva; no bloco 60, M15/M30 têm médias negativas próximas de zero. Nas janelas limpas com 200 réplicas válidas, o maior módulo é 0,002152235 (30/M60). Os valores maiores em módulo de 5/M15 (44 réplicas) e 30/M120 (11 réplicas) exigem ressalva por cobertura esparsa. A distinção entre grupos é diagnóstica, condicionada à seleção de janelas e à posição das fronteiras; janelas sobrepostas são dependentes. Não se infere causalidade, fractalidade, memória ou capacidade preditiva. Não houve recálculo nem reprodução independente. Evidência agregada: CP-021a, commit `9d73f3faa7c5ab2731c8446e0da02bfa6696a0a0`.
