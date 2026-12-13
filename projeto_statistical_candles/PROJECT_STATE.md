@@ -1,9 +1,9 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-021 (início); último fechamento CP-020; SC-011.6.5 ativa; nenhuma escrita científica pendente.
+- Checkpoint científico: CP-021a (evidência agregada); último fechamento CP-020; SC-011.6.5 ativa; DOCUMENTAÇÃO PENDENTE.
 - Cursor científico único: SC-011.6.5 EM EXECUÇÃO — alternation_rate. SC-011.6: 4/8; SC-011: 5/6 unidades principais.
-- Próxima ação científica: conferir blobs e agregar exclusivamente alternation_rate dos CSVs de CP-010/CP-015, sem recálculo.
+- Próxima ação científica: publicar evidência CP-021a no README §14.12.8, conferir escrita e fechar SC-011.6.5; não iniciar outra análise.
 - Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
 - Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
 - Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente). Excluir movimentos nulos; taxa indefinida se menos de dois incrementos não nulos. Não exigir igualdade das diferenças pareadas e diferenças de médias marginais quando populações válidas divergem; registrar lacuna de contagem pareada no CSV.
@@ -298,3 +298,35 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### CP-021 — 2026-12-13 — início SC-011.6.5
 - EM EXECUÇÃO: exclusivamente alternation_rate; entradas e critérios CP-014/015 e cursor canônico; peso igual por réplica com mean_difference definida. Conferir blobs, chaves, cobertura, contagens e consistência aplicável a 1e-9; não impor igualdade de médias marginais quando populações válidas diferem. Registrar ausência de contagem pareada. Sem recálculo.
 - Próxima ação: ler e agregar programaticamente os CSVs versionados, conferir definição no script; persistir evidência antes do README.
+
+### CP-021a — SC-011.6.5 — DOCUMENTAÇÃO PENDENTE
+- Agregação JavaScript dos CSVs versionados CP-015 e inspeção estática de summarize_group no script; três blobs conferidos conforme cursor. Peso igual por réplica com mean_difference finita. 10.000 registros, 1.345 grupos sem janelas e sem diferença definida; 8.655 diferenças definidas. Zero chaves duplicadas/ausentes, divergências de cobertura, inconsistências de contagens marginais e limites das médias/taxa; zero duplicatas na cobertura. 7.654 registros não vazios com ambas contagens marginais iguais à cobertura: zero discrepâncias acima de 1e-9 entre diferença pareada e diferença de médias, resíduo máximo 1,0001084162214458e-12. Outros 1.001 registros não vazios têm pelo menos uma contagem marginal parcial, todos com diferença pareada definida; 977 diferem da diferença de médias marginais acima de 1e-9, comparação não exigível nessa população. CSV não fornece contagem pareada nem interseção exata das máscaras válidas; não é possível auditar integralmente denominador pareado ou atribuir discrepâncias a uma configuração específica das máscaras.
+- Matriz de média de mean_difference (sintético − original), n de réplicas válidas limpas e n positivo contaminado (200 válidas contaminadas em cada célula):
+| Bloco | Escala | Média limpa | n limpa | Média contaminada | n positivo contaminado |
+|---:|---|---:|---:|---:|---:|
+| 5 | M5 | 0.000690270 | 200 | 0.001064401 | 155 |
+| 5 | M15 | 0.015085293 | 44 | 0.000920065 | 166 |
+| 5 | M30 | — | 0 | 0.000866457 | 164 |
+| 5 | M60 | — | 0 | 0.000659941 | 152 |
+| 5 | M120 | — | 0 | 0.000693736 | 156 |
+| 15 | M5 | 0.000495507 | 200 | 0.004159012 | 189 |
+| 15 | M15 | 0.000773533 | 200 | 0.001295603 | 196 |
+| 15 | M30 | 0.000341541 | 200 | 0.001153372 | 197 |
+| 15 | M60 | — | 0 | 0.000932862 | 190 |
+| 15 | M120 | — | 0 | 0.000956457 | 192 |
+| 30 | M5 | 0.000091916 | 200 | 0.006951161 | 193 |
+| 30 | M15 | 0.000212718 | 200 | 0.001595699 | 189 |
+| 30 | M30 | -0.000055354 | 200 | 0.000789435 | 182 |
+| 30 | M60 | -0.002152235 | 200 | 0.000505209 | 165 |
+| 30 | M120 | -0.010666958 | 11 | 0.000530157 | 170 |
+| 60 | M5 | 0.000262537 | 200 | 0.003848735 | 154 |
+| 60 | M15 | 0.000561336 | 200 | -0.000021166 | 95 |
+| 60 | M30 | 0.000671660 | 200 | -0.000020770 | 100 |
+| 60 | M60 | -0.000558398 | 200 | 0.000178924 | 122 |
+| 60 | M120 | -0.001806473 | 200 | 0.000133459 | 125 |
+| 120 | M5 | 0.000372852 | 200 | 0.002880318 | 127 |
+| 120 | M15 | 0.000808065 | 200 | -0.002639093 | 45 |
+| 120 | M30 | 0.001065383 | 200 | -0.001932472 | 41 |
+| 120 | M60 | 0.001091223 | 200 | -0.000869591 | 54 |
+| 120 | M120 | 0.000129751 | 200 | 0.000242145 | 124 |
+- M5 contaminadas positivas em média nos cinco blocos, pico bloco 30; 20/25 médias contaminadas positivas, cinco negativas; limpas esparsas bloco 5 M15 e bloco 30 M120 exigem cautela. Sem inferência ou reprodução independente. Próxima ação: publicar matriz e ressalvas no README, verificar e fechar.
