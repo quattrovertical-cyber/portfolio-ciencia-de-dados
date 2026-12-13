@@ -1,15 +1,12 @@
-
 # Statistical Candles
 
 ## 1. Objetivo
 
-Investigar estatisticamente o comportamento do mercado financeiro em diferentes escalas temporais, utilizando os dados originais M1 como base.
+Investigar estatisticamente o comportamento do mercado financeiro em diferentes escalas temporais, utilizando os dados originais M1 como referência.
 
-A hipótese central é que estruturas e comportamentos observados em escalas menores podem apresentar características semelhantes em escalas maiores.
+A hipótese central é que estruturas e comportamentos observados em escalas menores podem apresentar características semelhantes em escalas maiores. O projeto testa essa possibilidade por meio de características estatísticas, geométricas e dinâmicas, sem assumir previamente que o mercado seja fractal.
 
-O projeto busca investigar essa possibilidade por meio de características estatísticas, geométricas e dinâmicas, sem assumir previamente que o mercado seja fractal.
-
-**Princípio metodológico:** preservar as observações originais M1 e construir janelas multiescala sobre elas, evitando perda de informação causada por agregações intermediárias.
+**Princípio metodológico:** preservar as observações originais M1 e construir janelas multiescala diretamente sobre elas, evitando perda de informação causada por agregações intermediárias.
 
 ---
 
@@ -26,13 +23,9 @@ O projeto busca investigar essa possibilidade por meio de características estat
 | Volume utilizado | Tick volume |
 | Formato processado | Parquet |
 
-Arquivo original:
+Arquivo original: `statistical_candles/data/raw/US500_M1.csv`
 
-`statistical_candles/data/raw/US500_M1.csv`
-
-Arquivo processado:
-
-`statistical_candles/data/processed/m1.parquet`
+Arquivo processado: `statistical_candles/data/processed/m1.parquet`
 
 Os dados apresentam intervalos sem negociação. As janelas não atravessam essas descontinuidades.
 
@@ -50,14 +43,11 @@ São utilizadas cinco escalas:
 | M60 | 60 |
 | M120 | 120 |
 
-As janelas são móveis e avançam uma observação M1 por vez.
+As janelas são móveis e avançam uma observação M1 por vez. Portanto, existe sobreposição entre janelas consecutivas.
 
-Portanto, existe sobreposição entre janelas consecutivas.
+Cada janela possui um índice que identifica sua posição exata na série M1 original. Os índices são construídos somente dentro de segmentos contínuos de dados.
 
-Cada janela possui um índice que identifica sua posição exata na série M1 original.
-
-O índice contém:
-
+Campos do índice:
 - `window_id`
 - `scale`
 - `segment_id`
@@ -67,9 +57,7 @@ O índice contém:
 - `end_index`
 - `observations`
 
-Os índices são construídos somente dentro de segmentos contínuos de dados.
-
-**Importante:** as janelas sobrepostas não são observações estatisticamente independentes. Essa dependência deverá ser considerada em análises inferenciais e validações futuras.
+**Dependência estatística:** janelas sobrepostas não são observações independentes. Essa dependência deverá ser considerada em análises inferenciais, testes e validações futuras.
 
 ---
 
@@ -79,83 +67,57 @@ Os índices são construídos somente dentro de segmentos contínuos de dados.
 projeto_statistical_candles/
 ├── README.md
 └── statistical_candles/
-    statistical_candles/
-    │
     ├── data/
     │   ├── raw/
     │   │   └── US500_M1.csv
-    │   │
     │   ├── processed/
     │   │   ├── m1.parquet
-    │   │   ├── windows.parquet
-    │   │   │
     │   │   ├── windows/
     │   │   │   ├── m5.parquet
     │   │   │   ├── m15.parquet
     │   │   │   ├── m30.parquet
     │   │   │   ├── m60.parquet
     │   │   │   └── m120.parquet
-    │   │   │
     │   │   └── window_index/
     │   │       ├── m5.parquet
     │   │       ├── m15.parquet
     │   │       ├── m30.parquet
     │   │       ├── m60.parquet
     │   │       └── m120.parquet
-    │   │
     │   └── features/
     │       ├── distribution/
-    │       │   ├── m5.parquet
-    │       │   ├── m15.parquet
-    │       │   ├── m30.parquet
-    │       │   ├── m60.parquet
-    │       │   └── m120.parquet
-    │       │
     │       ├── amplitude/
-    │       │   ├── m5.parquet
-    │       │   ├── m15.parquet
-    │       │   ├── m30.parquet
-    │       │   ├── m60.parquet
-    │       │   └── m120.parquet
-    │       │
-    │       └── trajectory/
-    │           ├── m5.parquet
-    │           ├── m15.parquet
-    │           ├── m30.parquet
-    │           ├── m60.parquet
-    │           └── m120.parquet
-    │
+    │       ├── trajectory/
+    │       └── dynamics/
     ├── src/
     │   ├── ingestion/
     │   │   └── load_data.py
-    │   │
     │   ├── features/
     │   │   ├── multiscale_windows.py
     │   │   ├── build_window_index.py
     │   │   ├── compute_distribution.py
     │   │   ├── compute_amplitude.py
-    │   │   └── compute_trajectory.py
-    │   │
-    │   ├── dataset/
-    │   │   ├── validate_windows.py
-    │   │   ├── validate_window_index.py
-    │   │   ├── validate_distribution.py
-    │   │   ├── validate_amplitude.py
-    │   │   └── validate_trajectory.py
-    │   │
-    │   └── statistical_candles/
-    │
+    │   │   ├── compute_trajectory.py
+    │   │   └── compute_dynamics.py
+    │   └── dataset/
+    │       ├── validate_windows.py
+    │       ├── validate_window_index.py
+    │       ├── validate_distribution.py
+    │       ├── validate_amplitude.py
+    │       ├── validate_trajectory.py
+    │       └── validate_dynamics.py
     ├── experiments/
     ├── notebooks/
-    ├── pyproject.toml
-    └── README.md
+    └── pyproject.toml
 ```
+
+Os arquivos Parquet de cada classe de características são organizados por escala (`m5`, `m15`, `m30`, `m60`, `m120`).
 
 ---
 
-## 5. Scripts e documentação
+## 5. Scripts e características
 
-Todos os links abaixo apontam para os arquivos do repositório.
+Todos os links apontam para os arquivos do repositório.
 
 ### 5.1 Ingestão
 
@@ -163,27 +125,21 @@ Todos os links abaixo apontam para os arquivos do repositório.
 
 Importa os dados M1, normaliza os campos, valida os registros e gera o arquivo Parquet processado.
 
-### 5.2 Construção das janelas
+### 5.2 Construção das janelas e índices
 
 - [multiscale_windows.py](statistical_candles/src/features/multiscale_windows.py)
 - [build_window_index.py](statistical_candles/src/features/build_window_index.py)
-
-Gera as janelas multiescala e os respectivos índices sobre a série original.
-
-### 5.3 Validação das janelas
-
 - [validate_windows.py](statistical_candles/src/dataset/validate_windows.py)
 - [validate_window_index.py](statistical_candles/src/dataset/validate_window_index.py)
 
-Verifica quantidades, continuidade temporal, dimensões e integridade dos índices.
+Gera as janelas multiescala e seus índices sobre a série M1 original. As validações verificam quantidades, continuidade temporal, dimensões e integridade dos índices.
 
-### 5.4 Características de distribuição
+### 5.3 Distribuição
 
 - [compute_distribution.py](statistical_candles/src/features/compute_distribution.py)
 - [validate_distribution.py](statistical_candles/src/dataset/validate_distribution.py)
 
 Calcula estatísticas dos preços de fechamento e das variações sucessivas:
-
 - Média e mediana.
 - Desvio-padrão.
 - Mínimo e máximo.
@@ -193,15 +149,14 @@ Calcula estatísticas dos preços de fechamento e das variações sucessivas:
 
 Saída: `statistical_candles/data/features/distribution/`
 
-Cada arquivo possui 30 colunas.
+Cada arquivo possui 30 colunas. As estimativas de assimetria e curtose do M5 são instáveis devido ao pequeno número de observações por janela.
 
-### 5.5 Características de amplitude
+### 5.4 Amplitude
 
 - [compute_amplitude.py](statistical_candles/src/features/compute_amplitude.py)
 - [validate_amplitude.py](statistical_candles/src/dataset/validate_amplitude.py)
 
-Calcula características geométricas das janelas:
-
+Calcula características geométricas das janelas a partir de OHLC M1:
 - Amplitude total.
 - Amplitude positiva e negativa em relação à abertura.
 - Corpo assinado e absoluto.
@@ -213,13 +168,12 @@ Saída: `statistical_candles/data/features/amplitude/`
 
 Cada arquivo possui 14 colunas.
 
-### 5.6 Características de trajetória
+### 5.5 Trajetória
 
 - [compute_trajectory.py](statistical_candles/src/features/compute_trajectory.py)
 - [validate_trajectory.py](statistical_candles/src/dataset/validate_trajectory.py)
 
-Investiga o caminho percorrido pelo preço dentro de cada janela:
-
+Reconstrói o caminho do preço a partir dos fechamentos M1:
 - Deslocamento líquido.
 - Distância percorrida.
 - Eficiência direcional.
@@ -232,9 +186,51 @@ Saída: `statistical_candles/data/features/trajectory/`
 
 Cada arquivo possui 16 colunas.
 
+### 5.6 Dinâmica
+
+- [compute_dynamics.py](statistical_candles/src/features/compute_dynamics.py)
+- [validate_dynamics.py](statistical_candles/src/dataset/validate_dynamics.py)
+
+Investiga mudanças nos deslocamentos e na intensidade dos movimentos, utilizando exclusivamente os fechamentos M1.
+
+Para os fechamentos (P_i), define-se o deslocamento:
+
+\[
+\Delta P_i = P_{i+1} - P_i
+\]
+
+E a segunda diferença:
+
+\[
+a_i = \Delta P_{i+1} - \Delta P_i
+\]
+
+A segunda diferença representa a mudança entre deslocamentos consecutivos. É denominada aceleração discreta, mas não deve ser interpretada automaticamente como aceleração física.
+
+**Seis métricas calculadas:**
+
+| Métrica | Definição |
+|---|---|
+| `mean_abs_acceleration` | Média dos módulos das segundas diferenças |
+| `std_acceleration` | Desvio-padrão amostral das segundas diferenças |
+| `max_acceleration` | Maior segunda diferença, preservando o sinal |
+| `min_acceleration` | Menor segunda diferença, preservando o sinal |
+| `intensity_change` | Intensidade média da segunda metade menos a da primeira |
+| `std_abs_delta` | Desvio-padrão amostral dos módulos dos deslocamentos |
+
+A intensidade é definida como (I_i = |\Delta P_i|). A divisão entre as metades utiliza o índice inteiro `mid = len(deltas) // 2`; quando o número de deslocamentos é ímpar, a segunda metade contém uma observação a mais.
+
+O desvio-padrão utiliza `ddof=1`. A mudança de intensidade é uma diferença absoluta entre metades, não uma razão, evitando divisão por zero.
+
+Saída: `statistical_candles/data/features/dynamics/`
+
+Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
+
+**Limitação amostral:** M5 possui apenas quatro deslocamentos e três segundas diferenças por janela. Suas métricas de dispersão e extremos são calculáveis, mas têm baixa estabilidade amostral.
+
 ---
 
-## 6. Resultados obtidos
+## 6. Resultados e auditorias
 
 ### 6.1 Quantidade de janelas
 
@@ -245,6 +241,7 @@ Cada arquivo possui 16 colunas.
 | M30 | 97.883 |
 | M60 | 95.693 |
 | M120 | 91.313 |
+| **Total** | **483.575** |
 
 Todas as escalas passaram pelas auditorias de construção e indexação.
 
@@ -252,12 +249,11 @@ Todas as escalas passaram pelas auditorias de construção e indexação.
 
 Auditoria aprovada nas cinco escalas.
 
-Observações:
-
+Observações registradas:
 - A dispersão dos preços aumenta com o tamanho da janela.
 - A assimetria média permanece relativamente próxima de zero.
-- O excesso de curtose das variações muda progressivamente entre escalas.
-- As estimativas de assimetria e curtose do M5 são instáveis devido ao pequeno número de observações por janela.
+- O excesso de curtose das variações muda entre escalas.
+- As estimativas de assimetria e curtose do M5 são instáveis devido ao pequeno número de observações.
 
 ### 6.3 Amplitude
 
@@ -270,9 +266,7 @@ Auditoria aprovada nas cinco escalas.
 | Proporção do corpo | 46,81% | 46,17% | 45,94% | 45,61% | 46,18% |
 | Posição do fechamento | 49,61% | 49,75% | 50,12% | 50,44% | 50,79% |
 
-Achado descritivo: a proporção média do corpo permanece próxima de 46% em todas as escalas analisadas.
-
-A posição média do fechamento permanece próxima do centro da amplitude.
+Achados descritivos: a proporção média do corpo permanece próxima de 46%, e a posição média do fechamento permanece próxima do centro da amplitude.
 
 ### 6.4 Trajetória
 
@@ -284,11 +278,37 @@ Auditoria aprovada nas cinco escalas.
 | Eficiência direcional | 0,513 | 0,272 | 0,190 | 0,133 | 0,096 |
 | Alternâncias médias | 1,48 | 6,44 | 13,88 | 28,76 | 58,53 |
 
-Achado descritivo: a eficiência direcional média diminui conforme aumenta o tamanho da janela.
+A eficiência direcional média diminui conforme aumenta o tamanho da janela. O deslocamento líquido passa a representar uma parcela menor da distância total percorrida. Isso também é influenciado pelo maior número de movimentos e pelo cancelamento entre deslocamentos positivos e negativos. Não é, isoladamente, evidência de mudança de regime ou fractalidade.
 
-Isso indica que o deslocamento líquido representa uma parcela progressivamente menor da distância total percorrida.
+### 6.5 Dinâmica
 
-A redução também é influenciada pelo aumento do número de movimentos e pelo cancelamento entre deslocamentos positivos e negativos. Não constitui, isoladamente, evidência de mudança de regime ou de fractalidade.
+Auditoria aprovada nas cinco escalas.
+
+**Integridade da auditoria:**
+- 483.575 janelas verificadas.
+- Seis métricas recalculadas diretamente dos fechamentos M1.
+- Nenhum valor ausente ou infinito.
+- Nenhuma divergência entre os valores armazenados e o recálculo.
+- Identificadores, ordem, escalas e datas conferidos.
+
+Médias das características por escala:
+
+| Métrica | M5 | M15 | M30 | M60 | M120 |
+|---|---:|---:|---:|---:|---:|
+| Aceleração absoluta média | 1,710 | 1,711 | 1,715 | 1,725 | 1,730 |
+| Desvio da aceleração | 2,191 | 2,205 | 2,224 | 2,260 | 2,291 |
+| Maior aceleração | 2,093 | 3,824 | 4,769 | 5,821 | 7,009 |
+| Menor aceleração | -2,094 | -3,823 | -4,770 | -5,837 | -7,028 |
+| Mudança de intensidade | -0,002 | -0,003 | -0,003 | -0,002 | 0,025 |
+| Desvio da intensidade | 0,865 | 0,963 | 1,003 | 1,045 | 1,081 |
+
+Achados descritivos:
+- A aceleração absoluta média varia pouco entre escalas.
+- Os extremos de aceleração aumentam em magnitude com o tamanho da janela.
+- A variabilidade da intensidade também cresce entre M5 e M120.
+- A mudança média de intensidade permanece próxima de zero, com valor positivo em M120.
+
+Essas médias não demonstram, por si só, significância estatística, relação causal, fractalidade ou capacidade preditiva. A dependência entre janelas sobrepostas deve ser considerada em qualquer inferência posterior.
 
 ---
 
@@ -296,14 +316,14 @@ A redução também é influenciada pelo aumento do número de movimentos e pelo
 
 1. Os dados M1 originais são a referência de todas as escalas.
 2. Não são utilizadas agregações intermediárias para calcular as características.
-3. As amplitudes são expressas em pontos absolutos do ativo.
-4. Não são utilizados retornos percentuais como medida central.
-5. As características de trajetória são reconstruídas a partir dos fechamentos M1.
-6. As características de amplitude utilizam OHLC M1.
+3. As amplitudes e deslocamentos são expressos em pontos absolutos do ativo.
+4. Retornos percentuais não são utilizados como medida central.
+5. Trajetória e Dinâmica são reconstruídas a partir dos fechamentos M1.
+6. Amplitude utiliza OHLC M1.
 7. Janelas não atravessam lacunas de dados.
 8. Janelas sobrepostas geram dependência entre observações.
-9. Resultados descritivos não devem ser tratados como prova de fractalidade.
-10. Não existe, até este estágio, modelo preditivo ou classificação de direção.
+9. Resultados descritivos não constituem prova de fractalidade.
+10. Até este estágio, não existe modelo preditivo ou classificação de direção.
 
 ---
 
@@ -312,7 +332,6 @@ A redução também é influenciada pelo aumento do número de movimentos e pelo
 O projeto utiliza Python e `uv` para gerenciamento do ambiente.
 
 Dependências declaradas em `statistical_candles/pyproject.toml`:
-
 - NumPy
 - Pandas
 - PyArrow
@@ -320,17 +339,15 @@ Dependências declaradas em `statistical_candles/pyproject.toml`:
 - Scikit-learn
 - Matplotlib
 
-Executar os scripts a partir da raiz `statistical_candles/`:
+Executar os comandos a partir da pasta `statistical_candles/`.
+
+Exemplo de execução:
 
 ```powershell
 uv run python src/ingestion/load_data.py
 uv run python src/features/multiscale_windows.py
 uv run python src/features/build_window_index.py
-```
 
-Exemplo de cálculo e validação:
-
-```powershell
 uv run python src/features/compute_distribution.py
 uv run python src/dataset/validate_distribution.py
 
@@ -339,6 +356,9 @@ uv run python src/dataset/validate_amplitude.py
 
 uv run python src/features/compute_trajectory.py
 uv run python src/dataset/validate_trajectory.py
+
+uv run python src/features/compute_dynamics.py
+uv run python src/dataset/validate_dynamics.py
 ```
 
 As etapas já concluídas não precisam ser executadas novamente, salvo alteração nos dados ou na metodologia.
@@ -347,16 +367,15 @@ As etapas já concluídas não precisam ser executadas novamente, salvo alteraç
 
 ## 9. Estado atual e marcador de continuidade
 
-**STATUS: DESENVOLVIMENTO CONGELADO PARA DOCUMENTAÇÃO**
+**STATUS: ETAPAS DE CARACTERÍSTICAS CONCLUÍDAS ATÉ DINÂMICA.**
 
-Última etapa concluída: características de trajetória.
+Última etapa concluída: **Dinâmica**.
 
-Última auditoria: `validate_trajectory.py`.
+Última auditoria: `src/dataset/validate_dynamics.py`.
 
 Resultado: **5 de 5 escalas aprovadas.**
 
 Classes concluídas:
-
 - [x] Ingestão dos dados M1.
 - [x] Construção das janelas multiescala.
 - [x] Construção dos índices.
@@ -364,48 +383,23 @@ Classes concluídas:
 - [x] Distribuição.
 - [x] Amplitude.
 - [x] Trajetória.
-- [ ] Dinâmica.
+- [x] Dinâmica.
 
 ### PONTO EXATO DE RETOMADA
 
-**Próxima classe: DINÂMICA.**
+**Último marco validado: conclusão da classe Dinâmica.**
 
-Nenhum script dessa classe foi implementado.
+Os arquivos de características Distribution, Amplitude, Trajectory e Dynamics foram gerados e suas auditorias foram aprovadas nas cinco escalas.
 
-A próxima implementação deverá preservar duas dimensões:
+**Não iniciar uma nova classe de características sem antes definir sua hipótese, justificar a necessidade das métricas e verificar sobreposição com as classes existentes.**
 
-1. Acelerações com sinal: positivas e negativas.
-2. Magnitudes absolutas das mudanças entre variações sucessivas.
-
-Formulação inicial:
-
-\[
-\Delta v_i = \Delta P_{i+1} - \Delta P_i
-\]
-
-A medida representa a diferença entre deslocamentos sucessivos, expressa em pontos por intervalo de amostragem ao quadrado. Não deve ser interpretada automaticamente como aceleração física.
-
-Características inicialmente propostas:
-
-- Média das variações absolutas.
-- Desvio-padrão das variações.
-- Maior aceleração positiva.
-- Maior aceleração negativa.
-- Aceleração média absoluta.
-- Desaceleração média.
-- Mudança de intensidade entre as metades da janela.
-- Variabilidade da intensidade dos movimentos.
-
-**Antes de implementar, revisar a definição matemática de cada característica e evitar redundâncias com a classe Trajetória.**
-
-Não avançar para dinâmica antes de preservar este marcador e confirmar a continuidade metodológica.
+Próxima fase ainda não iniciada: análise integrada das características e investigação das relações entre escalas. Essa fase deverá considerar a dependência causada pelas janelas sobrepostas e evitar conclusões baseadas somente em médias descritivas.
 
 ---
 
 ## 10. Direção geral do projeto
 
-O objetivo final é construir uma base multiescala de características que permita investigar:
-
+O objetivo é construir uma base multiescala de características que permita investigar:
 - Semelhanças e diferenças estatísticas entre escalas.
 - Estruturas recorrentes de movimento.
 - Relações entre amplitude, trajetória e dinâmica.
