@@ -1,0 +1,80 @@
+{
+  "cases": [
+    {
+      "case": "__main__.Cases.test_bitwise_and_invalid_gap",
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "case": "__main__.Cases.test_boundary_endpoints",
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "case": "__main__.Cases.test_comparator_positive_negative",
+      "failures": [
+        "Traceback (most recent call last):\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\internals\\blocks.py\", line 1179, in setitem\n    casted = np_can_hold_element(values.dtype, value)\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\dtypes\\cast.py\", line 1805, in np_can_hold_element\n    raise LossySetitemError\npandas.errors.LossySetitemError\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"c:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_synthetic_tests.py\", line 152, in test_comparator_positive_negative\n    c=cov.copy(); c.loc[0,field]=value\n                  ~~~~~^^^^^^^^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\indexing.py\", line 1010, in __setitem__\n    iloc._setitem_with_indexer(indexer, value, self.name)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\indexing.py\", line 2651, in _setitem_with_indexer\n    self._setitem_with_indexer_split_path(indexer, value, name)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\indexing.py\", line 2741, in _setitem_with_indexer_split_path\n    self._setitem_single_column(loc, value, pi)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\indexing.py\", line 2898, in _setitem_single_column\n    self.obj._mgr.column_setitem(loc, plane_indexer, value)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\internals\\managers.py\", line 1568, in column_setitem\n    new_mgr = col_mgr.setitem((idx,), value)\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\internals\\managers.py\", line 625, in setitem\n    return self.apply(\"setitem\", indexer=indexer, value=value)\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\internals\\managers.py\", line 456, in apply\n    applied = getattr(b, f)(**kwargs)\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\internals\\blocks.py\", line 1182, in setitem\n    nb = self.coerce_to_target_dtype(value, raise_on_upcast=True)\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\ciencia-de-dados\\.venv\\Lib\\site-packages\\pandas\\core\\internals\\blocks.py\", line 484, in coerce_to_target_dtype\n    raise TypeError(f\"Invalid value '{other}' for dtype '{self.values.dtype}'\")\nTypeError: Invalid value '2.0000000001' for dtype 'int64'\n"
+      ],
+      "status": "FAIL"
+    },
+    {
+      "case": "__main__.Cases.test_integration_direct_boundary_oracle",
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "case": "__main__.Cases.test_manifest_and_state_replay",
+      "failures": [
+        "Traceback (most recent call last):\n  File \"c:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_synthetic_tests.py\", line 126, in test_manifest_and_state_replay\n    self.assertEqual([(l.id,l.block_size,l.first,l.last) for l in\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                      (integ.MANIFEST[0],integ.MANIFEST[9],integ.MANIFEST[10],integ.MANIFEST[-1])],\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     [(\"L01\",5,1,10),(\"L10\",5,191,200),\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                      (\"L11\",15,1,10),(\"L50\",120,191,200)])\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [('L0[17 chars]L10', 5, 91, 100), ('L11', 15, 1, 10), ('L50', 120, 91, 100)] != [('L0[17 chars]L10', 5, 191, 200), ('L11', 15, 1, 10), ('L50', 120, 191, 200)]\n\nFirst differing element 1:\n('L10', 5, 91, 100)\n('L10', 5, 191, 200)\n\n  [('L01', 5, 1, 10),\n-  ('L10', 5, 91, 100),\n?                 ^\n\n+  ('L10', 5, 191, 200),\n?             +    ^\n\n   ('L11', 15, 1, 10),\n-  ('L50', 120, 91, 100)]\n?                   ^\n\n+  ('L50', 120, 191, 200)]\n?               +    ^\n\n"
+      ],
+      "status": "FAIL"
+    },
+    {
+      "case": "__main__.Cases.test_manual_metrics",
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "case": "__main__.Cases.test_paired_and_empty",
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "case": "__main__.Cases.test_sandbox_resume_and_corruption",
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "case": "__main__.Cases.test_segments_and_no_rng_single_block",
+      "failures": [],
+      "status": "PASS"
+    },
+    {
+      "case": "__main__.Cases.test_short_block_consecutive_and_nonconsecutive",
+      "failures": [],
+      "status": "PASS"
+    }
+  ],
+  "code_sha256": {
+    "sc013_compare.py": "583dd4d6ca71ce5d7bcb138c5b6a3d33ecccbfd40f9335e95e1597da7918b463",
+    "sc013_integration.py": "cde09267724cf025554a8988f6bf07c8ec8a93a1b8816e9ba6d208810199df4a",
+    "sc013_metrics.py": "91d596d99645d68f93f697d4580f13682d1e6f8899cd60cf474a7baf2d443a1f",
+    "sc013_permutation.py": "ec8b553b5ba330e11a8686502f63f34dbbc965065bb1a8f2ccbd301ade55da9f",
+    "sc013_persistence.py": "6c7376093396898f5c99e46b8198fb148df8f4ae8ce7267780f2ce2d2370c736",
+    "sc013_synthetic_tests.py": "1857fd0783900fc2d793ad88ccbda1c9251ba9e443228cf7c93e21466ad33464"
+  },
+  "environment": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "pyarrow": "26.0.1",
+    "python": "3.13.18 (main, Dec  1 2026, 16:01:25) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "finished_utc": "2026-12-13T16:23:39.835365+00:00",
+  "lock_sha256": "1cd5064383180178e680d2fee0eca32587a18b842c42f1749534082199f7c9e6",
+  "replicas_executed_production": 0,
+  "schema_version": 1,
+  "scope": "G0 synthetic only",
+  "started_utc": "2026-12-13T16:23:39.508163+00:00",
+  "status": "FAIL"
+}
