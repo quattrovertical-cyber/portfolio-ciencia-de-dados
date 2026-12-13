@@ -1,18 +1,18 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-021a (evidência agregada); último fechamento CP-020; SC-011.6.5 ativa; DOCUMENTAÇÃO PENDENTE.
-- Cursor científico único: SC-011.6.5 EM EXECUÇÃO — alternation_rate. SC-011.6: 4/8; SC-011: 5/6 unidades principais.
-- Próxima ação científica: publicar evidência CP-021a no README §14.12.8, conferir escrita e fechar SC-011.6.5; não iniciar outra análise.
+- Checkpoint científico: CP-022; SC-011.6.5 concluída; documentação reconciliada; nenhuma tarefa científica ativa ou escrita científica pendente.
+- Cursor científico único: SC-011.6.6 PENDENTE — max_positive_run_ratio. SC-011.6: 5/8; SC-011: 5/6 unidades principais.
+- Próxima ação científica: persistir início de SC-011.6.6 e agregar exclusivamente max_positive_run_ratio dos CSVs CP-010/015, sem recálculo.
 - Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
 - Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
-- Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente). Excluir movimentos nulos; taxa indefinida se menos de dois incrementos não nulos. Não exigir igualdade das diferenças pareadas e diferenças de médias marginais quando populações válidas divergem; registrar lacuna de contagem pareada no CSV.
+- Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente); confirmar definição e população válida da métrica no script antes de exigir igualdade de médias. Preservar ressalva de contagem pareada ausente para alternância (CP-022).
 - Contexto intelectual: grupos limpos/contaminados são diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores. Não inferir causalidade, fractalidade, horizonte de memória ou previsão. median_difference é mediana das diferenças, não diferença de medianas (CP-014).
-- Registro científico: README §14.12.1–7; último fechamento §14.12.7, commit 5677d6f67187b7af633e0cb0e27a8dd721528d8e. Sem reprodução independente; SC-009/010 ainda REGISTRADAS.
-- Continuação: .6 max_positive_run_ratio; .7 max_negative_run_ratio; .8 reconciliação SC-011.6/SC-011 e status SC-009/010. Não iniciar SC-012 antes de fechar SC-011.
+- Registro científico: README §14.12.1–8; último fechamento §14.12.8, commit e1c23e5761da86dda337da73b53ea966be48e8e4. Sem reprodução independente; SC-009/010 ainda REGISTRADAS.
+- Continuação: .7 max_negative_run_ratio; .8 reconciliação SC-011.6/SC-011 e status SC-009/010. Não iniciar SC-012 antes de fechar SC-011.
 - Governança: AGENTS.md. Histórico e backlog integral preservados abaixo; consultar apenas trechos pertinentes. Indicações anteriores de cursor são históricas.
 - Manutenção: atualizar este bloco no mesmo commit de cada mudança de estado/checkpoint neste arquivo. Se divergência com histórico, bloquear avanço e reconciliar.
-- Intervenção operacional de continuidade: teste de retomada em conversa nova APROVADO (registro operacional abaixo, após CP-020). Intervenção encerrada; início científico CP-021.
+- Intervenção operacional de continuidade: teste de retomada em conversa nova APROVADO (registro operacional abaixo, após CP-020). Intervenção encerrada; retomada científica confirmada.
 
 ## FIM DO CURSOR CANÔNICO
 
@@ -330,3 +330,8 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 | 120 | M60 | 0.001091223 | 200 | -0.000869591 | 54 |
 | 120 | M120 | 0.000129751 | 200 | 0.000242145 | 124 |
 - M5 contaminadas positivas em média nos cinco blocos, pico bloco 30; 20/25 médias contaminadas positivas, cinco negativas; limpas esparsas bloco 5 M15 e bloco 30 M120 exigem cautela. Sem inferência ou reprodução independente. Próxima ação: publicar matriz e ressalvas no README, verificar e fechar.
+
+### CP-022 — 2026-12-13 — SC-011.6.5 concluída
+- Aceite atendido no escopo agregado conforme CP-021a; evidência persistida no commit 9d73f3faa7c5ab2731c8446e0da02bfa6696a0a0. 10.000 registros, 8.655 diferenças definidas, zero inconsistências nos critérios aplicáveis; 977 divergências de médias marginais em populações potencialmente distintas não constituem teste válido de diferença pareada. Lacuna de contagem pareada preservada.
+- README §14.12.8 publicado e conferido, commit e1c23e5761da86dda337da73b53ea966be48e8e4, blob 3fba19e3e3480a23cf8c092fee543d09039b5743. Documentação reconciliada. Sem alteração de scripts/dados, recálculo ou reprodução independente.
+- Cursor SC-011.6.6 PENDENTE: max_positive_run_ratio exclusivamente; mesmas entradas e critérios CP-014/015, confirmar definição e população válida antes de aplicar testes de consistência. SC-011.6: 5/8 subunidades concluídas; SC-011: 5/6 unidades principais. Nenhuma tarefa ativa.
