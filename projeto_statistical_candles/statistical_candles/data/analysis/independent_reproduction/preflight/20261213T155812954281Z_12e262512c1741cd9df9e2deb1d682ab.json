@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "started_utc": "2026-12-13T15:58:12.954281+00:00",
+  "scope": "CP-030 input preflight only",
+  "replicas_executed": 0,
+  "environment": {
+    "python": "3.13.18 (main, Dec  1 2026, 16:01:25) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "machine": "AMD64",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1"
+  },
+  "expected_git_blobs": {
+    "data/processed/m1.parquet": "9fd32720f1780fc8654d37c51212a9ee995277f1",
+    "data/processed/window_index/m5.parquet": "0b022de352cba94d85d67b52f92551175a00e024",
+    "data/processed/window_index/m15.parquet": "7aa57f9cb8dc61f0202b8c421b48838b68627af3",
+    "data/processed/window_index/m30.parquet": "dc0a57079aec247ab3e3cd111bf38f822e924f5a",
+    "data/processed/window_index/m60.parquet": "49bc0fc67b1afd102c33ef4e0b22bf743b4a0fc1",
+    "data/processed/window_index/m120.parquet": "729226b14b610a35dfdfa6ad900c2f4dcd27909b",
+    "data/analysis/multiscale_features.parquet": "95eb4ec3d7d1bdfeb81f7b06839d56a063713b52",
+    "data/analysis/null_models/block_shuffle_replicates.csv": "e4d3eb926d0a56b334f8ba3f3dfe6c78f98a9a48",
+    "data/analysis/null_models/block_boundary_contamination_coverage.csv": "8170d976e9e444325d9bb9729e7e31ff1c7508f0",
+    "data/analysis/null_models/block_boundary_contamination_metrics.csv": "79cc9787f207d5ae1d56a34a5ac393289b58b8d5",
+    "src/analysis/audit_block_boundary_contamination.py": "1141a7483a44f87b0f66392ee0dbef08994542b1"
+  },
+  "validator_sha256": "8b4c0513cce7a04a094617bb02e5b4d5f68ad42e26a2e9184f4b91ed08d1f683",
+  "lock_sha256": "1cd5064383180178e680d2fee0eca32587a18b842c42f1749534082199f7c9e6",
+  "status": "PASS",
+  "blob_modes": {
+    "data/processed/m1.parquet": "exact",
+    "data/processed/window_index/m5.parquet": "exact",
+    "data/processed/window_index/m15.parquet": "exact",
+    "data/processed/window_index/m30.parquet": "exact",
+    "data/processed/window_index/m60.parquet": "exact",
+    "data/processed/window_index/m120.parquet": "exact",
+    "data/analysis/multiscale_features.parquet": "exact",
+    "data/analysis/null_models/block_shuffle_replicates.csv": "CRLF_to_LF",
+    "data/analysis/null_models/block_boundary_contamination_coverage.csv": "CRLF_to_LF",
+    "data/analysis/null_models/block_boundary_contamination_metrics.csv": "CRLF_to_LF",
+    "src/analysis/audit_block_boundary_contamination.py": "CRLF_to_LF"
+  },
+  "m1": 100000,
+  "valid_increments": 99927,
+  "scale_rows": {
+    "M5": 99708,
+    "M15": 98978,
+    "M30": 97883,
+    "M60": 95693,
+    "M120": 91313
+  },
+  "common_starts": 91313,
+  "source_rows": 40000,
+  "coverage_rows": 6000,
+  "metric_rows": 80000,
+  "finished_utc": "2026-12-13T15:58:14.641265+00:00"
+}
