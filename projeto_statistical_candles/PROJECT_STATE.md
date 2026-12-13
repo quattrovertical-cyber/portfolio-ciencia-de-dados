@@ -260,3 +260,8 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 | 120 | M60 | 0.000140443 | 200 | 0.000479728 | 194 |
 | 120 | M120 | 0.000067046 | 200 | 0.000342068 | 199 |
 - Próxima ação: publicar matriz e interpretação no README, verificar escrita e fechar SC-011.6.4.
+
+### CP-020 — 2026-12-13 — SC-011.6.4 concluída
+- Aceite atendido conforme CP-019a: 10.000 registros, 1.345 vazios, zero inconsistências nos critérios conferidos; fechamento por chave não vazia das três médias originais, sintéticas e diferenças a 1e-9, resíduo máximo 1,000089e-12. Evidência agregada persistida no commit ba4716f28f652e4c0e67ead1acfc6a03c0697e88.
+- README §14.12.7 publicado no commit 5677d6f67187b7af633e0cb0e27a8dd721528d8e, blob 75d1c0ee894f0a89c2de4929e8b4781ac2417e7c, leitura confirmada. Documentação reconciliada. Sem reprodução independente ou alteração de scripts/dados.
+- Cursor explícito: SC-011.6.5 PENDENTE (alternation_rate); nenhuma tarefa ativa. SC-011.6: 4/8 subunidades concluídas. Próxima ação: registrar início e agregar exclusivamente alternation_rate conforme CP-014, respeitando populações válidas distintas, ausência de oportunidades e lacuna de contagem pareada no CSV.
