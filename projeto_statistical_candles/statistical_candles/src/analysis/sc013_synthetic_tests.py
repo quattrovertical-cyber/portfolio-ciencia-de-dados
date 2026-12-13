@@ -122,11 +122,16 @@ class Cases(unittest.TestCase):
             self.assertTrue(np.isnan(row["mean_difference"]))
 
     def test_manifest_and_state_replay(self):
-        self.assertEqual(len(integ.MANIFEST),50)
+        self.assertEqual(len(integ.MANIFEST),100)
+        actual = [(l.block_size, rep) for l in integ.MANIFEST for rep in range(l.first,l.last+1)]
+        expected = [(block,rep) for block in (5,15,30,60,120) for rep in range(1,201)]
+        self.assertEqual(actual,expected)
+        self.assertEqual(len({l.id for l in integ.MANIFEST}),100)
+        self.assertTrue(all(l.last-l.first+1==10 for l in integ.MANIFEST))
         self.assertEqual([(l.id,l.block_size,l.first,l.last) for l in
-                          (integ.MANIFEST[0],integ.MANIFEST[9],integ.MANIFEST[10],integ.MANIFEST[-1])],
-                         [("L01",5,1,10),("L10",5,191,200),
-                          ("L11",15,1,10),("L50",120,191,200)])
+                          (integ.MANIFEST[0],integ.MANIFEST[19],integ.MANIFEST[20],integ.MANIFEST[-1])],
+                         [("L01",5,1,10),("L20",5,191,200),
+                          ("L21",15,1,10),("L100",120,191,200)])
         pre=perm.state_snapshot(perm.initial_rng()); seg=((0,21),(22,25))
         p,m=integ.plan_lot(integ.MANIFEST[0],seg,pre)
         q,n=integ.plan_lot(integ.MANIFEST[0],seg,pre)
@@ -149,7 +154,10 @@ class Cases(unittest.TestCase):
             self.assertEqual(check(c,cov,"coverage")["status"],status)
         for field,value in (("clean_windows",2.0000000001),("clean_fraction",np.inf),
                             ("clean_fraction",np.nan),("replicate",999)):
-            c=cov.copy(); c.loc[0,field]=value
+            c=cov.copy()
+            if field == "clean_windows":
+                c[field]=c[field].astype("float64")
+            c.loc[0,field]=value
             self.assertEqual(check(c,cov,"coverage")["status"],"FAIL")
         self.assertEqual(check(cov.iloc[1:],cov,"coverage")["status"],"FAIL")
         self.assertEqual(check(pd.concat([cov,cov.iloc[:1]]),cov,"coverage")["status"],"FAIL")
@@ -215,9 +223,12 @@ class Cases(unittest.TestCase):
 
 
 def main():
+    expected_prefix=(ROOT.parents[1]/".venv").resolve()
+    if Path(sys.prefix).resolve() != expected_prefix:
+        raise SystemExit(f"Wrong environment: {sys.prefix}; expected {expected_prefix}")
     started=datetime.now(timezone.utc)
-    output=ROOT/"data/analysis/independent_reproduction/synthetic_tests"/(
-        started.strftime("%Y%m%dT%H%M%S%fZ")+"_"+uuid4().hex)
+    output=ROOT/"data/analysis/independent_reproduction/st"/(
+        started.strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
     output.mkdir(parents=True)
     Cases.output=output
     suite=unittest.defaultTestLoader.loadTestsFromTestCase(Cases)
@@ -231,7 +242,7 @@ def main():
              "sc013_compare.py","sc013_integration.py","sc013_persistence.py")
     report={"schema_version":1,"scope":"G0 synthetic only","replicas_executed_production":0,
             "started_utc":started.isoformat(),"finished_utc":datetime.now(timezone.utc).isoformat(),
-            "environment":{"python":sys.version,"platform":platform.platform(),
+            "environment":{"python":sys.version,"executable":sys.executable,"prefix":sys.prefix,"platform":platform.platform(),
                            "numpy":np.__version__,"pandas":pd.__version__,"pyarrow":version("pyarrow")},
             "lock_sha256":hashlib.sha256((ROOT.parents[1]/"uv.lock").read_bytes()).hexdigest(),
             "code_sha256":{name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
