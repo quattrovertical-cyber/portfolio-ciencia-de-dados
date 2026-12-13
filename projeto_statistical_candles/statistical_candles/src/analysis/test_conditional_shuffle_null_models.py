@@ -84,6 +84,7 @@ def calculate_metrics(deltas: np.ndarray) -> dict[str, np.ndarray]:
     transitions = (
         (last_idx[:, 1:] != last_idx[:, :-1])
         & (last_idx[:, 1:] >= 0)
+        & (last_idx[:, :-1] >= 0)
         & (last_sign[:, 1:] != last_sign[:, :-1])
     )
     alternations = transitions.sum(axis=1)
@@ -168,6 +169,51 @@ def calculate_original_summary(features: pd.DataFrame,
                 "valid_count": int(np.isfinite(values).sum()),
             })
     return pd.DataFrame(rows)
+
+
+def assert_invariant_summary(summary: list[dict],
+                             original: pd.DataFrame,
+                             model: str,
+                             scale: str) -> None:
+    """Falha se uma randomização alterar métricas que deve preservar."""
+    if model == MODEL_A:
+        invariant_metrics = ["path_length_per_increment"]
+    else:
+        invariant_metrics = [
+            "positive_move_rate",
+            "negative_move_rate",
+            "zero_move_rate",
+            "alternation_rate",
+            "max_positive_run_ratio",
+            "max_negative_run_ratio",
+        ]
+
+    observed = original[original["scale"] == scale].set_index("metric")
+    simulated = {row["metric"]: row for row in summary}
+
+    for metric in invariant_metrics:
+        expected = observed.loc[metric]
+        actual = simulated[metric]
+
+        for statistic in ("mean", "median"):
+            if not np.isclose(
+                float(actual[statistic]),
+                float(expected[statistic]),
+                rtol=1e-10,
+                atol=1e-12,
+                equal_nan=True,
+            ):
+                raise AssertionError(
+                    f"Invariância violada: {model}, {scale}, "
+                    f"{metric}, {statistic}: "
+                    f"original={expected[statistic]}, "
+                    f"simulado={actual[statistic]}"
+                )
+
+        if int(actual["valid_count"]) != int(expected["valid_count"]):
+            raise AssertionError(
+                f"Contagem válida alterada: {model}, {scale}, {metric}."
+            )
 
 
 # ============================================================
@@ -281,6 +327,7 @@ def main() -> None:
                 summary = summarize_batches(
                     scale_starts[scale], window_size, synthetic_deltas
                 )
+                assert_invariant_summary(summary, original, model, scale)
                 for row in summary:
                     replicate_rows.append({
                         "model": model,
