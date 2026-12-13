@@ -5,7 +5,7 @@ Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](../AGENT
 | Assunto | Fonte canônica | Checkpoints |
 |---|---|---|
 | Finalidade preditiva restaurada, inventário e planejamento aprovado | [STRATEGIC_REDIRECTION.md](STRATEGIC_REDIRECTION.md) | Revisão N3 de 2026-12-13, roteiro PRED-01–05 aprovado |
-| Contrato supervisionado M1, alvo, horizonte e avaliação | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) | PRED-01, proposta para aceite |
+| Contrato supervisionado M1, alvo, horizonte e WFA integral | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) | PRED-01 aprovado; WFA obrigatório, parâmetros pendentes |
 | Objetivo, dados, janelas, features, ambiente | [METHODOLOGY.md](../METHODOLOGY.md), §§1–3,5,7–8,10 | SC-001–003 |
 | Construção, integração, descritiva, escalonamento | [FOUNDATION.md](../testes_e_validacoes/EXPERIMENTS/FOUNDATION.md), §§6,11–13 | SC-001–006 |
 | Nulos global, A/B, C e limitações | [NULL_MODELS.md](../testes_e_validacoes/EXPERIMENTS/NULL_MODELS.md), §§14.1–11 | SC-006–007 |
