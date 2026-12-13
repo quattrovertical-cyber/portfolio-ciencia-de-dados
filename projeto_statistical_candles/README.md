@@ -101,7 +101,9 @@ projeto_statistical_candles/
     │           ├── trajectory_shuffle_replicates.csv
     │           ├── trajectory_shuffle_comparison.csv
     │           ├── conditional_shuffle_replicates.csv
-    │           └── conditional_shuffle_comparison.csv
+    │           ├── conditional_shuffle_comparison.csv
+    │           ├── block_shuffle_replicates.csv
+    │           └── block_shuffle_comparison.csv
     ├── src/
     │   ├── ingestion/
     │   │   └── load_data.py
@@ -125,7 +127,8 @@ projeto_statistical_candles/
     │       ├── compute_multiscale_descriptive.py
     │       ├── analyze_multiscale_scaling.py
     │       ├── test_shuffle_null_model.py
-    │       └── test_conditional_shuffle_null_models.py
+    │       ├── test_conditional_shuffle_null_models.py
+    │       └── test_block_shuffle_null_model.py
     ├── experiments/
     ├── notebooks/
     └── pyproject.toml
@@ -394,7 +397,7 @@ As etapas já concluídas não precisam ser executadas novamente, salvo alteraç
 
 ## 9. Estado atual e marcador de continuidade
 
-**STATUS: INTEGRAÇÃO, ANÁLISE DESCRITIVA, DIAGNÓSTICO DE ESCALONAMENTO E PRIMEIRO MODELO NULO CONCLUÍDOS.**
+**STATUS: INTEGRAÇÃO, ANÁLISE DESCRITIVA, DIAGNÓSTICO DE ESCALONAMENTO E TRÊS FAMÍLIAS DE MODELOS NULOS CONCLUÍDOS.**
 
 Base integrada: 483.575 registros, 58 colunas, 50 métricas e cinco escalas.
 
@@ -418,9 +421,7 @@ Classes e etapas concluídas:
 
 ### PONTO EXATO DE RETOMADA
 
-**Último marco concluído:** modelo nulo global de incrementos M1 embaralhados, com 30 simulações. A auditoria de `alternation_rate` foi concluída: duas janelas M5 (0,000414% do total) não tinham oportunidade de alternância e são representadas por `NaN`, não por zero.
-
-**Implementação preparada:** script dos experimentos condicionais A e B, com 200 simulações por modelo. A execução ainda depende dos dados Parquet locais e deve ser realizada no ambiente do projeto.
+**Último marco concluído:** execução e inspeção dos modelos nulos global, condicionais A/B e modelo C por permutação de blocos. Os resultados do modelo C foram conferidos no GitHub: 40.000 linhas de réplicas e 400 linhas de comparação, com 200 réplicas para cada um dos cinco tamanhos de bloco.
 
 Bases de entrada:
 - `data/processed/m1.parquet`
@@ -431,16 +432,17 @@ Scripts:
 - `src/analysis/analyze_multiscale_scaling.py`
 - `src/analysis/test_shuffle_null_model.py`
 - `src/analysis/test_conditional_shuffle_null_models.py`
+- `src/analysis/test_block_shuffle_null_model.py`
 
-Resultados do modelo global:
-- `data/analysis/null_models/trajectory_shuffle_replicates.csv`
-- `data/analysis/null_models/trajectory_shuffle_comparison.csv`
+Resultados versionados em `data/analysis/null_models/`:
+- `trajectory_shuffle_replicates.csv`
+- `trajectory_shuffle_comparison.csv`
+- `conditional_shuffle_replicates.csv`
+- `conditional_shuffle_comparison.csv`
+- `block_shuffle_replicates.csv`
+- `block_shuffle_comparison.csv`
 
-Resultados esperados dos experimentos A e B:
-- `data/analysis/null_models/conditional_shuffle_replicates.csv`
-- `data/analysis/null_models/conditional_shuffle_comparison.csv`
-
-**Próxima ação:** executar `uv run python src/analysis/test_conditional_shuffle_null_models.py`, conferir os arquivos gerados e interpretar os resultados antes de qualquer correlação ou modelagem preditiva.
+**Próxima ação:** avaliar a sensibilidade dos achados às fronteiras artificiais e decidir se é necessário um modelo alternativo de blocos. Não iniciar modelagem preditiva antes de consolidar essa interpretação.
 
 **Restrições metodológicas:** as janelas são sobrepostas e dependentes. Os percentis empíricos são diagnósticos exploratórios, não p-valores. Não tratar os 91.313 inícios pareados como observações independentes. Os resultados não demonstram significância estatística, causalidade, fractalidade ou capacidade preditiva.
 
@@ -882,3 +884,105 @@ Testes de invariância:
 **ETAPA CONCLUÍDA:** modelos nulos global e condicionais executados, corrigidos, auditados e documentados. Os resultados atuais estão versionados nos quatro CSVs da pasta `data/analysis/null_models/`.
 
 A próxima etapa deverá desenhar um experimento que preserve explicitamente o pareamento entre sinal e magnitude ou use randomização em blocos, para separar melhor dependência temporal dos sinais, agrupamento das magnitudes e associação sinal-magnitude. Não iniciar modelos preditivos antes de definir e validar esse próximo desenho experimental.
+
+### 14.8 Modelo C — permutação de blocos de incrementos pareados
+
+**Objetivo:** preservar cada incremento M1 completo (sinal e magnitude associados) e a ordem interna de blocos consecutivos, alterando a ordem dos blocos dentro de cada segmento temporal contínuo.
+
+Script:
+- [test_block_shuffle_null_model.py](statistical_candles/src/analysis/test_block_shuffle_null_model.py)
+
+Entradas: `data/processed/m1.parquet`, `data/processed/window_index/` e `data/analysis/multiscale_features.parquet`.
+
+Saídas:
+- [block_shuffle_replicates.csv](statistical_candles/data/analysis/null_models/block_shuffle_replicates.csv)
+- [block_shuffle_comparison.csv](statistical_candles/data/analysis/null_models/block_shuffle_comparison.csv)
+
+Configuração:
+- Blocos de 5, 15, 30, 60 e 120 incrementos M1.
+- 200 réplicas por tamanho; 1.000 réplicas no total.
+- Semente `20261215`.
+- 73 segmentos temporais contínuos.
+- 91.313 inícios comuns às cinco escalas.
+- Cinco escalas e oito métricas.
+
+**Validação estrutural dos arquivos versionados:**
+- 40.000 linhas de réplicas (5 × 200 × 5 × 8).
+- 400 linhas de comparação (5 × 5 × 8 × 2 estatísticas).
+- 200 réplicas em cada tamanho de bloco.
+- Todas as cinco escalas e oito métricas presentes.
+- Contagens válidas: 91.313 para métricas definidas em todas as janelas; 91.311 ou 91.312 para `alternation_rate`, devido a janelas sem oportunidade de alternância.
+- Cada réplica preserva exatamente o conjunto de incrementos válidos e o pareamento sinal-magnitude.
+- Blocos são formados dentro dos segmentos contínuos; janelas que atravessam gaps são rejeitadas.
+
+**Fronteiras artificiais**
+
+A permutação preserva a ordem dentro de cada bloco, mas cria junções entre blocos que não eram vizinhos na sequência original:
+
+| Bloco | Blocos totais | Junções artificiais por réplica |
+|---:|---:|---:|
+| 5 | 20.006 | 19.832–19.877 |
+| 15 | 6.669 | 6.503–6.545 |
+| 30 | 3.335 | 3.171–3.216 |
+| 60 | 1.668 | 1.504–1.550 |
+| 120 | 870 | 713–757 |
+
+Mesmo com blocos de 120 minutos, a maior parte das fronteiras é artificial. O experimento preserva dependência intrabloco, mas interrompe a continuidade em grande parte das fronteiras. O tamanho do bloco não representa um horizonte exato de memória do mercado.
+
+**Eficiência direcional média — percentil empírico do observado**
+
+| Escala | Bloco 5 | Bloco 15 | Bloco 30 | Bloco 60 | Bloco 120 |
+|---|---:|---:|---:|---:|---:|
+| M5 | 0% | 0% | 0,5% | 3% | 20,5% |
+| M15 | 0% | 0% | 0% | 0,5% | 1,5% |
+| M30 | 0% | 0% | 0% | 0% | 0% |
+| M60 | 0% | 0% | 0% | 0% | 0% |
+| M120 | 0% | 0% | 0% | 0% | 0% |
+
+A eficiência direcional original ficou abaixo do q05 em todas as escalas para blocos de 5, 15 e 30. Com blocos de 60, permaneceu abaixo do q05 nas cinco escalas. Com blocos de 120, M5 passou a ficar dentro da faixa central das simulações (percentil 20,5%), mas M15 a M120 permaneceram abaixo do q05.
+
+A diferença diminui com o aumento do bloco. Preservar sequências locais reduz a distância entre o observado e o nulo, mas não elimina o padrão em M15–M120. Em M5, a diferença deixa de ser incomum quando se preservam blocos de 120 incrementos.
+
+**Distância percorrida por incremento — percentil empírico do observado**
+
+| Escala | Bloco 5 | Bloco 15 | Bloco 30 | Bloco 60 | Bloco 120 |
+|---|---:|---:|---:|---:|---:|
+| M5 | 0% | 1% | 1% | 7,5% | 5,5% |
+| M15 | 0% | 0,5% | 1,5% | 7% | 6,5% |
+| M30 | 0% | 3,5% | 7% | 11,5% | 10% |
+| M60 | 78,5% | 74% | 62,5% | 62,5% | 51,5% |
+| M120 | 100% | 100% | 100% | 100% | 99,5% |
+
+A distância por incremento original fica abaixo do q05 em M5–M30 para blocos menores, mas entra na faixa central em parte das configurações maiores. Em M60, permanece dentro da faixa em todos os tamanhos. Em M120, permanece acima do q95 em todos os tamanhos.
+
+**Outras métricas**
+- `zero_move_rate` original ficou abaixo do q05 em todas as 25 combinações de escala e tamanho de bloco.
+- `max_positive_run_ratio` apresentou desvios inferiores ao q05 em algumas combinações, sobretudo em blocos menores, sem padrão uniforme.
+- `max_negative_run_ratio` não apresentou desvios inferiores ao q05; os percentis ficaram predominantemente na metade superior das distribuições.
+- `alternation_rate` permaneceu próxima de 0,5, sem padrão uniforme de percentis.
+- As taxas de movimentos positivos e negativos permaneceram próximas dos valores originais.
+
+### 14.9 Interpretação consolidada após o modelo C
+
+O resultado mais consistente continua sendo a eficiência direcional original abaixo da distribuição nula. O modelo C mostra que parte da diferença está associada à organização temporal local preservada dentro dos blocos, mas a diferença persiste em M15–M120 mesmo com blocos de 120 incrementos.
+
+A distância percorrida por incremento apresenta comportamento distinto por escala: a série original fica relativamente baixa em M5–M30, próxima do nulo em M60 e muito acima do nulo em M120. Esse padrão também apareceu nos modelos global e condicionais.
+
+O modelo C preserva o pareamento sinal-magnitude de cada incremento, mas não isola exclusivamente a dependência temporal dos sinais ou das magnitudes. A permutação altera as transições nas fronteiras e a posição temporal dos blocos. Não é possível atribuir o efeito a um único mecanismo.
+
+### 14.10 Limitações específicas do modelo C
+
+- As janelas móveis continuam sobrepostas e dependentes; as 91.313 janelas não são observações independentes.
+- Existem 200 réplicas por tamanho de bloco. Percentis empíricos têm resolução de 0,5 ponto percentual e não são p-valores.
+- A permutação cria muitas fronteiras artificiais, inclusive para blocos de 120 incrementos.
+- Cada segmento pode terminar com um bloco parcial, que também participa da permutação.
+- A preservação da ordem intrabloco não significa preservação de toda a dependência temporal.
+- Os resultados são específicos ao ativo, período, resolução e amostra utilizados.
+- Nenhum resultado demonstra causalidade, fractalidade, lei de potência ou capacidade preditiva.
+
+### 14.11 Ponto de retomada
+
+**ETAPA CONCLUÍDA:** modelos nulos global, condicionais A/B e modelo C por permutação de blocos executados e documentados. Os seis CSVs de resultados estão versionados em `data/analysis/null_models/`.
+
+**Próxima etapa recomendada:** revisar a sensibilidade dos resultados às fronteiras artificiais e decidir se é necessário um desenho alternativo (por exemplo, block bootstrap ou permutação circular) antes de avançar para inferência ou modelagem. Não iniciar previsão/ML neste ponto.
+
