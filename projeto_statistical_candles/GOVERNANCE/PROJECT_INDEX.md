@@ -5,10 +5,10 @@ Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](../AGENT
 | Assunto | Fonte canônica | Checkpoints |
 |---|---|---|
 | Finalidade preditiva restaurada, inventário e planejamento aprovado | [STRATEGIC_REDIRECTION.md](STRATEGIC_REDIRECTION.md) | Revisão N3 de 2026-12-13, roteiro PRED-01–05 aprovado |
-| Contrato supervisionado M1, WFA/WFO Korotky e cadeia estatística dos relatórios | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) | PRED-01 aprovado; WFO obrigatório, grade e parâmetros pendentes |
-| Arquitetura neural e backpropagation | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §8 e [neural_model.py](../statistical_candles/src/predictive/neural_model.py) | PRED-04 concluída operacionalmente, aceite e resultado §8.4; [executor](../statistical_candles/src/predictive/train_initial_model.py) publicado |
-| Modelos de referência zero/Ridge | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §7 e [baselines.py](../statistical_candles/src/predictive/baselines.py) | PRED-03 concluída, §7.1 |
-| Dataset supervisionado integral | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §6 e [executor](../statistical_candles/src/predictive/build_supervised_dataset.py) | PRED-02 concluída; aceite §6.1 |
+| Contrato vigente: direção e amplitude probabilísticas multihorizonte; WFA/WFO | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0,3 | Objetivo aprovado; continuidade PRED-01R–04R proposta; PRED-05 pendente |
+| Arquitetura neural e backpropagation | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §8 e [neural_model.py](../statistical_candles/src/predictive/neural_model.py) | PRED-04 escalar histórico, aceite e resultado §8.4; [executor](../statistical_candles/src/predictive/train_initial_model.py) publicado |
+| Modelos de referência zero/Ridge | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §7 e [baselines.py](../statistical_candles/src/predictive/baselines.py) | PRED-03 escalar histórico, §7.1 |
+| Dataset supervisionado integral | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §6 e [executor](../statistical_candles/src/predictive/build_supervised_dataset.py) | PRED-02 escalar histórico; aceite §6.1 |
 | Objetivo, dados, janelas, features, ambiente | [METHODOLOGY.md](../METHODOLOGY.md), §§1–3,5,7–8,10 | SC-001–003 |
 | Construção, integração, descritiva, escalonamento | [FOUNDATION.md](../testes_e_validacoes/EXPERIMENTS/FOUNDATION.md), §§6,11–13 | SC-001–006 |
 | Nulos global, A/B, C e limitações | [NULL_MODELS.md](../testes_e_validacoes/EXPERIMENTS/NULL_MODELS.md), §§14.1–11 | SC-006–007 |
