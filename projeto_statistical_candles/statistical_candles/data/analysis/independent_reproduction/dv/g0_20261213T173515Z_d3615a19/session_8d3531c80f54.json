@@ -1,0 +1,36 @@
+{
+  "confirmed_test_lots": 2,
+  "confirmed_test_replicas": 20,
+  "final_state": {
+    "bit_generator": "PCG64",
+    "has_uint32": 0,
+    "state": {
+      "inc": 52438131650696570866968121996265743549,
+      "state": 195829444572861343731726736695256960153
+    },
+    "uinteger": 7827136
+  },
+  "finished_utc": "2026-12-13T17:35:33.593895+00:00",
+  "initial_confirmed_test_lots": 1,
+  "last_marker_sha256": "3a38c536e1633da5f8a228623b223dce5ef5e372b7566a7d4f671f94f946cf48",
+  "production_confirmations": 0,
+  "resources": {
+    "commit_available": 17102053376,
+    "in_job": true,
+    "job_limits": {
+      "active_processes": null,
+      "cpu_flags": 0,
+      "cpu_rate_raw": 0,
+      "flags": 12288,
+      "job_memory": null,
+      "process_memory": null
+    },
+    "logical_cpus": 12,
+    "physical_available": 6809530368,
+    "physical_total": 17005821952,
+    "usable_cpus": 12
+  },
+  "scope": "G0 driver validation",
+  "started_utc": "2026-12-13T17:35:28.339480+00:00",
+  "status": "PASS"
+}
