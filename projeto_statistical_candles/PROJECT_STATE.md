@@ -1,13 +1,13 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-035; SC-012.4 EM EXECUÇÃO; documentação reconciliada até CP-034.
+- Checkpoint científico: CP-035a; SC-012.4 EM EXECUÇÃO; DOCUMENTAÇÃO PENDENTE (README §14.12.14).
 - Cursor científico único: SC-012.4 EM EXECUÇÃO — reconciliação da especificação e manifesto de lotes, sem executar. SC-012: 3/4. SC-011.6: 8/8; SC-011: 6/6.
 - Entradas de referência: statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5), block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0); script statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1). Manifesto de oito entradas diretas fixado em CP-030; conferir blobs antes da execução.
 - Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
 - Registro científico: README §§14.12.1–13, último commit 78472a137aea7a1ead1a0c0619eb03f1069120c7; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
 - Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
-- Próxima ação: reconciliar especificação e fixar manifesto de lotes; não executar reprodução antes de fechar SC-012.
+- Próxima ação: publicar e conferir README §14.12.14 conforme CP-035a; fechar SC-012 antes de executar.
 - Governança: AGENTS.md; histórico preservado abaixo, consultar trechos pertinentes. Atualizar cursor e checkpoint no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 ## FIM DO CURSOR CANÔNICO
@@ -456,3 +456,9 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 
 ### CP-035 — início SC-012.4
 - EM EXECUÇÃO: reconciliar CP-030/032/034 e fixar manifesto de lotes, continuidade RNG e critérios de retomada, sem execução. Gate de ambiente e entradas permanece obrigatório.
+
+### CP-035a — SC-012.4 — DOCUMENTAÇÃO PENDENTE
+- Reconciliação documental CP-030/032/034 e README §§14.12.12–13; inspeção estática confirma blocos 5,15,30,60,120, réplicas 1–200 e seed 20261215. Manifesto operacional pré-fixado: 50 lotes L01–L50, dez réplicas consecutivas por lote. Para b=0..4 na ordem dos cinco blocos e j=0..9, ID L(10b+j+1) com dois dígitos, intervalo inclusivo [10j+1,10j+10]. Cada lote espera 60 linhas de cobertura e 800 de métricas; totais 6.000 e 80.000. Granularidade operacional escolhida, não alteração científica; custo não medido.
+- Gate G0 antes de qualquer réplica: conferir oito entradas, dois CSVs de referência e script pelos blobs CP-030; validar bytes/esquemas, ambiente alvo CP-032, disponibilidade e lock transitivo, plataforma, PCG64, código independente versionado, casos sintéticos CP-034 e diretório de saída separado. Registrar comandos, versões e hashes; falha bloqueia, sem substituição silenciosa. G0 não executado.
+- Cada lote conserva estado completo PCG64 pré/pós, serializado sem perda de inteiros, hash do estado, hash das ordens por réplica/segmento (codificação canônica documentada antes de executar), hashes dos insumos/código/ambiente e saídas, intervalo, contagens, discrepâncias e máximos de erro conforme CP-034. Sem reseed entre blocos; L01 começa no estado inicial da seed; demais usam exclusivamente estado pós do antecessor confirmado. Nenhum consumo aleatório externo. Registrar saídas e manifesto duráveis antes de confirmar lote; verificar leitura e hashes. Se interrompido ou falho, preservar tentativa, reiniciar lote inteiro desde estado pré confirmado, não avançar RNG nem concatenar duplicatas. Comparação por chaves e critérios congelados CP-034; só confirmar lote sem falhas ou discrepâncias inexplicadas. Consolidar união disjunta dos 50 lotes e conferir totais e chaves globais; nenhum lote executado.
+- Próxima ação: publicar especificação no README §14.12.14, verificar e fechar SC-012; SC-013 começa exclusivamente por G0. Não afirmar viabilidade do ambiente, reprodução ou identidade histórica das fronteiras.
