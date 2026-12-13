@@ -9,7 +9,7 @@ Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](../AGENT
 | Nulos global, A/B, C e limitações | [NULL_MODELS.md](../EXPERIMENTS/NULL_MODELS.md), §§14.1–11 | SC-006–007 |
 | Cobertura, oito métricas, lacunas | [BOUNDARY_AUDIT.md](../EXPERIMENTS/BOUNDARY_AUDIT.md), §§14.12–14.12.11 | CP-004/006/008/010/012/014/016/018/020/022/024/026/028 |
 | Ambiente, algoritmo, critérios, lotes, eficiência | [INDEPENDENT_REPRODUCTION.md](../EXPERIMENTS/INDEPENDENT_REPRODUCTION.md), §§14.12.12–15 | CP-030/032/034/035a/036/038 |
-| Preparação, preflight, implementação, benchmark, auditoria e retomada independente | [INDEPENDENT_REPRODUCTION.md](../EXPERIMENTS/INDEPENDENT_REPRODUCTION.md), §14.12.16 | SC-013.G0, histórico recente no índice de checkpoints |
+| Preparação, preflight, implementação, benchmark, auditoria e retomada independente | [INDEPENDENT_REPRODUCTION.md](../EXPERIMENTS/INDEPENDENT_REPRODUCTION.md), §§14.12.16–17 | SC-013.G0, evidências e decisão de proporcionalidade |
 
 Localizadores operacionais de G0 (não instruções de execução): [código de análise](../statistical_candles/src/analysis/), [evidências de preflight, testes, benchmark, auditoria e retomada](../statistical_candles/data/analysis/independent_reproduction/). Consultar a tabela de registros recentes no índice de checkpoints para localizar a revisão e a linha exatas, inclusive falhas e ressalvas. Ambiente vigente: METHODOLOGY.md §8; protocolo de codagem: AGENTS.md.
 
