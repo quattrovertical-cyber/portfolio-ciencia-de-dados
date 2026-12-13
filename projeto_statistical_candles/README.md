@@ -84,21 +84,13 @@ projeto_statistical_candles/
     │   │       ├── m30.parquet
     │   │       ├── m60.parquet
     │   │       └── m120.parquet
-    │   ├── analysis/
-    │   │   └── build_multiscale_dataset.py
-    │   ├── analysis/
-    │   │   └── build_multiscale_dataset.py
-    │   ├── analysis/
-    │   │   └── build_multiscale_dataset.py
-    │   ├── analysis/
-    │   │   └── build_multiscale_dataset.py
-    │   ├── analysis/
-    │   │   └── multiscale_features.parquet
-    │   └── features/
-    │       ├── distribution/
-    │       ├── amplitude/
-    │       ├── trajectory/
-    │       └── dynamics/
+    │   ├── features/
+    │   │   ├── distribution/
+    │   │   ├── amplitude/
+    │   │   ├── trajectory/
+    │   │   └── dynamics/
+    │   └── analysis/
+    │       └── multiscale_features.parquet
     ├── src/
     │   ├── ingestion/
     │   │   └── load_data.py
@@ -109,13 +101,16 @@ projeto_statistical_candles/
     │   │   ├── compute_amplitude.py
     │   │   ├── compute_trajectory.py
     │   │   └── compute_dynamics.py
-    │   └── dataset/
-    │       ├── validate_windows.py
-    │       ├── validate_window_index.py
-    │       ├── validate_distribution.py
-    │       ├── validate_amplitude.py
-    │       ├── validate_trajectory.py
-    │       └── validate_dynamics.py
+    │   ├── dataset/
+    │   │   ├── validate_windows.py
+    │   │   ├── validate_window_index.py
+    │   │   ├── validate_distribution.py
+    │   │   ├── validate_amplitude.py
+    │   │   ├── validate_trajectory.py
+    │   │   └── validate_dynamics.py
+    │   └── analysis/
+    │       ├── build_multiscale_dataset.py
+    │       └── validate_multiscale_dataset.py
     ├── experiments/
     ├── notebooks/
     └── pyproject.toml
@@ -369,9 +364,12 @@ uv run python src/dataset/validate_trajectory.py
 
 uv run python src/features/compute_dynamics.py
 uv run python src/dataset/validate_dynamics.py
+
+uv run python src/analysis/build_multiscale_dataset.py
+uv run python src/analysis/validate_multiscale_dataset.py
 ```
 
-As etapas já concluídas não precisam ser executadas novamente, salvo alteração nos dados ou na metodologia.
+As etapas já concluídas não precisam ser executadas novamente, salvo alteração nos dados ou na metodologia. A integração e sua auditoria podem ser repetidas sem recalcular as quatro classes de características.
 
 ---
 
@@ -438,11 +436,13 @@ Consolidar Distribution, Amplitude, Trajectory e Dynamics em uma única base, ma
 
 ### 11.2 Construção
 
-Script: [build_multiscale_dataset.py](statistical_candles/src/analysis/build_multiscale_dataset.py)
+Scripts:
+- [build_multiscale_dataset.py](statistical_candles/src/analysis/build_multiscale_dataset.py)
+- [validate_multiscale_dataset.py](statistical_candles/src/analysis/validate_multiscale_dataset.py)
 
 Arquivo gerado: `statistical_candles/data/analysis/multiscale_features.parquet`
 
-A integração é feita por `window_id) dentro de cada escala, após validar a correspondência dos metadados com o índice original. As escalas são então empilhadas em formato longo: uma linha por janela e escala.
+A integração é feita por `window_id` dentro de cada escala, após validar a correspondência dos metadados com o índice original. As escalas são então empilhadas em formato longo: uma linha por janela e escala.
 
 O alinhamento entre escalas utiliza `start_index`, que identifica a posição inicial da janela na série M1 original. Não se utiliza `window_id` para relacionar escalas diferentes, pois os identificadores são locais a cada escala.
 
