@@ -1,9 +1,9 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-025; SC-011.6.7 EM EXECUÇÃO; SC-011.6.6 concluída; documentação anterior reconciliada.
+- Checkpoint científico: CP-025; SC-011.6.7 EM EXECUÇÃO; SC-011.6.6 concluída; DOCUMENTAÇÃO PENDENTE de SC-011.6.7 (CP-025a).
 - Cursor científico único: SC-011.6.7 EM EXECUÇÃO — max_negative_run_ratio. SC-011.6: 6/8; SC-011: 5/6 unidades principais.
-- Próxima ação científica: conferir blobs e agregar exclusivamente max_negative_run_ratio dos CSVs CP-010/015, sem recálculo.
+- Próxima ação científica: publicar evidência CP-025a no README §14.12.10, verificar escrita e fechar SC-011.6.7.
 - Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
 - Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
 - Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente); confirmar definição e população válida da métrica no script antes de exigir igualdade de médias. Preservar ressalva de contagem pareada ausente para alternância (CP-022).
@@ -379,3 +379,34 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### CP-025 — 2026-12-13 — início SC-011.6.7
 - EM EXECUÇÃO: exclusivamente max_negative_run_ratio; entradas e critérios CP-014/015 e cursor canônico; confirmar definição e população válida no script, agregar com peso igual por réplica válida, conferir chaves, cobertura, contagens e consistência aplicável a 1e-9. Sem recálculo.
 - Próxima ação: conferir blobs e processar CSVs programaticamente; persistir evidência antes do README.
+
+### CP-025a — SC-011.6.7 — DOCUMENTAÇÃO PENDENTE
+- Agregação JavaScript dos CSVs CP-015, três blobs conferidos. Definição no script: maior sequência contígua de sinais -1 dividida pelo número de incrementos, zero quando ausente; finita em todas as janelas. Peso igual por réplica válida, sintético − original. Testes: 10.000 registros, 1.345 vazios, 8.655 definidos; zero duplicatas, chaves esperadas ausentes, divergências de cobertura, contagens válidas, limites e consistência de médias a 1e-9; zero duplicatas, chaves esperadas ausentes ou contagens inválidas na cobertura por escala. Resíduo máximo 1.0000493272030453e-12. ALL_SCALES excluída.
+| Bloco | Escala | Média limpa | n limpa | Média contaminada | n contaminada | n positivo contaminado |
+|---:|---|---:|---:|---:|---:|---:|
+| 5 | M5 | -0.001334563 | 200 | -0.000939297 | 200 | 21 |
+| 5 | M15 | -0.016233766 | 44 | -0.000287099 | 200 | 66 |
+| 5 | M30 | — | 0 | -0.000033430 | 200 | 93 |
+| 5 | M60 | — | 0 | 0.000023851 | 200 | 100 |
+| 5 | M120 | — | 0 | -0.000057235 | 200 | 84 |
+| 15 | M5 | -0.001301951 | 200 | 0.000931126 | 200 | 150 |
+| 15 | M15 | -0.000934781 | 200 | -0.000577584 | 200 | 20 |
+| 15 | M30 | -0.001575676 | 200 | -0.000495776 | 200 | 16 |
+| 15 | M60 | — | 0 | -0.000437100 | 200 | 15 |
+| 15 | M120 | — | 0 | -0.000382289 | 200 | 17 |
+| 30 | M5 | -0.000959862 | 200 | 0.001858240 | 200 | 158 |
+| 30 | M15 | -0.000666658 | 200 | -0.000252428 | 200 | 68 |
+| 30 | M30 | -0.000479517 | 200 | -0.000548163 | 200 | 14 |
+| 30 | M60 | -0.000536806 | 200 | -0.000493126 | 200 | 8 |
+| 30 | M120 | -0.001480138 | 11 | -0.000353262 | 200 | 8 |
+| 60 | M5 | -0.000699529 | 200 | 0.001902800 | 200 | 138 |
+| 60 | M15 | -0.000502246 | 200 | -0.000047527 | 200 | 101 |
+| 60 | M30 | -0.000332374 | 200 | -0.000453324 | 200 | 49 |
+| 60 | M60 | 0.000044595 | 200 | -0.000436829 | 200 | 14 |
+| 60 | M120 | 0.000068952 | 200 | -0.000284638 | 200 | 13 |
+| 120 | M5 | -0.000526499 | 200 | 0.004461413 | 200 | 156 |
+| 120 | M15 | -0.000505656 | 200 | 0.001729827 | 200 | 144 |
+| 120 | M30 | -0.000205949 | 200 | -0.000321086 | 200 | 79 |
+| 120 | M60 | 0.000008819 | 200 | -0.000404459 | 200 | 53 |
+| 120 | M120 | -0.000036166 | 200 | -0.000114162 | 200 | 58 |
+- M5 limpas negativas em todos os blocos; contaminadas negativas no bloco 5 e positivas nos demais, máximo no 120. Seis médias contaminadas positivas e 19 negativas. Grupos limpos esparsos (44 e 11 réplicas) e seleção limitam interpretação. Sem recálculo ou reprodução independente. Próxima ação: publicar matriz e ressalvas no README e conferir escrita.
