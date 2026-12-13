@@ -5,7 +5,7 @@ Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](../AGENT
 | Assunto | Fonte canônica | Checkpoints |
 |---|---|---|
 | Finalidade preditiva restaurada, inventário e planejamento aprovado | [STRATEGIC_REDIRECTION.md](STRATEGIC_REDIRECTION.md) | Revisão N3 de 2026-12-13, roteiro PRED-01–05 aprovado |
-| Contrato vigente: direção e amplitude probabilísticas multihorizonte; WFA/WFO | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0,3 | Objetivo aprovado; continuidade PRED-01R–04R proposta; PRED-05 pendente |
+| Contrato vigente: direção e amplitude probabilísticas multihorizonte; WFA/WFO | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0,3 | PRED-01R especificação operacional §0.5 concluída; PRED-02R próxima; PRED-05 pendente |
 | Arquitetura neural e backpropagation | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §8 e [neural_model.py](../statistical_candles/src/predictive/neural_model.py) | PRED-04 escalar histórico, aceite e resultado §8.4; [executor](../statistical_candles/src/predictive/train_initial_model.py) publicado |
 | Modelos de referência zero/Ridge | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §7 e [baselines.py](../statistical_candles/src/predictive/baselines.py) | PRED-03 escalar histórico, §7.1 |
 | Dataset supervisionado integral | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §6 e [executor](../statistical_candles/src/predictive/build_supervised_dataset.py) | PRED-02 escalar histórico; aceite §6.1 |
