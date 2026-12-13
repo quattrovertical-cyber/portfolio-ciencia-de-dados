@@ -189,7 +189,7 @@ Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
 7. Janelas não atravessam lacunas de dados.
 8. Janelas sobrepostas geram dependência entre observações.
 9. Resultados descritivos não constituem prova de fractalidade.
-10. O experimento escalar está concluído; a rede probabilística multihorizonte foi publicada e aguarda aceite sintético. Não confundir implementação, teste funcional e generalização de mercado.
+10. O experimento escalar está concluído; a rede probabilística multihorizonte foi publicada e aceita funcionalmente em teste sintético (§0.12); aguarda treino real. Não confundir implementação, teste funcional e generalização de mercado.
 
 ---
 
