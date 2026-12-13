@@ -91,9 +91,17 @@ projeto_statistical_candles/
     │   │   └── dynamics/
     │   └── analysis/
     │       ├── multiscale_features.parquet
-    │       └── descriptive/
-    │           ├── multiscale_descriptive.parquet
-    │           └── multiscale_descriptive.csv
+    │       ├── descriptive/
+    │       │   ├── multiscale_descriptive.parquet
+    │       │   └── multiscale_descriptive.csv
+    │       ├── scaling/
+    │       │   ├── multiscale_scaling_summary.parquet/.csv
+    │       │   └── multiscale_scaling_diagnostics.parquet/.csv
+    │       └── null_models/
+    │           ├── trajectory_shuffle_replicates.csv
+    │           ├── trajectory_shuffle_comparison.csv
+    │           ├── conditional_shuffle_replicates.csv
+    │           └── conditional_shuffle_comparison.csv
     ├── src/
     │   ├── ingestion/
     │   │   └── load_data.py
@@ -114,7 +122,10 @@ projeto_statistical_candles/
     │   └── analysis/
     │       ├── build_multiscale_dataset.py
     │       ├── validate_multiscale_dataset.py
-    │       └── compute_multiscale_descriptive.py
+    │       ├── compute_multiscale_descriptive.py
+    │       ├── analyze_multiscale_scaling.py
+    │       ├── test_shuffle_null_model.py
+    │       └── test_conditional_shuffle_null_models.py
     ├── experiments/
     ├── notebooks/
     └── pyproject.toml
