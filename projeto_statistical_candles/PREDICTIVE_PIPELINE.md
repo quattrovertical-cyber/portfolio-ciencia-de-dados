@@ -51,6 +51,19 @@ uv run --locked --all-packages python projeto_statistical_candles/statistical_ca
 ```
 Saída statistical_candles/data/predictive/pred02r/<run>/supervised_multihorizon.parquet e report.json. Sincronizar tentativa inclusive relatório de FAIL. Aceite exige PASS, quatro checks, identidades e 98978×84, equivalência M5, contagens e cobertura reconciliadas. Nenhum treino autorizado nesta unidade. Recuperação inicial 2 consultas/16790 bytes, complementares não integralmente aferidas. Nenhuma nova evidência computacional ainda.
 
+### 0.7. PRED-02R — aceite do dataset multihorizonte (2026-12-13)
+Execução 20261213T205614Z_9b1512f9, [report.json](statistical_candles/data/predictive/pred02r/20261213T205614Z_9b1512f9/report.json), blob a27bd9e755b24d8872e022cd75d259270dd65329. PASS 4/4 (synthetic_alignment, schema_support_masks, legacy_m5_equivalence, artifact_readback), 1,6381121 s, Python 3.13.18, NumPy 2.5.5, pandas 3.1.2, PyArrow 26.0.1. [supervised_multihorizon.parquet](statistical_candles/data/predictive/pred02r/20261213T205614Z_9b1512f9/supervised_multihorizon.parquet), 98978×84, 26083573 bytes, blob 765c33d04d496b9027c8567f80f27d603c21656f, SHA256 reportado f52124ee28971dfb3a38d10d4008632d2c0af98d6ba0efff8d6696408621dd32. Três blobs de entrada coincidentes com manifesto aprovado; ambos códigos locais CRLF recomputados exatamente a partir dos textos LF Git: executor c9258d97f03bf0c92007438f01799abcddfa03b9, auxiliar 54573bd90b16d9b5dc0ad7573a2abc4502c02639. Identidade do Parquet conferida por inventário Git, readback e SHA256 segundo relatório local, sem recálculo remoto integral nem reexecução.
+ 
+| h | Elegíveis | Gap | Fim | Desenvolvimento elegível (alvo <10000) |
+|---:|---:|---:|---:|---:|
+| 5 | 98613 | 360 | 5 | 9848 |
+| 15 | 97883 | 1080 | 15 | 9768 |
+| 30 | 96788 | 2160 | 30 | 9648 |
+| 60 | 94598 | 4320 | 60 | 9408 |
+| 240 | 81458 | 17280 | 240 | 7968 |
+
+Todos os totais reconciliados com 98978 candidatos; 81458 elegíveis simultaneamente, 98613 com algum alvo, 365 sem alvo. Máscaras preservam 17155 linhas elegíveis M5 além da interseção. M240: 82,30% de cobertura, perda majoritariamente por gaps; população condicionada à continuidade, não generalizar para sessões interrompidas. Classes de desenvolvimento baixa/neutro/alta: M5 4918/67/4863; M15 4873/27/4868; M30 4805/14/4829; M60 4662/13/4733; M240 4111/4/3853. Nenhuma amplitude zero nesse prefixo; classes neutras raras, preservar sem balanceamento artificial. Contagens de desenvolvimento antecedem purga interna [0,8000)/[8000,10000), não são contagens de treino. Não inspecionar distribuições OOS. Split nulo, sem normalização ou ajuste de modelo. Aceite operacional PRED-02R; próxima unidade PRED-03R, implementar referências e métricas conforme §0.5, checagem funcional mínima sem mercado antes do treinamento PRED-04R. Não iniciar WFO. Evidências escalares preservadas; leituras não integralmente aferidas.
+ 
 ---
 
 # Histórico — contrato escalar e evidências PRED-01–04
