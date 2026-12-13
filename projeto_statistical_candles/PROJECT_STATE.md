@@ -215,3 +215,6 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### CP-016 — 2026-12-13 — SC-011.6.2 concluída
 - Aceite atendido conforme CP-015a; README §14.12.5 publicado e conferido, commit e16aa3c16377b82f7e967980532a8917a23a7048. Documentação reconciliada; nenhuma tarefa ativa. Sem reprodução independente.
 - Cursor SC-011.6.3 PENDENTE: agregar exclusivamente negative_move_rate, mesmos CSVs e critérios CP-015. SC-011.6: 2/8 subunidades concluídas.
+
+### CP-017 — início SC-011.6.3
+- EM EXECUÇÃO: negative_move_rate exclusivamente; entradas e critérios CP-015; agregar por bloco/escala/grupo com peso igual por réplica válida, conferir cobertura e consistência 1e-9, publicar README. Sem recálculo.
