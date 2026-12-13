@@ -129,3 +129,5 @@ A revisão de marco não muda objetivos, critérios ou autorizações científic
 **PRED-05.1 — publicação de benchmark candidato.** §3.2.3: normalização reutilizada, módulo de persistência e executor amostral publicados; revisão estática, sem execução Python/PyArrow. Aceite local pendente; não autoriza produção. Nenhuma base modificada.
 
 **PRED-05.1 — FAIL de instrumentação Windows e correção.** Rodada 20261213T231337Z_2295537f, traceback fornecido pelo pesquisador; HANDLE sem argtypes, falha duplicada no registro de erro. Corrigida assinatura ctypes e proteção de FAIL; ver §3.2.3. Sem alteração de método, dados ou módulos de persistência; execução local revisada pendente. Preservar rodada negativa.
+
+**PRED-05.1 — aceite limitado benchmark I/O.** Rodada 20261213T231915Z_047542ab PASS reportado, 2.800.304 barras, 3155 transições, amostra 87976, cinco candidatos; ZSTD3/65536 serial escolhido para ingestão inicial. Evidência por extração local fornecida e inventário Git, sem decodificação remota. §3.2.3; não repetir benchmark. Próxima ação executor mensal integral retomável, sem treino/features. Leituras não integralmente aferidas.
