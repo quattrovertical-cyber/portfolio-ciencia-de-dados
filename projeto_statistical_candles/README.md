@@ -373,6 +373,8 @@ uv run python src/analysis/build_multiscale_dataset.py
 uv run python src/analysis/validate_multiscale_dataset.py
 
 uv run python src/analysis/compute_multiscale_descriptive.py
+uv run python src/analysis/analyze_multiscale_scaling.py
+uv run python src/analysis/test_shuffle_null_model.py
 ```
 
 As etapas já concluídas não precisam ser executadas novamente, salvo alteração nos dados ou na metodologia. A integração e sua auditoria podem ser repetidas sem recalcular as quatro classes de características.
@@ -381,7 +383,7 @@ As etapas já concluídas não precisam ser executadas novamente, salvo alteraç
 
 ## 9. Estado atual e marcador de continuidade
 
-**STATUS: INTEGRAÇÃO, ANÁLISE DESCRITIVA E PRIMEIRO DIAGNÓSTICO DE ESCALONAMENTO CONCLUÍDOS.**
+**STATUS: INTEGRAÇÃO, ANÁLISE DESCRITIVA, DIAGNÓSTICO DE ESCALONAMENTO E PRIMEIRO MODELO NULO CONCLUÍDOS.**
 
 Base integrada: 483.575 registros, 58 colunas, 50 métricas e cinco escalas.
 
@@ -405,7 +407,7 @@ Classes e etapas concluídas:
 
 ### PONTO EXATO DE RETOMADA
 
-**Último marco concluído: primeiro diagnóstico descritivo de invariância e escalonamento.**
+**Último marco concluído: comparação da trajetória observada com um modelo nulo de incrementos M1 embaralhados.**
 
 Base de entrada: `statistical_candles/data/analysis/multiscale_features.parquet`.
 
@@ -417,7 +419,7 @@ Resultados em `statistical_candles/data/analysis/scaling/`:
 
 O diagnóstico atual é exploratório. Os expoentes foram ajustados sobre apenas cinco estatísticas agregadas (uma por escala), e não sobre observações independentes. Valores assinados ou que cruzam zero não admitem o ajuste logarítmico atual. As razões M120/M5 dessas métricas não devem ser interpretadas como expoentes ou fatores de escala.
 
-**Próxima etapa: validar a robustez dos padrões de escala e separar propriedades do processo de efeitos mecânicos da janela.** Não iniciar correlações ou modelos preditivos ainda.
+**Próxima etapa: separar dependência direcional e dependência da magnitude dos incrementos por dois experimentos de randomização controlada.** Não iniciar correlações ou modelos preditivos ainda.
 
 **Restrições metodológicas:** as janelas são sobrepostas e dependentes. Os resultados são descritivos; não demonstram significância estatística, causalidade, fractalidade ou capacidade preditiva. Não tratar os 91.313 inícios pareados como observações independentes.
 
@@ -708,4 +710,123 @@ Antes de correlações ou modelos, a próxima etapa deverá:
 
 O objetivo dessa etapa não é procurar confirmação de fractalidade, mas determinar quais regularidades permanecem após controlar efeitos mecânicos do tamanho da janela e quais podem ser explicadas por modelos de referência mais simples.
 
-**PONTO DE RETOMADA:** primeiro diagnóstico de escalonamento concluído. Próxima execução deve ser uma auditoria e validação de robustez, não uma análise de correlação ou modelagem preditiva.
+**PONTO DE RETOMADA:** modelo nulo de embaralhamento global concluído. Próxima execução: experimento A (embaralhar somente sinais, mantendo magnitudes nas posições originais) e experimento B (embaralhar somente magnitudes entre incrementos não nulos, mantendo sinais e posições dos zeros). Não iniciar correlações ou modelagem preditiva.
+
+
+---
+
+## 14. Modelo nulo: embaralhamento dos incrementos M1
+
+### 14.1 Objetivo
+
+Verificar se os padrões de trajetória observados nas cinco escalas podem ser explicados somente pela distribuição empírica dos incrementos M1 ou se a ordem temporal dos incrementos contém informação adicional.
+
+O experimento preserva exatamente a distribuição dos incrementos M1 válidos e embaralha sua ordem temporal. Assim, destrói a dependência temporal conjunta entre sinais e magnitudes, mantendo a distribuição marginal dos incrementos.
+
+Script:
+- [test_shuffle_null_model.py](statistical_candles/src/analysis/test_shuffle_null_model.py)
+
+Entrada:
+- `data/processed/m1.parquet`
+- `data/processed/window_index/`
+- `data/analysis/multiscale_features.parquet`
+
+Saídas:
+- [trajectory_shuffle_replicates.csv](statistical_candles/data/analysis/null_models/trajectory_shuffle_replicates.csv)
+- [trajectory_shuffle_comparison.csv](statistical_candles/data/analysis/null_models/trajectory_shuffle_comparison.csv)
+
+Execução, a partir de `statistical_candles/`:
+
+```powershell
+uv run python src/analysis/test_shuffle_null_model.py
+```
+
+Configuração executada:
+- 30 simulações;
+- semente aleatória: `20261213`;
+- 91.313 inícios comuns às cinco escalas;
+- cinco escalas: M5, M15, M30, M60 e M120;
+- oito métricas de trajetória normalizadas.
+
+As métricas avaliadas foram:
+- `positive_move_rate`
+- `negative_move_rate`
+- `zero_move_rate`
+- `path_length_per_increment`
+- `directional_efficiency`
+- `alternation_rate`
+- `max_positive_run_ratio`
+- `max_negative_run_ratio`
+
+As janelas utilizadas não atravessam lacunas temporais. Incrementos associados a intervalos sem continuidade M1 não são permutados.
+
+### 14.2 Resultados principais
+
+A eficiência direcional média observada foi inferior à média das simulações em todas as escalas:
+
+| Escala | Original | Modelo nulo | Diferença relativa |
+|---|---:|---:|---:|
+| M5 | 0,5127 | 0,5625 | -8,85% |
+| M15 | 0,2725 | 0,3242 | -15,94% |
+| M30 | 0,1897 | 0,2317 | -18,12% |
+| M60 | 0,1323 | 0,1653 | -19,96% |
+| M120 | 0,0957 | 0,1179 | -18,83% |
+
+A série original apresenta maior cancelamento entre deslocamentos positivos e negativos, em relação à distância total percorrida, do que as séries com incrementos embaralhados.
+
+O comprimento médio do caminho por incremento apresentou diferenças menores:
+
+| Escala | Original | Modelo nulo | Diferença relativa |
+|---|---:|---:|---:|
+| M5 | 1,1932 | 1,2008 | -0,64% |
+| M15 | 1,1933 | 1,2008 | -0,63% |
+| M30 | 1,1956 | 1,2009 | -0,44% |
+| M60 | 1,2027 | 1,2008 | +0,16% |
+| M120 | 1,2154 | 1,2007 | +1,22% |
+
+A taxa média de alternância permaneceu próxima de 0,5 e apresentou diferenças pequenas em relação ao modelo nulo. As taxas médias de movimentos positivos e negativos também foram muito próximas.
+
+A taxa de movimentos nulos foi ligeiramente inferior na série original, com diferença relativa entre aproximadamente -2,9% e -4,0%.
+
+As proporções das maiores sequências positivas e negativas apresentaram diferenças pequenas, em geral inferiores a 2,3% em magnitude, nas médias por janela.
+
+### 14.3 Interpretação
+
+O resultado mais consistente é a menor eficiência direcional da série original em comparação com o modelo nulo, nas cinco escalas.
+
+Isso indica que a distribuição marginal dos incrementos, isoladamente, não reproduz o comportamento observado da eficiência direcional. A ordem temporal conjunta dos sinais e magnitudes influencia a geometria das trajetórias.
+
+O experimento não identifica qual componente é responsável pela diferença, pois o embaralhamento global destrói simultaneamente:
+- a sequência dos sinais;
+- o agrupamento temporal das magnitudes;
+- a associação temporal entre sinal e magnitude.
+
+Portanto, ainda não é possível atribuir o resultado exclusivamente à dependência direcional ou à dependência de intensidade.
+
+### 14.4 Limitações
+
+- Foram utilizadas 30 simulações. Os percentis empíricos são exploratórios e têm resolução limitada.
+- Percentil empírico zero significa que nenhuma das 30 simulações apresentou valor menor ou igual ao observado; não representa probabilidade zero.
+- As janelas são sobrepostas e dependentes. Os 91.313 inícios pareados não constituem 91.313 observações independentes.
+- O modelo nulo global destrói simultaneamente dependências de sinais e magnitudes.
+- O resultado não demonstra fractalidade, causalidade ou capacidade preditiva.
+
+### 14.5 Próximos experimentos
+
+Para identificar quais dependências contribuem para os resultados, serão executados dois experimentos separados:
+
+**Experimento A — randomização dos sinais**
+- Manter cada magnitude absoluta na posição temporal original.
+- Embaralhar somente os sinais dos incrementos não nulos.
+- Preservar a sequência de magnitudes, as posições dos zeros e as quantidades totais de sinais positivos e negativos.
+- Avaliar se a organização temporal dos sinais explica as diferenças de trajetória.
+
+**Experimento B — randomização das magnitudes**
+- Manter o sinal de cada incremento na posição temporal original.
+- Embaralhar somente as magnitudes absolutas entre incrementos não nulos.
+- Preservar a sequência de sinais, as posições dos zeros e a distribuição empírica das magnitudes.
+- Avaliar se o agrupamento temporal das magnitudes explica as diferenças.
+
+Esses experimentos devem utilizar os mesmos inícios, escalas e métricas do modelo nulo global, permitindo comparação direta. Os resultados continuarão exploratórios e deverão considerar a dependência entre janelas.
+
+**PONTO DE RETOMADA ATUAL:** modelo nulo global concluído. Próxima tarefa: executar os experimentos A e B para separar dependência direcional e dependência de magnitude. Correlações e modelos preditivos permanecem suspensos até a conclusão dessa validação.
