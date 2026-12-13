@@ -21,6 +21,13 @@ def load_market_data(file_path: Path) -> pd.DataFrame:
     # Exportação original do MetaTrader 5
     df = pd.read_csv(file_path, sep="\t")
 
+    return normalize_market_data(df)
+
+
+def normalize_market_data(df: pd.DataFrame) -> pd.DataFrame:
+    """Same historical normalization, callable on a bounded monthly frame."""
+    df = df.copy()
+
     # Padronização dos nomes das colunas
     df.columns = (
         df.columns
