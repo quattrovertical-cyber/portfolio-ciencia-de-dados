@@ -1100,3 +1100,37 @@ O padrão por escala é compatível com o contraste descritivo de §14.8, mas n�
 Inspeção de `summarize_group` no [script de auditoria](statistical_candles/src/analysis/audit_block_boundary_contamination.py), blob `1141a7483a44f87b0f66392ee0dbef08994542b1`: para cada bloco, réplica, escala, grupo e métrica, acumula `simulated - observed` nas mesmas janelas e calcula `median_difference` com `safe_median(values["difference"])`. Portanto, a coluna representa a mediana das diferenças sintético menos original, não a diferença das medianas marginais. `safe_median` usa `np.nanmedian` quando existe valor finito e retorna NaN caso contrário. A discrepância de 8.561/8.655 registros em §14.12.2 não demonstra erro. Esta confirmação é semântica, não reprodução numérica independente.
 
 Para `alternation_rate`, janelas com menos de dois incrementos não nulos recebem NaN; as médias marginais podem ter conjuntos válidos diferentes, de modo que sua subtração não é necessariamente a média pareada. A verificação independente deverá respeitar a população pareada válida. As seis métricas restantes serão resumidas individualmente; nenhuma nova execução do modelo C nesta unidade.
+
+### 14.12.5 Taxa de movimentos positivos (SC-011.6.2)
+
+`positive_move_rate`: proporção de incrementos estritamente positivos. Agregação JavaScript dos CSVs de §14.12.2, mesmos blobs, peso igual por réplica não vazia. 10.000 registros, 1.345 vazios, zero duplicatas ou inconsistências de cobertura, contagens válidas e diferença de médias (1e-9). Diferenças em proporção, sintético menos original.
+
+| Bloco | Escala | Limpo: média | n limpo | Contaminado: média | n positivo contaminado (de 200) |
+|---:|---|---:|---:|---:|---:|
+| 5 | M5 | 0.000462831 | 200 | -0.000127986 | 87 |
+| 5 | M15 | 0.003246753 | 44 | 0.000096286 | 121 |
+| 5 | M30 | — | 0 | 0.000053348 | 113 |
+| 5 | M60 | — | 0 | 0.000069336 | 115 |
+| 5 | M120 | — | 0 | 0.000062382 | 118 |
+| 15 | M5 | 0.000886518 | 200 | -0.003259480 | 2 |
+| 15 | M15 | 0.000423826 | 200 | -0.000001742 | 101 |
+| 15 | M30 | 0.000919885 | 200 | 0.000018624 | 99 |
+| 15 | M60 | — | 0 | 0.000048725 | 105 |
+| 15 | M120 | — | 0 | 0.000028255 | 106 |
+| 30 | M5 | 0.000687456 | 200 | -0.004932155 | 0 |
+| 30 | M15 | 0.000335893 | 200 | -0.000163282 | 77 |
+| 30 | M30 | 0.000546897 | 200 | 0.000026749 | 99 |
+| 30 | M60 | 0.000267386 | 200 | 0.000074747 | 112 |
+| 30 | M120 | 0.006899351 | 11 | 0.000064753 | 107 |
+| 60 | M5 | 0.000382228 | 200 | -0.004954207 | 7 |
+| 60 | M15 | 0.000085459 | 200 | 0.000203220 | 106 |
+| 60 | M30 | -0.000070970 | 200 | 0.000222292 | 121 |
+| 60 | M60 | 0.000503812 | 200 | 0.000044139 | 100 |
+| 60 | M120 | 0.001217586 | 200 | 0.000063646 | 105 |
+| 120 | M5 | 0.000151419 | 200 | -0.006882453 | 29 |
+| 120 | M15 | -0.000047558 | 200 | 0.000325550 | 109 |
+| 120 | M30 | -0.000028721 | 200 | -0.000078048 | 99 |
+| 120 | M60 | 0.000294022 | 200 | -0.000322000 | 82 |
+| 120 | M120 | 0.000259754 | 200 | -0.000007752 | 96 |
+
+M5 contaminadas apresentam diferença média negativa crescente em módulo com o tamanho do bloco; limpas M5 têm médias positivas pequenas. Nas demais escalas contaminadas o módulo máximo é 0,000325550. Grupos limpos esparsos exigem ressalva. As três taxas de sinal somam um por janela, portanto a interpretação deve considerar também movimentos negativos e nulos. Seleção de janelas e deslocamento dos blocos impedem atribuição causal isolada. Não houve recálculo nem reprodução independente.
