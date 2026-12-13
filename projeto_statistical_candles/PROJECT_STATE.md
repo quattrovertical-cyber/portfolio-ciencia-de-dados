@@ -222,3 +222,7 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### CP-017a — SC-011.6.3 — DOCUMENTAÇÃO PENDENTE
 - Agregação JavaScript dos CSVs CP-015: 10.000 registros, 1.345 vazios, zero duplicatas ou inconsistências de cobertura, contagens válidas e diferença de médias (1e-9). Peso igual por réplica não vazia.
 - M5 contaminadas, blocos 5/15/30/60/120: -0,000151226/+0,002811530/+0,004524098/+0,004572274/+0,006521149. Limpas M5 negativas em todos os blocos. Demais escalas contaminadas módulo máximo 0,000426224. Próxima ação: publicar matriz no README e verificar escrita.
+
+### CP-018 — SC-011.6.3 concluída
+- Aceite atendido conforme CP-017a; README §14.12.6 publicado e conferido, commit 9b72b1905955ef2e628810f669aa66dab40d24c3. Documentação reconciliada; nenhuma tarefa ativa. Sem reprodução independente ou alteração de scripts/dados.
+- Cursor SC-011.6.4 PENDENTE: agregar exclusivamente zero_move_rate, mesmos CSVs e critérios CP-015, verificar fechamento das três taxas de sinal. SC-011.6: 3/8 subunidades concluídas.
