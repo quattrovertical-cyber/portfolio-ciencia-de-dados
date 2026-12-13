@@ -178,9 +178,9 @@ def add_normalized_metrics(df):
     ).clip(lower=0)
 
     result["alternation_rate"] = np.divide(
-        result["alternations"],
-        alternation_opportunities,
-        out=np.zeros(len(result), dtype=float),
+        result["alternations"].to_numpy(dtype=float),
+        alternation_opportunities.to_numpy(dtype=float),
+        out=np.full(len(result), np.nan, dtype=float),
         where=alternation_opportunities.to_numpy() > 0,
     )
 
