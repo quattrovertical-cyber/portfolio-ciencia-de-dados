@@ -2,9 +2,10 @@
 
 ## Inicialização de qualquer sessão
 1. Ler este arquivo e o bloco CURSOR CANÔNICO de PROJECT_STATE.md (main por padrão; usar leitura por intervalo até FIM DO CURSOR CANÔNICO). Histórico anterior à compactação em CHECKPOINTS/LEGACY_CP000_CP038.md, com intervalos em CHECKPOINTS/INDEX.md; não carregar integralmente salvo migração ou verificação programática justificada. Conferir branch, blob e checkpoint. Consultar histórico por ID apenas quando necessário; nunca executar indicações históricas de próxima ação.
-2. Identificar tarefa ativa, dependências, evidências e documentação pendente. Se houver intervenção operacional ou escrita pendente, reconciliá-la antes de analisar. Se cursor e checkpoint divergirem, bloquear avanço.
-3. Retomar exclusivamente a próxima subtarefa ou lote não confirmado. Não pedir ao usuário que reconstrua o histórico; tentar recuperar registros existentes. Se indisponíveis, registrar lacuna e seguir alternativa delimitada no backlog.
-4. Se não houver acesso ao GitHub ou ambiente necessário, declarar bloqueio; não simular leitura, execução ou commit.
+2. Para interpretação científica ou mudança metodológica, recuperar trechos pertinentes de SCIENTIFIC_CONTEXT.md; para navegação sob demanda usar PROJECT_INDEX.md e CHECKPOINTS/INDEX.md. Operações administrativas podem dispensar a síntese quando não necessária. Índices são mapas, não evidências; conferir versões e títulos antes de usar intervalos.
+3. Identificar tarefa ativa, dependências, evidências e documentação pendente. Se houver intervenção operacional ou escrita pendente, reconciliá-la antes de analisar. Se cursor e checkpoint divergirem, bloquear avanço.
+4. Retomar exclusivamente a próxima subtarefa ou lote não confirmado. Não pedir ao usuário que reconstrua o histórico; tentar recuperar registros existentes. Se indisponíveis, registrar lacuna e seguir alternativa delimitada no backlog.
+5. Se não houver acesso ao GitHub ou ambiente necessário, declarar bloqueio; não simular leitura, execução ou commit.
 
 ## Execução
 - Uma pergunta científica, uma saída verificável e uma subtarefa ativa por vez. Persistir checkpoint de início antes de analisar. Meta de 3–5 operações substantivas por unidade; subdividir antes de exceder. Persistir resultados parciais relevantes e antes de operações volumosas.
