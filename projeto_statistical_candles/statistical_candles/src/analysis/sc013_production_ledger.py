@@ -18,7 +18,7 @@ from sc013_persistence import FILES, require, sha256, utc, write_json, write_new
 SCHEMA=1
 # A future reviewed code revision must bind the exact accepted authorization
 # document hash. A local JSON flag or command-line option cannot enable this.
-APPROVED_AUTHORIZATION_SHA256=None
+from sc013_release_anchor import APPROVED_AUTHORIZATION_SHA256
 
 def manifest_identity():
     return canonical_hash([{"lot":l.id,"block_size":l.block_size,
@@ -26,6 +26,7 @@ def manifest_identity():
 
 def authorization(path, provenance):
     require(APPROVED_AUTHORIZATION_SHA256 is not None,"Production blocked: G0 not accepted")
+    require(path is not None,"Authorization document required")
     require(sha256(path)==APPROVED_AUTHORIZATION_SHA256,"Authorization identity mismatch")
     record=read_json(path)
     require(record=={"schema":SCHEMA,"status":"APPROVED","scope":"SC-013",
@@ -41,6 +42,7 @@ class Ledger:
         require(provenance.get("mode")==mode,"Provenance mode mismatch")
         require(provenance.get("workers")==4 and provenance.get("batch")==2048,
                 "Configuration mismatch")
+        require(mode!="production" or provenance.get("run_id")==run_id,"Authorized run identity mismatch")
         auth=authorization(approval,provenance) if mode=="production" else None
         require(mode!="validation" or approval is None,"Approval not allowed in validation")
         self.mode=mode
