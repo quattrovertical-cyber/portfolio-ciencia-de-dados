@@ -4,14 +4,16 @@ Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](../AGENT
 
 | Assunto | Fonte canônica | Checkpoints |
 |---|---|---|
-| Finalidade preditiva restaurada, inventário e planejamento aprovado | [STRATEGIC_REDIRECTION.md](STRATEGIC_REDIRECTION.md) | Revisão N3 de 2026-12-13, roteiro PRED-01–05 aprovado |
-| Contrato vigente: direção e amplitude probabilísticas multihorizonte; WFA/WFO | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0,3 | PRED-01R especificação operacional §0.5 concluída; PRED-02R aceita §0.7; PRED-03R aceita §0.9; PRED-04R próxima; PRED-05 pendente |
-| Arquitetura neural e backpropagation | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §8 e [neural_model.py](../statistical_candles/src/predictive/neural_model.py) | PRED-04 escalar histórico, aceite e resultado §8.4; [executor](../statistical_candles/src/predictive/train_initial_model.py) publicado |
+| Finalidade preditiva restaurada, inventário e planejamento aprovado | [STRATEGIC_REDIRECTION.md](STRATEGIC_REDIRECTION.md) | Revisão N3 e direção multihorizonte consolidada |
+| Contrato vigente: direção e amplitude probabilísticas multihorizonte; WFA/WFO | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0,3 | PRED-01R especificação operacional §0.5 concluída; PRED-02R aceita §0.7; PRED-03R aceita §0.9; PRED-04R publicada §0.10; PRED-05 pendente |
+| Achados, hipótese de persistência, limites e direção | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §0.11 | Síntese de marco, sem experimento novo |
+| Arquitetura neural probabilística vigente | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §0.10 | [Rede](../statistical_candles/src/predictive/neural_multihorizon.py), [verificador](../statistical_candles/src/predictive/check_neural_multihorizon.py); aceite a confirmar |
+| Arquitetura neural e backpropagation (histórico) | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §8 e [neural_model.py](../statistical_candles/src/predictive/neural_model.py) | PRED-04 escalar histórico, aceite e resultado §8.4; [executor](../statistical_candles/src/predictive/train_initial_model.py) publicado |
 | Modelos de referência zero/Ridge | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §7 e [baselines.py](../statistical_candles/src/predictive/baselines.py) | PRED-03 escalar histórico, §7.1 |
 | Referências probabilísticas vigentes | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0.8–0.9 | PRED-03R aceite funcional; [módulo](../statistical_candles/src/predictive/probabilistic_baselines.py) |
 | Dataset multihorizonte vigente | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §0.7 | PRED-02R aceita; [executor](../statistical_candles/src/predictive/build_multihorizon_dataset.py) |
 | Dataset supervisionado integral | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §6 e [executor](../statistical_candles/src/predictive/build_supervised_dataset.py) | PRED-02 escalar histórico; aceite §6.1 |
-| Objetivo, dados, janelas, features, ambiente | [METHODOLOGY.md](../METHODOLOGY.md), §§1–3,5,7–8,10 | SC-001–003 |
+| Objetivo, dados, janelas, features, ambiente | [METHODOLOGY.md](../METHODOLOGY.md), §§1–3,5,7–8,10–11 | SC-001–003 |
 | Construção, integração, descritiva, escalonamento | [FOUNDATION.md](../testes_e_validacoes/EXPERIMENTS/FOUNDATION.md), §§6,11–13 | SC-001–006 |
 | Nulos global, A/B, C e limitações | [NULL_MODELS.md](../testes_e_validacoes/EXPERIMENTS/NULL_MODELS.md), §§14.1–11 | SC-006–007 |
 | Cobertura, oito métricas, lacunas | [BOUNDARY_AUDIT.md](../testes_e_validacoes/EXPERIMENTS/BOUNDARY_AUDIT.md), §§14.12–14.12.11 | CP-004/006/008/010/012/014/016/018/020/022/024/026/028 |
