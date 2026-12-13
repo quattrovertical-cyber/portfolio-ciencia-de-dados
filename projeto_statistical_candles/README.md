@@ -826,6 +826,16 @@ Para identificar quais dependências contribuem para os resultados, serão execu
 - Preservar a sequência de sinais, as posições dos zeros e a distribuição empírica das magnitudes.
 - Avaliar se o agrupamento temporal das magnitudes explica as diferenças.
 
-Esses experimentos devem utilizar os mesmos inícios, escalas e métricas do modelo nulo global, permitindo comparação direta. Os resultados continuarão exploratórios e deverão considerar a dependência entre janelas.
+Os experimentos A e B foram implementados em `src/analysis/test_conditional_shuffle_null_models.py`, com 200 simulações por modelo, usando os mesmos inícios, escalas e oito métricas do modelo nulo global. A execução local ainda está pendente porque requer os arquivos Parquet do ambiente do projeto.
 
-**PONTO DE RETOMADA ATUAL:** modelo nulo global concluído. Próxima tarefa: executar os experimentos A e B para separar dependência direcional e dependência de magnitude. Correlações e modelos preditivos permanecem suspensos até a conclusão dessa validação.
+Saídas previstas:
+- `data/analysis/null_models/conditional_shuffle_replicates.csv`
+- `data/analysis/null_models/conditional_shuffle_comparison.csv`
+
+Execução, a partir de `statistical_candles/`:
+
+```powershell
+uv run python src/analysis/test_conditional_shuffle_null_models.py
+```
+
+**PONTO DE RETOMADA ATUAL:** implementação dos experimentos condicionais A e B concluída; executar o script, validar os arquivos e analisar os resultados. Correlações e modelos preditivos permanecem suspensos até a conclusão dessa validação.
