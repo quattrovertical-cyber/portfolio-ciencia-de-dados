@@ -12,7 +12,7 @@
 - Continuação: .6 max_positive_run_ratio; .7 max_negative_run_ratio; .8 reconciliação SC-011.6/SC-011 e status SC-009/010. Não iniciar SC-012 antes de fechar SC-011.
 - Governança: AGENTS.md. Histórico e backlog integral preservados abaixo; consultar apenas trechos pertinentes. Indicações anteriores de cursor são históricas.
 - Manutenção: atualizar este bloco no mesmo commit de cada mudança de estado/checkpoint neste arquivo. Se divergência com histórico, bloquear avanço e reconciliar.
-- Intervenção operacional de continuidade EM ANDAMENTO: alinhar AGENTS.md e verificar leitura inicial; teste em conversa nova ainda pendente. Não iniciar análise científica durante intervenção.
+- Intervenção operacional de continuidade: alterações implementadas e conferidas por leitura; teste em conversa nova PENDENTE. Próxima ação autorizada: teste de retomada somente leitura conforme AGENTS.md; não iniciar análise científica até registrar aprovação do teste.
 
 ## FIM DO CURSOR CANÔNICO
 
@@ -285,3 +285,7 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Aceite atendido conforme CP-019a: 10.000 registros, 1.345 vazios, zero inconsistências nos critérios conferidos; fechamento por chave não vazia das três médias originais, sintéticas e diferenças a 1e-9, resíduo máximo 1,000089e-12. Evidência agregada persistida no commit ba4716f28f652e4c0e67ead1acfc6a03c0697e88.
 - README §14.12.7 publicado no commit 5677d6f67187b7af633e0cb0e27a8dd721528d8e, blob 75d1c0ee894f0a89c2de4929e8b4781ac2417e7c, leitura confirmada. Documentação reconciliada. Sem reprodução independente ou alteração de scripts/dados.
 - Cursor explícito: SC-011.6.5 PENDENTE (alternation_rate); nenhuma tarefa ativa. SC-011.6: 4/8 subunidades concluídas. Próxima ação: registrar início e agregar exclusivamente alternation_rate conforme CP-014, respeitando populações válidas distintas, ausência de oportunidades e lacuna de contagem pareada no CSV.
+
+### Registro operacional de continuidade — após CP-020
+- Cursor científico inalterado. Bloco canônico introduzido no commit 2d12e6305b91e1fcbf753bbcd2dc7c9142a2de09; AGENTS.md alinhado no commit 491630864762a0f4cee489edd072b280fa08c5cb; leitura de ambos conferida. Histórico anterior preservado. README, scripts e dados não alterados nesta intervenção operacional.
+- Teste de retomada em sessão nova ainda pendente; não confundir conferência nesta sessão com teste independente. Próxima ação operacional: teste de leitura sem execução científica.
