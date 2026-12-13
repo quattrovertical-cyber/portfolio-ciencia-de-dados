@@ -1,0 +1,11 @@
+Validando ambiente, recursos e entradas CP-030...
+Lotes de teste confirmados [------------------------] 0/2 0.0% elapsed=0.0s ETA=--
+L02: replicas retornadas [------------------------] 0/10 0.0% elapsed=0.0s ETA=--
+L02: replicas retornadas [##----------------------] 1/10 10.0% elapsed=3.7s ETA=33.7s
+L02: replicas retornadas [###################-----] 8/10 80.0% elapsed=4.5s ETA=1.1s
+L02: replicas retornadas [########################] 10/10 100.0% elapsed=4.6s ETA=0.0s
+L02: comparando e persistindo...
+Lotes de teste confirmados [########################] 2/2 100.0% elapsed=4.9s ETA=0.0s
+Report: C:\Users\mathe\Documents\facul-ciencia-de-dados\portfolio-ciencia-de-dados\projeto_statistical_candles\statistical_candles\data\analysis\independent_reproduction\dv\g0_20261213T173515Z_d3615a19\session_8d3531c80f54.json
+Status: PASS
+SHA256: e0b740a49e7ee58a3fced5bc7124796839abc8a54b0f94598d61dab755e4b16a
