@@ -1,0 +1,259 @@
+# Metodologia científica
+
+Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 3–63, 144–258, 341–403, 455–471. Referências numeradas remetem aos documentos do [índice](PROJECT_INDEX.md).
+
+## 1. Objetivo
+
+Investigar estatisticamente o comportamento do mercado financeiro em diferentes escalas temporais, utilizando os dados originais M1 como referência.
+
+A hipótese central é que estruturas e comportamentos observados em escalas menores podem apresentar características semelhantes em escalas maiores. O projeto testa essa possibilidade por meio de características estatísticas, geométricas e dinâmicas, sem assumir previamente que o mercado seja fractal.
+
+**Princípio metodológico:** preservar as observações originais M1 e construir janelas multiescala diretamente sobre elas, evitando perda de informação causada por agregações intermediárias.
+
+---
+
+## 2. Dados utilizados
+
+| Item | Informação |
+|---|---|
+| Ativo | US500 |
+| Origem | MetaTrader 5 |
+| Temporalidade original | M1 |
+| Registros | 100.000 |
+| Período | 02/09/2026 a 11/12/2026 |
+| Volume real | Sem dados relevantes |
+| Volume utilizado | Tick volume |
+| Formato processado | Parquet |
+
+Arquivo original: `statistical_candles/data/raw/US500_M1.csv`
+
+Arquivo processado: `statistical_candles/data/processed/m1.parquet`
+
+Os dados apresentam intervalos sem negociação. As janelas não atravessam essas descontinuidades.
+
+---
+
+## 3. Metodologia multiescala
+
+São utilizadas cinco escalas:
+
+| Escala | Observações M1 por janela |
+|---|---:|
+| M5 | 5 |
+| M15 | 15 |
+| M30 | 30 |
+| M60 | 60 |
+| M120 | 120 |
+
+As janelas são móveis e avançam uma observação M1 por vez. Portanto, existe sobreposição entre janelas consecutivas.
+
+Cada janela possui um índice que identifica sua posição exata na série M1 original. Os índices são construídos somente dentro de segmentos contínuos de dados.
+
+Campos do índice:
+- `window_id`
+- `scale`
+- `segment_id`
+- `window_start`
+- `window_end`
+- `start_index`
+- `end_index`
+- `observations`
+
+**Dependência estatística:** janelas sobrepostas não são observações independentes. Essa dependência deverá ser considerada em análises inferenciais, testes e validações futuras.
+
+---
+
+## 5. Scripts e características
+
+Todos os links apontam para os arquivos do repositório.
+
+### 5.1 Ingestão
+
+- [load_data.py](statistical_candles/src/ingestion/load_data.py)
+
+Importa os dados M1, normaliza os campos, valida os registros e gera o arquivo Parquet processado.
+
+### 5.2 Construção das janelas e índices
+
+- [multiscale_windows.py](statistical_candles/src/features/multiscale_windows.py)
+- [build_window_index.py](statistical_candles/src/features/build_window_index.py)
+- [validate_windows.py](statistical_candles/src/dataset/validate_windows.py)
+- [validate_window_index.py](statistical_candles/src/dataset/validate_window_index.py)
+
+Gera as janelas multiescala e seus índices sobre a série M1 original. As validações verificam quantidades, continuidade temporal, dimensões e integridade dos índices.
+
+### 5.3 Distribuição
+
+- [compute_distribution.py](statistical_candles/src/features/compute_distribution.py)
+- [validate_distribution.py](statistical_candles/src/dataset/validate_distribution.py)
+
+Calcula estatísticas dos preços de fechamento e das variações sucessivas:
+- Média e mediana.
+- Desvio-padrão.
+- Mínimo e máximo.
+- Quantis.
+- Assimetria.
+- Excesso de curtose.
+
+Saída: `statistical_candles/data/features/distribution/`
+
+Cada arquivo possui 30 colunas. As estimativas de assimetria e curtose do M5 são instáveis devido ao pequeno número de observações por janela.
+
+### 5.4 Amplitude
+
+- [compute_amplitude.py](statistical_candles/src/features/compute_amplitude.py)
+- [validate_amplitude.py](statistical_candles/src/dataset/validate_amplitude.py)
+
+Calcula características geométricas das janelas a partir de OHLC M1:
+- Amplitude total.
+- Amplitude positiva e negativa em relação à abertura.
+- Corpo assinado e absoluto.
+- Posição do fechamento na amplitude.
+- Proporção do corpo.
+- Sombras superior e inferior.
+
+Saída: `statistical_candles/data/features/amplitude/`
+
+Cada arquivo possui 14 colunas.
+
+### 5.5 Trajetória
+
+- [compute_trajectory.py](statistical_candles/src/features/compute_trajectory.py)
+- [validate_trajectory.py](statistical_candles/src/dataset/validate_trajectory.py)
+
+Reconstrói o caminho do preço a partir dos fechamentos M1:
+- Deslocamento líquido.
+- Distância percorrida.
+- Eficiência direcional.
+- Quantidade de movimentos positivos, negativos e nulos.
+- Alternâncias.
+- Maior movimento positivo e negativo.
+- Maior sequência positiva e negativa.
+
+Saída: `statistical_candles/data/features/trajectory/`
+
+Cada arquivo possui 16 colunas.
+
+### 5.6 Dinâmica
+
+- [compute_dynamics.py](statistical_candles/src/features/compute_dynamics.py)
+- [validate_dynamics.py](statistical_candles/src/dataset/validate_dynamics.py)
+
+Investiga mudanças nos deslocamentos e na intensidade dos movimentos, utilizando exclusivamente os fechamentos M1.
+
+Para os fechamentos (P_i), define-se o deslocamento:
+
+\[
+\Delta P_i = P_{i+1} - P_i
+\]
+
+E a segunda diferença:
+
+\[
+a_i = \Delta P_{i+1} - \Delta P_i
+\]
+
+A segunda diferença representa a mudança entre deslocamentos consecutivos. É denominada aceleração discreta, mas não deve ser interpretada automaticamente como aceleração física.
+
+**Seis métricas calculadas:**
+
+| Métrica | Definição |
+|---|---|
+| `mean_abs_acceleration` | Média dos módulos das segundas diferenças |
+| `std_acceleration` | Desvio-padrão amostral das segundas diferenças |
+| `max_acceleration` | Maior segunda diferença, preservando o sinal |
+| `min_acceleration` | Menor segunda diferença, preservando o sinal |
+| `intensity_change` | Intensidade média da segunda metade menos a da primeira |
+| `std_abs_delta` | Desvio-padrão amostral dos módulos dos deslocamentos |
+
+A intensidade é definida como (I_i = |\Delta P_i|). A divisão entre as metades utiliza o índice inteiro `mid = len(deltas) // 2`; quando o número de deslocamentos é ímpar, a segunda metade contém uma observação a mais.
+
+O desvio-padrão utiliza `ddof=1`. A mudança de intensidade é uma diferença absoluta entre metades, não uma razão, evitando divisão por zero.
+
+Saída: `statistical_candles/data/features/dynamics/`
+
+Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
+
+**Limitação amostral:** M5 possui apenas quatro deslocamentos e três segundas diferenças por janela. Suas métricas de dispersão e extremos são calculáveis, mas têm baixa estabilidade amostral.
+
+---
+
+## 7. Premissas metodológicas
+
+1. Os dados M1 originais são a referência de todas as escalas.
+2. Não são utilizadas agregações intermediárias para calcular as características.
+3. As amplitudes e deslocamentos são expressos em pontos absolutos do ativo.
+4. Retornos percentuais não são utilizados como medida central.
+5. Trajetória e Dinâmica são reconstruídas a partir dos fechamentos M1.
+6. Amplitude utiliza OHLC M1.
+7. Janelas não atravessam lacunas de dados.
+8. Janelas sobrepostas geram dependência entre observações.
+9. Resultados descritivos não constituem prova de fractalidade.
+10. Até este estágio, não existe modelo preditivo ou classificação de direção.
+
+---
+
+## 8. Ambiente de execução
+
+O projeto utiliza Python e `uv` para gerenciamento do ambiente.
+
+Dependências declaradas em `statistical_candles/pyproject.toml`:
+- NumPy
+- Pandas
+- PyArrow
+- SciPy
+- Scikit-learn
+- Matplotlib
+
+Executar os comandos a partir da pasta `statistical_candles/`.
+
+Exemplo de execução:
+
+```powershell
+uv run python src/ingestion/load_data.py
+uv run python src/features/multiscale_windows.py
+uv run python src/features/build_window_index.py
+
+uv run python src/features/compute_distribution.py
+uv run python src/dataset/validate_distribution.py
+
+uv run python src/features/compute_amplitude.py
+uv run python src/dataset/validate_amplitude.py
+
+uv run python src/features/compute_trajectory.py
+uv run python src/dataset/validate_trajectory.py
+
+uv run python src/features/compute_dynamics.py
+uv run python src/dataset/validate_dynamics.py
+
+uv run python src/analysis/build_multiscale_dataset.py
+uv run python src/analysis/validate_multiscale_dataset.py
+
+uv run python src/analysis/compute_multiscale_descriptive.py
+uv run python src/analysis/analyze_multiscale_scaling.py
+uv run python src/analysis/test_shuffle_null_model.py
+uv run python src/analysis/test_conditional_shuffle_null_models.py
+uv run python src/analysis/test_block_shuffle_null_model.py
+uv run python src/analysis/audit_block_boundary_contamination.py
+```
+
+As etapas já concluídas não precisam ser executadas novamente, salvo alteração nos dados ou na metodologia. A integração e sua auditoria podem ser repetidas sem recalcular as quatro classes de características.
+
+---
+
+## 10. Direção geral do projeto
+
+O objetivo é construir uma base multiescala de características que permita investigar:
+- Semelhanças e diferenças estatísticas entre escalas.
+- Estruturas recorrentes de movimento.
+- Relações entre amplitude, trajetória e dinâmica.
+- Mudanças de regime.
+- Comportamentos direcionais e não direcionais.
+- Possíveis propriedades de escala e estruturas fractais.
+
+A investigação deverá avançar de forma incremental, com scripts independentes, validação dos resultados e documentação de cada etapa.
+
+**Nenhuma hipótese deverá ser considerada comprovada apenas por semelhança visual ou proximidade entre médias.**
+
+
+---
