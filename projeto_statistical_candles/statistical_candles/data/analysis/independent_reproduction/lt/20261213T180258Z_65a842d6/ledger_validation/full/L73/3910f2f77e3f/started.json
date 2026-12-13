@@ -1,0 +1,18 @@
+{
+  "identity_sha256": "f9fd7d0078c9da0ab7b2e4d564cf59666e0eecf6c7ca4236bf438bdd7e028a13",
+  "lot": "L73",
+  "mode": "validation",
+  "pre_state": {
+    "bit_generator": "PCG64",
+    "has_uint32": 1,
+    "state": {
+      "inc": 52438131650696570866968121996265743549,
+      "state": 12994139944233443008130224822710559894
+    },
+    "uinteger": 3378364607
+  },
+  "pre_state_sha256": "06849c95bfad54ffa04b204ccc23d68afd826ba7f569b21e8cff0b8498768162",
+  "predecessor_sha256": "c4458fcb5de8aebb73d4c8adc3c4c73a896f030395588fef443e48f3db186a8e",
+  "schema": 1,
+  "started_utc": "2026-12-13T18:03:22.208797+00:00"
+}

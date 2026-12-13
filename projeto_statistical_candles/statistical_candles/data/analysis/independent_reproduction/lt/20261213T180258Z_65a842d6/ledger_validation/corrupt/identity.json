@@ -1,0 +1,12 @@
+{
+  "authorization_sha256": null,
+  "manifest_sha256": "733d190afb928250517101c5a0b6bb9c28a81a4e6b29c5dbe5bbfe08640a037d",
+  "mode": "validation",
+  "provenance": {
+    "batch": 2048,
+    "mode": "validation",
+    "scope": "artificial operational fixture",
+    "workers": 4
+  },
+  "schema": 1
+}

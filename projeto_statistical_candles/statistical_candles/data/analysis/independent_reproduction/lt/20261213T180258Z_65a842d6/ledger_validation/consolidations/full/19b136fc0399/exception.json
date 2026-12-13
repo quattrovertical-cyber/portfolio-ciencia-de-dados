@@ -1,0 +1,7 @@
+{
+  "error": "Complete manifest required",
+  "error_type": "ValueError",
+  "finished_utc": "2026-12-13T18:02:58.861245+00:00",
+  "mode": "validation",
+  "status": "FAIL"
+}
