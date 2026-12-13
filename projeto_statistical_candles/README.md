@@ -374,7 +374,7 @@ uv run python src/analysis/validate_multiscale_dataset.py
 
 uv run python src/analysis/compute_multiscale_descriptive.py
 uv run python src/analysis/analyze_multiscale_scaling.py
-uv run python src/analysis/test_shuffle_null_model.py
+uv run python src/analysis/test_shuffle_null_model.py\nuv run python src/analysis/test_conditional_shuffle_null_models.py
 ```
 
 As etapas já concluídas não precisam ser executadas novamente, salvo alteração nos dados ou na metodologia. A integração e sua auditoria podem ser repetidas sem recalcular as quatro classes de características.
@@ -407,23 +407,31 @@ Classes e etapas concluídas:
 
 ### PONTO EXATO DE RETOMADA
 
-**Último marco concluído: comparação da trajetória observada com um modelo nulo de incrementos M1 embaralhados.**
+**Último marco concluído:** modelo nulo global de incrementos M1 embaralhados, com 30 simulações. A auditoria de `alternation_rate` foi concluída: duas janelas M5 (0,000414% do total) não tinham oportunidade de alternância e são representadas por `NaN`, não por zero.
 
-Base de entrada: `statistical_candles/data/analysis/multiscale_features.parquet`.
+**Implementação preparada:** script dos experimentos condicionais A e B, com 200 simulações por modelo. A execução ainda depende dos dados Parquet locais e deve ser realizada no ambiente do projeto.
 
-Script: `src/analysis/analyze_multiscale_scaling.py`.
+Bases de entrada:
+- `data/processed/m1.parquet`
+- `data/processed/window_index/`
+- `data/analysis/multiscale_features.parquet`
 
-Resultados em `statistical_candles/data/analysis/scaling/`:
-- `multiscale_scaling_summary.parquet` e `.csv`: estatísticas por métrica e escala.
-- `multiscale_scaling_diagnostics.parquet` e `.csv`: expoentes beta, R² dos ajustes log-log e razões entre M120 e M5.
+Scripts:
+- `src/analysis/analyze_multiscale_scaling.py`
+- `src/analysis/test_shuffle_null_model.py`
+- `src/analysis/test_conditional_shuffle_null_models.py`
 
-O diagnóstico atual é exploratório. Os expoentes foram ajustados sobre apenas cinco estatísticas agregadas (uma por escala), e não sobre observações independentes. Valores assinados ou que cruzam zero não admitem o ajuste logarítmico atual. As razões M120/M5 dessas métricas não devem ser interpretadas como expoentes ou fatores de escala.
+Resultados do modelo global:
+- `data/analysis/null_models/trajectory_shuffle_replicates.csv`
+- `data/analysis/null_models/trajectory_shuffle_comparison.csv`
 
-**Próxima etapa: separar dependência direcional e dependência da magnitude dos incrementos por dois experimentos de randomização controlada.** Não iniciar correlações ou modelos preditivos ainda.
+Resultados esperados dos experimentos A e B:
+- `data/analysis/null_models/conditional_shuffle_replicates.csv`
+- `data/analysis/null_models/conditional_shuffle_comparison.csv`
 
-**Restrições metodológicas:** as janelas são sobrepostas e dependentes. Os resultados são descritivos; não demonstram significância estatística, causalidade, fractalidade ou capacidade preditiva. Não tratar os 91.313 inícios pareados como observações independentes.
+**Próxima ação:** executar `uv run python src/analysis/test_conditional_shuffle_null_models.py`, conferir os arquivos gerados e interpretar os resultados antes de qualquer correlação ou modelagem preditiva.
 
----
+**Restrições metodológicas:** as janelas são sobrepostas e dependentes. Os percentis empíricos são diagnósticos exploratórios, não p-valores. Não tratar os 91.313 inícios pareados como observações independentes. Os resultados não demonstram significância estatística, causalidade, fractalidade ou capacidade preditiva.
 
 ## 10. Direção geral do projeto
 
@@ -698,22 +706,13 @@ O primeiro diagnóstico aponta três padrões exploratórios:
 
 Esses padrões podem combinar propriedades do processo de preços com consequências matemáticas da construção das métricas e do aumento do tamanho da janela. Ainda não é possível separar essas causas.
 
-### 13.6 Próxima etapa: validação da robustez dos padrões
+### 13.6 Situação da validação de robustez
 
-Antes de correlações ou modelos, a próxima etapa deverá:
+A correção dos casos sem oportunidade em `alternation_rate` foi implementada e auditada. Foram identificadas duas janelas inválidas em M5 e nenhuma nas demais escalas; os casos sem oportunidade são tratados como `NaN`.
 
-1. Corrigir os casos sem oportunidade em `alternation_rate` e registrar sua frequência por escala.
-2. Criar diagnóstico específico para métricas assinadas: frequência de zeros, proporção de sinais positivos/negativos e escalonamento da magnitude absoluta.
-3. Examinar o comportamento das métricas em cada início pareado, em vez de depender somente de cinco medianas agregadas. A distribuição dos expoentes por início deverá ser interpretada considerando a sobreposição temporal.
-4. Investigar especialmente `close_std` e as métricas de amplitude, comparando o comportamento observado com um processo de referência de incrementos independentes e com referências que preservem dependência local.
-5. Separar resultados de tendência central, dispersão e extremos; não presumir que todos compartilham o mesmo expoente.
+O primeiro modelo nulo, com embaralhamento global dos incrementos M1, foi executado e está documentado na seção 14.
 
-O objetivo dessa etapa não é procurar confirmação de fractalidade, mas determinar quais regularidades permanecem após controlar efeitos mecânicos do tamanho da janela e quais podem ser explicadas por modelos de referência mais simples.
-
-**PONTO DE RETOMADA:** modelo nulo de embaralhamento global concluído. Próxima execução: experimento A (embaralhar somente sinais, mantendo magnitudes nas posições originais) e experimento B (embaralhar somente magnitudes entre incrementos não nulos, mantendo sinais e posições dos zeros). Não iniciar correlações ou modelagem preditiva.
-
-
----
+A decomposição da dependência temporal em organização dos sinais e organização das magnitudes está especificada na seção 14.5 e implementada em `src/analysis/test_conditional_shuffle_null_models.py`. A execução local e a análise dos resultados permanecem pendentes.
 
 ## 14. Modelo nulo: embaralhamento dos incrementos M1
 
