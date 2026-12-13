@@ -95,7 +95,7 @@ Cada unidade executável deve responder a uma única pergunta, produzir uma saí
 ## Unidades executáveis da fase atual
 | ID | Unidade / saída verificável | Dependência |
 |---|---|---|
-| SC-011.1 | Recuperar registro anterior da auditoria estrutural; registrar fonte ou ausência | SC-008 |
+| SC-011.1 | Recuperar registro anterior da auditoria estrutural; registrar fonte ou ausência — CONCLUÍDA (CP-004) | SC-008 |
 | SC-011.2 | Recuperar interpretação anterior; registrar conclusões, números e ressalvas ou ausência | SC-011.1 |
 | SC-011.3 | Se houver lacunas, extrair resumo de cobertura limpa por bloco/escala, incluindo ausência de janelas limpas; caso contrário NÃO APLICÁVEL | SC-011.2 |
 | SC-011.4 | Se houver lacunas, extrair diferenças pareadas de eficiência direcional por grupo/bloco/escala; caso contrário NÃO APLICÁVEL | SC-011.3 |
@@ -137,3 +137,10 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Escopo: recuperar registro anterior da auditoria estrutural, sem recálculo.
 - Entradas: CP-002 e blobs de cobertura/métricas registrados acima.
 - Aceite: fonte e verificações recuperadas ou ausência explicitamente registrada.
+
+### CP-004 — 2026-12-13 — SC-011.1 concluída (recuperação documental)
+- Fonte: resposta anterior do assistente de 2026-12-13 11:05:45 UTC, recuperada do histórico; não é log primário de execução.
+- Auditoria relatada sem reexecução: 1.000 réplicas, 6.000 registros de cobertura, 80.000 de métricas, cinco escalas, cinco tamanhos de bloco, oito métricas. Soma limpas + contaminadas consistente, ausência de chaves duplicadas, grupos correspondentes e junções coerentes com block_shuffle_replicates.csv.
+- Evidência primária associada: blobs dos dois CSVs já registrados neste documento. Não foi recuperado comando/log integral nem versão exata usada na auditoria anterior. contexto.txt contém somente planejamento, não confirmação da execução.
+- Aceite SC-011.1 atendido: registro anterior recuperado e lacunas explicitadas. SC-009 permanece REGISTRADA, não reproduzida independentemente. Nenhuma nova análise científica; README dispensado nesta unidade exclusivamente documental, sem prejuízo da atualização científica incremental na próxima unidade pertinente.
+- Cursor: SC-011.2 PENDENTE; recuperar interpretação anterior e persistir achados verificáveis. Nenhuma tarefa ativa.
