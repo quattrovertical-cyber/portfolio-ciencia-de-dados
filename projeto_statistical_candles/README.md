@@ -1134,3 +1134,37 @@ Para `alternation_rate`, janelas com menos de dois incrementos não nulos recebe
 | 120 | M120 | 0.000259754 | 200 | -0.000007752 | 96 |
 
 M5 contaminadas apresentam diferença média negativa crescente em módulo com o tamanho do bloco; limpas M5 têm médias positivas pequenas. Nas demais escalas contaminadas o módulo máximo é 0,000325550. Grupos limpos esparsos exigem ressalva. As três taxas de sinal somam um por janela, portanto a interpretação deve considerar também movimentos negativos e nulos. Seleção de janelas e deslocamento dos blocos impedem atribuição causal isolada. Não houve recálculo nem reprodução independente.
+
+### 14.12.6 Taxa de movimentos negativos (SC-011.6.3)
+
+`negative_move_rate`: proporção de incrementos estritamente negativos. Mesmos CSVs e método de §14.12.5, diferenças sintético menos original em proporção, peso igual por réplica não vazia. 10.000 registros, 1.345 vazios, zero duplicatas ou inconsistências de cobertura, contagens válidas e diferença de médias (1e-9). Todas as combinações contaminadas têm 200 réplicas válidas.
+
+| Bloco | Escala | Limpo: média | n limpo | Contaminado: média |
+|---:|---|---:|---:|---:|
+| 5 | M5 | -0.000683450 | 200 | -0.000151226 |
+| 5 | M15 | -0.004058442 | 44 | -0.000346936 |
+| 5 | M30 | — | 0 | -0.000310890 |
+| 5 | M60 | — | 0 | -0.000390957 |
+| 5 | M120 | — | 0 | -0.000394829 |
+| 15 | M5 | -0.001091409 | 200 | 0.002811530 |
+| 15 | M15 | -0.000644670 | 200 | -0.000255046 |
+| 15 | M30 | -0.001417936 | 200 | -0.000277104 |
+| 15 | M60 | — | 0 | -0.000370834 |
+| 15 | M120 | — | 0 | -0.000362311 |
+| 30 | M5 | -0.000925346 | 200 | 0.004524098 |
+| 30 | M15 | -0.000586617 | 200 | -0.000094296 |
+| 30 | M30 | -0.000737285 | 200 | -0.000295672 |
+| 30 | M60 | -0.000777683 | 200 | -0.000399277 |
+| 30 | M120 | -0.013440604 | 11 | -0.000401488 |
+| 60 | M5 | -0.000618610 | 200 | 0.004572274 |
+| 60 | M15 | -0.000361919 | 200 | -0.000320005 |
+| 60 | M30 | -0.000215239 | 200 | -0.000426224 |
+| 60 | M60 | -0.000510674 | 200 | -0.000383092 |
+| 60 | M120 | -0.001454237 | 200 | -0.000394448 |
+| 120 | M5 | -0.000388054 | 200 | 0.006521149 |
+| 120 | M15 | -0.000248737 | 200 | -0.000042987 |
+| 120 | M30 | -0.000282571 | 200 | 0.000081550 |
+| 120 | M60 | -0.000434464 | 200 | -0.000157728 |
+| 120 | M120 | -0.000326800 | 200 | -0.000334316 |
+
+Em M5 contaminadas, blocos 15–120, o aumento médio de movimentos negativos compensa predominantemente a redução de positivos de §14.12.5; bloco 5 é exceção, ambas diminuem. Limpas M5 têm diferenças negativas em todos os blocos. Demais escalas contaminadas têm módulo máximo 0,000426224. Grupos limpos esparsos (5/M15 e 30/M120) exigem ressalva. A próxima unidade verificará diretamente a taxa de movimentos nulos. Seleção, cobertura desigual e dependência das janelas impedem atribuição causal isolada. Não houve recálculo nem reprodução independente.
