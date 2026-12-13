@@ -2,6 +2,12 @@
 
 Investigação estatística multiescala do comportamento de preços, baseada nas observações M1 originais do US500. O objetivo é testar regularidades entre escalas sem presumir fractalidade ou capacidade preditiva.
 
+## Avanços científicos e computacionais
+
+A base contém 100.000 observações M1 e 483.575 janelas móveis em cinco escalas. Os experimentos descritivos, de escalonamento e com modelos nulos foram documentados; a auditoria de fronteiras artificiais foi recuperada e especificada para reprodução independente.
+
+O gate preparatório SC-013.G0 registrou preflight PASS, testes sintéticos 10/10, benchmark de seis configurações (24 execuções PASS), auditoria de 588 artefatos (528 hashes originais coincidentes) e teste de interrupção/retomada paralela PASS em sandbox. A configuração de quatro workers e batch 2048 obteve speedup mediano de 2,03× frente ao baseline serial no benchmark local. Esses resultados não constituem reprodução integral nem autorização de produção. Consultar [estado vigente](GOVERNANCE/PROJECT_STATE.md) e [evidências e ressalvas](EXPERIMENTS/INDEPENDENT_REPRODUCTION.md), §14.12.16, antes de executar qualquer etapa.
+
 ## Documentação científica
 - [Metodologia, dados, características e ambiente](METHODOLOGY.md).
 - [Fundação, integração, descritiva e escalonamento](EXPERIMENTS/FOUNDATION.md).
@@ -11,7 +17,7 @@ Investigação estatística multiescala do comportamento de preços, baseada nas
 - [Código e dados](statistical_candles/).
 
 ## Reprodução e continuidade
-O ambiente utiliza Python e uv; comandos e dependências estão em METHODOLOGY.md. Consultar o protocolo específico antes de executar experimentos; não repetir etapas concluídas sem justificativa. Janelas sobrepostas são dependentes e percentis empíricos não são p-valores.
+O ambiente principal utiliza Python e uv a partir da raiz do repositório; consultar o ambiente congelado e os comandos vigentes em [METHODOLOGY.md](METHODOLOGY.md), §8. Executores novos ou revisados seguem o padrão de barras de progresso do AGENTS.md. Consultar o protocolo específico antes de executar experimentos; não repetir etapas concluídas sem justificativa. Janelas sobrepostas são dependentes e percentis empíricos não são p-valores.
 
 Para continuidade do trabalho: [AGENTS.md](AGENTS.md) é o protocolo completo e ponto de entrada. [GOVERNANCE/](GOVERNANCE/) reúne a infraestrutura de continuidade: [estado vigente](GOVERNANCE/PROJECT_STATE.md), [síntese científica](GOVERNANCE/SCIENTIFIC_CONTEXT.md) e [índice seletivo](GOVERNANCE/PROJECT_INDEX.md).
 
