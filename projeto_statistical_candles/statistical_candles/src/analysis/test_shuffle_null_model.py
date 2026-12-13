@@ -138,6 +138,7 @@ def calculate_metrics(deltas):
     transitions = (
         (last_idx[:, 1:] != last_idx[:, :-1])
         & (last_idx[:, 1:] >= 0)
+        & (last_idx[:, :-1] >= 0)
         & (last_sign[:, 1:] != last_sign[:, :-1])
     )
 
