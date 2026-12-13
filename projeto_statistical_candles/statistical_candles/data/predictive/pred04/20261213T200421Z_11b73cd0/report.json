@@ -1,0 +1,68 @@
+{
+  "unit": "PRED-04",
+  "schema": 1,
+  "status": "PASS",
+  "scope": "synthetic_only",
+  "market_rows_used": 0,
+  "checks": {
+    "backpropagation": "PASS",
+    "training_and_scaling": "PASS",
+    "portable_forward": "PASS",
+    "wrong_dimension_rejected": "PASS"
+  },
+  "python": "3.13.18 (main, Dec  1 2026, 16:01:25) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.5.5",
+  "code": {
+    "neural_model.py": {
+      "sha256": "23ffd1f615f28edea77015207c861f609f5e2564c6c41bd6fb8f4266c0e16cf4",
+      "git_blob": "3c9220a73134a0cc21242cdaaac51d39435f0e05"
+    },
+    "check_neural_model.py": {
+      "sha256": "ea55697f92fb87f01d923e9b61d7493e4eb2a0ab842db57da7aeac00c242e2bb",
+      "git_blob": "78ccb5715db0874ba6456660481ac037340fe5f6"
+    },
+    "baselines.py": {
+      "sha256": "c2dc8097e9ade7124ee1db79b887826157db31d1279766782c227bf4a6321448",
+      "git_blob": "8154ec01f463d5dc19af69309596d0d93293a75e"
+    },
+    "build_supervised_dataset.py": {
+      "sha256": "63dbdbd65acaede2a623a6942324bbe351bc3175b73bed23880c7d5b15a6fd44",
+      "git_blob": "54573bd90b16d9b5dc0ad7573a2abc4502c02639"
+    }
+  },
+  "gradient_max_abs_error": 1.3382112067777951e-09,
+  "loss_first": 0.7379850735487757,
+  "loss_last": 0.018574335716035718,
+  "configuration": {
+    "hidden": 16,
+    "learning_rate": 0.03,
+    "epochs": 150,
+    "batch_size": 64,
+    "seed": 20261213
+  },
+  "metrics": {
+    "neural": {
+      "n": 128,
+      "mae": 0.3774849105288425,
+      "rmse": 0.5094907031703414,
+      "bias": 0.09051808552727353,
+      "direction_correct": 119,
+      "direction_accuracy": 0.9296875,
+      "actual_zero": 0,
+      "predicted_zero": 0,
+      "both_zero": 0
+    },
+    "zero": {
+      "n": 128,
+      "mae": 1.3289292339767291,
+      "rmse": 1.638681597270005,
+      "bias": -0.0490914328927749,
+      "direction_correct": 0,
+      "direction_accuracy": 0.0,
+      "actual_zero": 0,
+      "predicted_zero": 128,
+      "both_zero": 0
+    }
+  },
+  "wall_seconds": 0.08747329999459907
+}
