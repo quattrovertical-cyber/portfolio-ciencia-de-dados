@@ -5,9 +5,9 @@ Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](../AGENT
 | Assunto | Fonte canônica | Checkpoints |
 |---|---|---|
 | Finalidade preditiva restaurada, inventário e planejamento aprovado | [STRATEGIC_REDIRECTION.md](STRATEGIC_REDIRECTION.md) | Revisão N3 e direção multihorizonte consolidada |
-| Contrato vigente: direção e amplitude probabilísticas multihorizonte; WFA/WFO | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0,3 | PRED-01R especificação operacional §0.5 concluída; PRED-02R aceita §0.7; PRED-03R aceita §0.9; PRED-04R publicada §0.10; PRED-05 pendente |
+| Contrato vigente: direção e amplitude probabilísticas multihorizonte; WFA/WFO | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0,3 | PRED-01R especificação operacional §0.5 concluída; PRED-02R aceita §0.7; PRED-03R aceita §0.9; PRED-04R aceite sintético §0.12; PRED-05 pendente |
 | Achados, hipótese de persistência, limites e direção | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §0.11 | Síntese de marco, sem experimento novo |
-| Arquitetura neural probabilística vigente | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §0.10 | [Rede](../statistical_candles/src/predictive/neural_multihorizon.py), [verificador](../statistical_candles/src/predictive/check_neural_multihorizon.py); aceite a confirmar |
+| Arquitetura neural probabilística vigente | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0.10,0.12 | [Rede](../statistical_candles/src/predictive/neural_multihorizon.py), [verificador](../statistical_candles/src/predictive/check_neural_multihorizon.py); aceite funcional PASS; treino real pendente |
 | Arquitetura neural e backpropagation (histórico) | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §8 e [neural_model.py](../statistical_candles/src/predictive/neural_model.py) | PRED-04 escalar histórico, aceite e resultado §8.4; [executor](../statistical_candles/src/predictive/train_initial_model.py) publicado |
 | Modelos de referência zero/Ridge | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §7 e [baselines.py](../statistical_candles/src/predictive/baselines.py) | PRED-03 escalar histórico, §7.1 |
 | Referências probabilísticas vigentes | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0.8–0.9 | PRED-03R aceite funcional; [módulo](../statistical_candles/src/predictive/probabilistic_baselines.py) |
