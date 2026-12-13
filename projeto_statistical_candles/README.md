@@ -84,6 +84,16 @@ projeto_statistical_candles/
     │   │       ├── m30.parquet
     │   │       ├── m60.parquet
     │   │       └── m120.parquet
+    │   ├── analysis/
+    │   │   └── build_multiscale_dataset.py
+    │   ├── analysis/
+    │   │   └── build_multiscale_dataset.py
+    │   ├── analysis/
+    │   │   └── build_multiscale_dataset.py
+    │   ├── analysis/
+    │   │   └── build_multiscale_dataset.py
+    │   ├── analysis/
+    │   │   └── multiscale_features.parquet
     │   └── features/
     │       ├── distribution/
     │       ├── amplitude/
@@ -367,13 +377,13 @@ As etapas já concluídas não precisam ser executadas novamente, salvo alteraç
 
 ## 9. Estado atual e marcador de continuidade
 
-**STATUS: ETAPAS DE CARACTERÍSTICAS CONCLUÍDAS ATÉ DINÂMICA.**
+**STATUS: INTEGRAÇÃO MULTIESCALA CONCLUÍDA E AUDITADA.**
 
-Última etapa concluída: **Dinâmica**.
+Última etapa concluída: **integração das quatro classes de características**.
 
-Última auditoria: `src/dataset/validate_dynamics.py`.
+Última auditoria: auditoria do dataset multiescala.
 
-Resultado: **5 de 5 escalas aprovadas.**
+Resultado: **483.575 registros, 58 colunas, zero valores ausentes ou infinitos e alinhamento aprovado nas cinco escalas.**
 
 Classes concluídas:
 - [x] Ingestão dos dados M1.
@@ -384,16 +394,22 @@ Classes concluídas:
 - [x] Amplitude.
 - [x] Trajetória.
 - [x] Dinâmica.
+- [x] Integração das quatro classes em dataset multiescala.
+- [x] Auditoria do dataset integrado.
 
 ### PONTO EXATO DE RETOMADA
 
-**Último marco validado: conclusão da classe Dinâmica.**
+**Último marco validado: dataset multiescala integrado e auditado.**
 
-Os arquivos de características Distribution, Amplitude, Trajectory e Dynamics foram gerados e suas auditorias foram aprovadas nas cinco escalas.
+Arquivo: `statistical_candles/data/analysis/multiscale_features.parquet`.
+
+Script: `src/analysis/build_multiscale_dataset.py`.
+
+Resultado da auditoria: 483.575 registros, 58 colunas, 50 métricas, 91.313 inícios comuns às cinco escalas, zero valores ausentes e zero infinitos. Correspondência de identificadores, datas e segmentos aprovada.
 
 **Não iniciar uma nova classe de características sem antes definir sua hipótese, justificar a necessidade das métricas e verificar sobreposição com as classes existentes.**
 
-Próxima fase ainda não iniciada: análise integrada das características e investigação das relações entre escalas. Essa fase deverá considerar a dependência causada pelas janelas sobrepostas e evitar conclusões baseadas somente em médias descritivas.
+Próxima fase: análise descritiva integrada das métricas por escala e investigação de suas relações. Não iniciar correlações, testes inferenciais ou modelos antes de caracterizar as distribuições e considerar a dependência causada pelas janelas sobrepostas.
 
 ---
 
@@ -410,3 +426,59 @@ O objetivo é construir uma base multiescala de características que permita inv
 A investigação deverá avançar de forma incremental, com scripts independentes, validação dos resultados e documentação de cada etapa.
 
 **Nenhuma hipótese deverá ser considerada comprovada apenas por semelhança visual ou proximidade entre médias.**
+
+
+---
+
+## 11. Integração das características multiescala
+
+### 11.1 Objetivo
+
+Consolidar Distribution, Amplitude, Trajectory e Dynamics em uma única base, mantendo os metadados que permitem identificar cada janela e relacioná-la entre escalas.
+
+### 11.2 Construção
+
+Script: [build_multiscale_dataset.py](statistical_candles/src/analysis/build_multiscale_dataset.py)
+
+Arquivo gerado: `statistical_candles/data/analysis/multiscale_features.parquet`
+
+A integração é feita por `window_id) dentro de cada escala, após validar a correspondência dos metadados com o índice original. As escalas são então empilhadas em formato longo: uma linha por janela e escala.
+
+O alinhamento entre escalas utiliza `start_index`, que identifica a posição inicial da janela na série M1 original. Não se utiliza `window_id` para relacionar escalas diferentes, pois os identificadores são locais a cada escala.
+
+### 11.3 Resultado
+
+| Item | Resultado |
+|---|---:|
+| Registros totais | 483.575 |
+| Colunas | 58 |
+| Métricas integradas | 50 |
+| Inícios comuns às cinco escalas | 91.313 |
+| Valores ausentes | 0 |
+| Valores infinitos | 0 |
+
+| Escala | Registros |
+|---|---:|
+| M5 | 99.708 |
+| M15 | 98.978 |
+| M30 | 97.883 |
+| M60 | 95.693 |
+| M120 | 91.313 |
+
+### 11.4 Auditoria
+
+A auditoria foi aprovada. Foram verificados:
+- Estrutura e quantidade de registros por escala.
+- Identificadores.
+- Ausência de valores nulos e infinitos.
+- Correspondência dos inícios comuns entre as cinco escalas.
+- Datas iniciais.
+- Segmentos contínuos.
+
+Os 91.313 inícios comuns correspondem à quantidade de janelas M120 e possuem correspondência nas demais escalas.
+
+### 11.5 Limites para a próxima fase
+
+A base integrada está pronta para análise descritiva. Isso não significa que as janelas sejam independentes: a sobreposição permanece e deverá ser considerada em inferência e validação.
+
+A próxima etapa deverá primeiro caracterizar a distribuição das métricas por escala e suas mudanças de magnitude. Comparações diretas de valores absolutos devem ser interpretadas com cuidado quando a métrica cresce mecanicamente com o tamanho da janela.
