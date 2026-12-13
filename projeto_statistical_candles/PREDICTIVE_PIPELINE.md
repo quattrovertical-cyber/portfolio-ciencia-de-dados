@@ -107,3 +107,21 @@ Execução na raiz do repositório:
 uv run --locked --all-packages python projeto_statistical_candles/statistical_candles/src/predictive/train_initial_model.py
 ```
 Sincronizar diretório da tentativa. Aceite: relatório PASS, quatro checks, identidade dos quatro códigos, entrada, artefatos e contagens reconciliados, 100 épocas, fronteiras aprovadas, métricas finitas. Analisar resultados mesmo se rede não superar baselines; nenhum reajuste automático ou WFA nesta unidade. Execução local pendente; nenhuma estimativa de desempenho real produzida nesta intervenção. Revisão N1/N2, três leituras iniciais e sete complementares, volume não integralmente aferido. Não modificar evidências anteriores.
+
+### 8.4. Aceite do primeiro treinamento real (2026-12-13)
+Execução 20261213T203247Z_a29d9af2, [relatório](statistical_candles/data/predictive/pred04_market/20261213T203247Z_a29d9af2/report.json) blob 78eaa182c2b1aeab4f23926d8a0e237657551dbf. PASS operacional, quatro checks, tempo 1,0892868 s. Configuração aprovada preservada (50→16→1, tanh, 100 épocas, taxa 0,01, batch 128, seed 20261213, Ridge alpha=1). Entrada PRED-02 coincide com hashes aprovados. Prefixo 9848 elegíveis, treino 7886, diagnóstico 1943, purga 19, soma reconciliada; suportes efetivos inclusivos [0,7999] e [8000,9999]. OOS confirmatório principal começa no mínimo em 10000. Não houve WFO.
+
+| Partição/modelo | MAE | RMSE | Viés | Acerto de sinal |
+|---|---:|---:|---:|---:|
+| Treino zero | 1,671906 | 2,425366 | 0,006550 | 0,7608% |
+| Treino Ridge | 1,660734 | 2,387642 | ~0 | 53,9691% |
+| Treino neural | 1,600010 | 2,241747 | 0,013968 | 57,3802% |
+| Diagnóstico zero | 1,747385 | 2,495798 | 0,053726 | 0,3603% |
+| Diagnóstico Ridge | 1,757693 | 2,524666 | 0,196755 | 51,5697% |
+| Diagnóstico neural | 1,901988 | 2,653277 | 0,275181 | 48,2244% |
+
+MSE normalizada 1,0335114271344064→0,8543219303707252, mínimo 0,8537126177754778; 100 valores finitos, redução 17,34%. Gradientes tanh/sigmoid erro máximo absoluto 1,3382112067777951e-9 e 5,983198381187549e-10. Diagnóstico neural pior que ambos baselines (MAE +8,85% vs zero); Ridge também pior que zero. Resultado negativo preservado: ajuste IS não demonstrou generalização nesse intervalo; compatível com sobreajuste ou mudança temporal, sem atribuição causal. Não ajustar retrospectivamente arquitetura por este único intervalo, não prometer previsão ou lucro. Zero prevê classe zero; acerto de sinal não é comparação binária de direção. Não confundir PASS de integridade com aprovação preditiva.
+
+Artefatos na mesma pasta do relatório: parameters.json blob Git def8ee0b6300efb9206039e9348d3eaf91e42c4f; loss_history.json 9dc7908c5ba9a411faaed46a253a544dd473e396; predictions.parquet a24c01e67adaa3ca1f78c3241ce123758b3cfb71 (443544 bytes). Recomputação dos blobs LF e CRLF confirmou exatamente os quatro códigos locais e os dois JSON de artefatos reportados (normalização de finais de linha no Git). Parâmetros inspecionados: 50 features, arquitetura 50/16/1, tanh, 100 épocas, matrizes 50×16, 16, 16×1, 1, pesos finitos e Ridge 50 coeficientes. Parquet coincide com blob reportado; leitura de retorno e hashes SHA256 locais conforme executor, sem recálculo remoto integral de Parquet ou reexecução. Nenhuma alteração de código/dados nesta unidade de aceite.
+
+PRED-04 concluída operacionalmente; próxima PRED-05: especificar WFA/WFO rolling, anchored, cluster conforme Korotky, grade W/S e hiperparâmetros, orçamento e cadeia estatística antes de executar avaliação. Preservar separação de modelo e validador; reestimar por janela IS, não reutilizar pesos do treino inicial em OOS de forma indevida. Não abrir SC-014. Recuperação N1/N2; leituras não integralmente aferidas, sem alegação de economia.
