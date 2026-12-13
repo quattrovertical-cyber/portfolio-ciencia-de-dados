@@ -131,3 +131,9 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - AGENTS.md criado no commit 6c0fd2dd8358966063655b9916902b681fb86389; protocolo de comportamento separado do estado operacional.
 - Cursor permanece SC-011.1; nenhuma análise científica nova.
 - Em nova conversa, ler AGENTS.md e este arquivo antes de executar.
+
+### CP-003 — 2026-12-13 — início SC-011.1
+- Estado: EM EXECUÇÃO; cursor SC-011.1.
+- Escopo: recuperar registro anterior da auditoria estrutural, sem recálculo.
+- Entradas: CP-002 e blobs de cobertura/métricas registrados acima.
+- Aceite: fonte e verificações recuperadas ou ausência explicitamente registrada.
