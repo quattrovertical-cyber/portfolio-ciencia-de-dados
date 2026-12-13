@@ -99,7 +99,7 @@ Cada unidade executável deve responder a uma única pergunta, produzir uma saí
 | SC-011.2 | Recuperar interpretação anterior; registrar conclusões, números e ressalvas ou ausência — CONCLUÍDA (recuperação parcial, CP-006) | SC-011.1 |
 | SC-011.3 | Resumo de cobertura limpa por bloco/escala — CONCLUÍDA (CP-008) | SC-011.2 |
 | SC-011.4 | Diferenças pareadas de eficiência direcional — CONCLUÍDA (CP-010) | SC-011.3 |
-| SC-011.5 | EM EXECUÇÃO — Se houver lacunas, extrair diferenças pareadas de distância por incremento; caso contrário NÃO APLICÁVEL | SC-011.4 |
+| SC-011.5 | Diferenças pareadas de distância por incremento — CONCLUÍDA (CP-012) | SC-011.4 |
 | SC-011.6 | Recuperar ou resumir demais métricas necessárias, uma métrica por subunidade derivada se necessário; reconciliar evidências e atualizar README §14.12 com status real e achados verificados | SC-011.5 |
 | SC-012.1 | Fixar manifesto de entradas, versões, ambiente e seed | SC-011 |
 | SC-012.2 | Especificar algoritmo independente para fronteiras e classificação; definir invariantes | SC-012.1 |
@@ -182,3 +182,8 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### CP-011a — 2026-12-13 — SC-011.5, evidência agregada
 - DOCUMENTAÇÃO PENDENTE: 10.000 registros da métrica path_length_per_increment, 1.345 vazios, zero duplicatas, zero inconsistências de médias/contagens válidas (1e-9); divergências de contagem frente à cobertura: 0. Blobs conferidos conforme CP-011. Agregação JavaScript, peso igual por réplica não vazia.
 - Achados: contaminadas M5 crescem de +0,014522 a +0,183310 conforme bloco 5 a 120; M120 contaminadas negativas em média nos cinco blocos. Limpas com cobertura completa: módulo da média até 0,018394; grupos esparsos exigem ressalva. Próxima ação: publicar matriz no README e verificar escrita.
+
+### CP-012 — 2026-12-13 — SC-011.5 concluída
+- Aceite atendido: agregação e conferências CP-011a; matriz completa de 25 combinações e ressalvas no README §14.12.3, commit c86bfcaad1dfa1fdfb03f41bba575b67a4d0a629, leitura confirmada. Evidência primária: CSVs versionados com blobs de CP-010; definição da métrica no script blob 1141a7483a44f87b0f66392ee0dbef08994542b1.
+- Sem reprodução independente, alteração de código/dados ou inferência causal. Documentação reconciliada. Grupos limpos esparsos e seleção de janelas limitam interpretação.
+- Cursor: SC-011.6 PENDENTE; nenhuma tarefa ativa. Próxima ação: confirmar semântica de median_difference e delimitar demais métricas necessárias em subunidades, uma por vez. Não iniciar SC-012 antes de fechar SC-011.
