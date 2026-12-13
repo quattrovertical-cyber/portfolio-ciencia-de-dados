@@ -178,7 +178,7 @@ Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
 
 ## 7. Premissas metodológicas
 
-**Validação preditiva obrigatória:** Walk-Forward Analysis (WFA) sobre toda a extensão temporal elegível, após aquecimento inicial, com reestimativa causal por fold, purga de suportes cruzados e métricas OOS. Definição e regras em [PREDICTIVE_PIPELINE.md §3](PREDICTIVE_PIPELINE.md#3-walk-forward-analysis-wfa--validador-principal-obrigatório). Parâmetros de janelas a congelar antes da avaliação; não utilizar resultados OOS para ajustar retrospectivamente a receita.
+**Validação preditiva obrigatória:** Walk-Forward Analysis (WFA) sobre toda a extensão temporal elegível, após aquecimento inicial, com reestimativa causal por fold, purga de suportes cruzados e métricas OOS. Definição e regras em [PREDICTIVE_PIPELINE.md §3](PREDICTIVE_PIPELINE.md#3-walk-forward-analysis-wfa--validador-principal-obrigatório). Referência oficial: [Korotky, 2017](https://www.mql5.com/en/articles/3279); modos rolling, anchored e cluster, parâmetros D/W/S/k e cadeia de relatório IS/OOS. Parâmetros de janelas a congelar antes da avaliação; não utilizar resultados OOS para ajustar retrospectivamente a receita.
 
 1. Os dados M1 originais são a referência de todas as escalas.
 2. Não são utilizadas agregações intermediárias para calcular as características.
