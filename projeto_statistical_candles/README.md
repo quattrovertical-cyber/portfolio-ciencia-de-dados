@@ -17,3 +17,5 @@ O roteiro aprovado inclui especificação do problema preditivo, dataset supervi
 - [AGENTS.md](AGENTS.md): protocolo de trabalho.
 
 Consulte o [cursor vigente](GOVERNANCE/PROJECT_STATE.md) e o [roteiro aprovado](GOVERNANCE/STRATEGIC_REDIRECTION.md). Ambiente Python/uv na raiz do repositório. Não executar os experimentos arquivados como parte do pipeline corrente.
+
+PRED-02: [executor do dataset supervisionado](statistical_candles/src/predictive/build_supervised_dataset.py) publicado; execução local e aceite pendentes. Consulte [contrato e instruções](PREDICTIVE_PIPELINE.md#6-pred-02--implementação-publicada-execução-local-pendente).
