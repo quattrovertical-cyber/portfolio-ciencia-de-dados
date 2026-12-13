@@ -1,18 +1,14 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-027; SC-011.6.8 EM EXECUÇÃO; documentação anterior reconciliada.
-- Cursor científico único: SC-011.6.8 EM EXECUÇÃO — reconciliação final SC-011.6/SC-011 e status SC-009/010. SC-011.6: 7/8; SC-011: 5/6 unidades principais.
-- Próxima ação científica: conferir documentação e lacunas conforme CP-014, reconciliar SC-011.6/SC-011 e status SC-009/010 sem repetir auditoria.
-- Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
-- Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
-- Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente); confirmar definição e população válida da métrica no script antes de exigir igualdade de médias. Preservar ressalva de contagem pareada ausente para alternância (CP-022).
-- Contexto intelectual: grupos limpos/contaminados são diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores. Não inferir causalidade, fractalidade, horizonte de memória ou previsão. median_difference é mediana das diferenças, não diferença de medianas (CP-014).
-- Registro científico: README §14.12.1–10; último fechamento §14.12.10, commit 23dc02d3fd8a3e9cefd1d5c3d534c755c6b19af2. Sem reprodução independente; SC-009/010 ainda REGISTRADAS.
-- Continuação: concluir .8 conforme critérios CP-014; avaliar lacunas e status SC-009/010. Não iniciar SC-012 antes de fechar SC-011.
-- Governança: AGENTS.md. Histórico e backlog integral preservados abaixo; consultar apenas trechos pertinentes. Indicações anteriores de cursor são históricas.
-- Manutenção: atualizar este bloco no mesmo commit de cada mudança de estado/checkpoint neste arquivo. Se divergência com histórico, bloquear avanço e reconciliar.
-- Intervenção operacional de continuidade: teste de retomada em conversa nova APROVADO (registro operacional abaixo, após CP-020). Intervenção encerrada; retomada científica confirmada.
+- Checkpoint científico: CP-028; SC-011.6.8, SC-011.6 e SC-011 CONCLUÍDAS; documentação reconciliada; nenhuma tarefa ativa.
+- Cursor científico único: SC-012 PENDENTE — especificar reprodução independente, sem executar. SC-011.6: 8/8; SC-011: 6/6.
+- Entradas de referência: statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5), block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0); script statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1). Fixar demais entradas e versões em SC-012.
+- Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
+- Registro científico: README §§14.12.1–11, último commit 22edce91e6867dbc244639c3aaa75b3b6d8d064b; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
+- Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
+- Próxima ação: registrar início SC-012 e delimitar especificação conforme backlog, subdividir se necessário; não executar reprodução antes de fechar SC-012.
+- Governança: AGENTS.md; histórico preservado abaixo, consultar trechos pertinentes. Atualizar cursor e checkpoint no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 ## FIM DO CURSOR CANÔNICO
 
@@ -59,7 +55,7 @@ Estados: CONCLUÍDA (documentada), REGISTRADA (relato anterior, evidência detal
 | SC-008 | Execução da auditoria de fronteiras | SC-007 | CONCLUÍDA | Dois CSVs existentes, blobs acima; existência confirmada, não recálculo |
 | SC-009 | Auditoria estrutural dos resultados de fronteiras | SC-008 | REGISTRADA | Último chat relata validação; recuperar relatório, verificações e divergências |
 | SC-010 | Interpretação inicial da auditoria | SC-009 | REGISTRADA | Último chat relata consolidação; recuperar conclusões quantitativas e ressalvas |
-| SC-011 | Recuperar e fixar evidências de SC-009/010 | SC-008 | PENDENTE | Registrar fonte, resultados por bloco/escala, cobertura limpa, diferenças pareadas e lacunas; se registro indisponível, extrair apenas resumos faltantes dos CSVs, sem reexecutar pipeline |
+| SC-011 | Recuperar e fixar evidências de SC-009/010 | SC-008 | CONCLUÍDA | Registrar fonte, resultados por bloco/escala, cobertura limpa, diferenças pareadas e lacunas; se registro indisponível, extrair apenas resumos faltantes dos CSVs, sem reexecutar pipeline |
 | SC-012 | Especificar reprodução independente | SC-011 | PENDENTE | Fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias numéricas justificadas e critérios de comparação antes de executar |
 | SC-013 | Executar reprodução independente delimitada | SC-012 | PENDENTE | Registrar comando, ambiente, hashes, resultados e discrepâncias; conferir cobertura e métricas pareadas conforme protocolo; nenhuma discrepância inexplicada para declarar reprodução bem-sucedida |
 | SC-014 | Consolidar sensibilidade e limitações | SC-013 | PENDENTE | Comparar grupos limpos/contaminados e cobertura por escala/bloco; explicitar seleção, casos sem janelas limpas, dependência e limites de interpretação; registrar quais conclusões resistem |
@@ -120,7 +116,7 @@ Cada unidade executável deve responder a uma única pergunta, produzir uma saí
 | SC-011.3 | Resumo de cobertura limpa por bloco/escala — CONCLUÍDA (CP-008) | SC-011.2 |
 | SC-011.4 | Diferenças pareadas de eficiência direcional — CONCLUÍDA (CP-010) | SC-011.3 |
 | SC-011.5 | Diferenças pareadas de distância por incremento — CONCLUÍDA (CP-012) | SC-011.4 |
-| SC-011.6 | Recuperar ou resumir demais métricas necessárias, uma métrica por subunidade derivada se necessário; reconciliar evidências e atualizar README §14.12 com status real e achados verificados | SC-011.5 |
+| SC-011.6 | Recuperar ou resumir demais métricas necessárias, uma métrica por subunidade derivada se necessário; reconciliar evidências e atualizar README §14.12 com status real e achados verificados — CONCLUÍDA (CP-028) | SC-011.5 |
 | SC-012.1 | Fixar manifesto de entradas, versões, ambiente e seed | SC-011 |
 | SC-012.2 | Especificar algoritmo independente para fronteiras e classificação; definir invariantes | SC-012.1 |
 | SC-012.3 | Especificar comparação de métricas, tolerâncias justificadas e plano de lotes; registrar protocolo antes de execução | SC-012.2 |
@@ -418,3 +414,8 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 
 ### CP-027 — início SC-011.6.8
 - EM EXECUÇÃO: reconciliação documental final conforme CP-014 e CP-026, sem repetir auditoria; conferir README §§14.12.1–10, lacunas e critérios SC-009/010; entradas versionadas conforme cursor. Próxima ação: confrontar registros e documentar decisão.
+
+### CP-028 — 2026-12-13 — SC-011.6.8, SC-011.6 e SC-011 concluídas
+- Aceite CP-014 atendido por reconciliação documental: README §§14.12.1–10 e checkpoints correspondentes localizados, cobertura e oito métricas documentadas; status geral desatualizado corrigido e §14.12.11 publicada no commit 22edce91e6867dbc244639c3aaa75b3b6d8d064b, blob bf0817134b9c98414c9af90d3d46b27b64846701, leitura confirmada.
+- SC-009/010 permanecem REGISTRADAS: log/comando integral e verificação histórica de junções não recuperados (CP-004); interpretação histórica integral não recuperada (CP-006). Resumos verificados suprem lacunas para SC-011, sem equivaler a reprodução. Lacuna de contagem pareada de alternância preservada. Sem recálculo ou alteração de scripts/dados.
+- SC-011.6: 8/8; SC-011: 6/6. Documentação reconciliada. Próxima ação única SC-012 PENDENTE: especificar reprodução independente conforme backlog, sem execução.
