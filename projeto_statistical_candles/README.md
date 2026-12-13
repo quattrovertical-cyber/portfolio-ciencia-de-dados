@@ -90,7 +90,10 @@ projeto_statistical_candles/
     │   │   ├── trajectory/
     │   │   └── dynamics/
     │   └── analysis/
-    │       └── multiscale_features.parquet
+    │       ├── multiscale_features.parquet
+    │       └── descriptive/
+    │           ├── multiscale_descriptive.parquet
+    │           └── multiscale_descriptive.csv
     ├── src/
     │   ├── ingestion/
     │   │   └── load_data.py
@@ -110,7 +113,8 @@ projeto_statistical_candles/
     │   │   └── validate_dynamics.py
     │   └── analysis/
     │       ├── build_multiscale_dataset.py
-    │       └── validate_multiscale_dataset.py
+    │       ├── validate_multiscale_dataset.py
+    │       └── compute_multiscale_descriptive.py
     ├── experiments/
     ├── notebooks/
     └── pyproject.toml
@@ -367,6 +371,8 @@ uv run python src/dataset/validate_dynamics.py
 
 uv run python src/analysis/build_multiscale_dataset.py
 uv run python src/analysis/validate_multiscale_dataset.py
+
+uv run python src/analysis/compute_multiscale_descriptive.py
 ```
 
 As etapas já concluídas não precisam ser executadas novamente, salvo alteração nos dados ou na metodologia. A integração e sua auditoria podem ser repetidas sem recalcular as quatro classes de características.
