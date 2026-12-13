@@ -2,6 +2,7 @@
 Atualizado em 2026-12-13.
 
 ## Protocolo obrigatório de retomada
+Ler também [AGENTS.md](AGENTS.md), instruções permanentes de condução para qualquer sessão.
 - Ler este arquivo primeiro. Consultar apenas as seções pertinentes do README e os artefatos necessários à próxima ação.
 - Não repetir etapas concluídas sem divergência concreta, mudança de dados/metodologia ou reprodução independente explicitamente delimitada.
 - Trabalhar uma questão por vez; resumir resultados, evidências, limitações e decisão. Não despejar CSVs completos no chat.
@@ -125,3 +126,8 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 - Cursor atualizado: SC-011.1 (pendente); nenhuma tarefa ativa. Este cursor substitui o cursor de tarefa-pai SC-011 acima.
 - Próxima ação exata: recuperar exclusivamente o registro anterior da auditoria estrutural, persistir fonte ou ausência e fechar SC-011.1 antes de avançar.
 - Limitação: plano de lotes e tolerâncias dependem da especificação SC-012; não há garantia de tamanho de contexto nem de acesso ao histórico anterior.
+
+### CP-002 — 2026-12-13 — instruções autônomas de retomada
+- AGENTS.md criado no commit 6c0fd2dd8358966063655b9916902b681fb86389; protocolo de comportamento separado do estado operacional.
+- Cursor permanece SC-011.1; nenhuma análise científica nova.
+- Em nova conversa, ler AGENTS.md e este arquivo antes de executar.
