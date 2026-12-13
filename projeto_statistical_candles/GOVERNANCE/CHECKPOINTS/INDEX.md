@@ -62,7 +62,7 @@ Fonte imutável no Git: [estado integral anterior à reconciliação](https://gi
 
 | Registro | Intervalo na revisão fixada |
 |---|---|
-| HC-001 — reorganização, testes, ressalvas e aceite | 20–27 |
+| Reorganização HC-001 — testes, ressalvas e aceite | 20–27 |
 | SC-013.G0 — início, ambiente e revisão autorizada | 29–38 |
 | SC-013.G0 — lock, integridade CP-030 e esquemas | 40–46 |
 | SC-013.G0 — implementação e evidência do preflight | 48–56 |
