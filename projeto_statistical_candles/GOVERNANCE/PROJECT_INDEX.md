@@ -4,14 +4,14 @@ Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](../AGENT
 
 | Assunto | Fonte canônica | Checkpoints |
 |---|---|---|
-| Finalidade preditiva restaurada, inventário e proposta de planejamento | [STRATEGIC_REDIRECTION.md](STRATEGIC_REDIRECTION.md) | Revisão N3 de 2026-12-13, proposta aguarda aceite |
+| Finalidade preditiva restaurada, inventário e planejamento aprovado | [STRATEGIC_REDIRECTION.md](STRATEGIC_REDIRECTION.md) | Revisão N3 de 2026-12-13, roteiro PRED-01–05 aprovado |
 | Objetivo, dados, janelas, features, ambiente | [METHODOLOGY.md](../METHODOLOGY.md), §§1–3,5,7–8,10 | SC-001–003 |
-| Construção, integração, descritiva, escalonamento | [FOUNDATION.md](../EXPERIMENTS/FOUNDATION.md), §§6,11–13 | SC-001–006 |
-| Nulos global, A/B, C e limitações | [NULL_MODELS.md](../EXPERIMENTS/NULL_MODELS.md), §§14.1–11 | SC-006–007 |
-| Cobertura, oito métricas, lacunas | [BOUNDARY_AUDIT.md](../EXPERIMENTS/BOUNDARY_AUDIT.md), §§14.12–14.12.11 | CP-004/006/008/010/012/014/016/018/020/022/024/026/028 |
-| Ambiente, algoritmo, critérios, lotes, eficiência | [INDEPENDENT_REPRODUCTION.md](../EXPERIMENTS/INDEPENDENT_REPRODUCTION.md), §§14.12.12–15 | CP-030/032/034/035a/036/038 |
-| Preparação, preflight, implementação, benchmark, auditoria e retomada independente | [INDEPENDENT_REPRODUCTION.md](../EXPERIMENTS/INDEPENDENT_REPRODUCTION.md), §§14.12.16–21 | SC-013, preparação, proporcionalidade, produção e aceite integral |
+| Construção, integração, descritiva, escalonamento | [FOUNDATION.md](../testes_e_validacoes/EXPERIMENTS/FOUNDATION.md), §§6,11–13 | SC-001–006 |
+| Nulos global, A/B, C e limitações | [NULL_MODELS.md](../testes_e_validacoes/EXPERIMENTS/NULL_MODELS.md), §§14.1–11 | SC-006–007 |
+| Cobertura, oito métricas, lacunas | [BOUNDARY_AUDIT.md](../testes_e_validacoes/EXPERIMENTS/BOUNDARY_AUDIT.md), §§14.12–14.12.11 | CP-004/006/008/010/012/014/016/018/020/022/024/026/028 |
+| Ambiente, algoritmo, critérios, lotes, eficiência | [INDEPENDENT_REPRODUCTION.md](../testes_e_validacoes/EXPERIMENTS/INDEPENDENT_REPRODUCTION.md), §§14.12.12–15 | CP-030/032/034/035a/036/038 |
+| Preparação, preflight, implementação, benchmark, auditoria e retomada independente | [INDEPENDENT_REPRODUCTION.md](../testes_e_validacoes/EXPERIMENTS/INDEPENDENT_REPRODUCTION.md), §§14.12.16–21 | SC-013, preparação, proporcionalidade, produção e aceite integral |
 
-Localizadores operacionais de SC-013 (não instruções de execução): [código de análise](../statistical_candles/src/analysis/), [evidências de preflight, testes, benchmark, auditoria e retomada](../statistical_candles/data/analysis/independent_reproduction/). Consultar a tabela de registros recentes no índice de checkpoints para localizar a revisão e a linha exatas, inclusive falhas e ressalvas. Ambiente vigente: METHODOLOGY.md §8; protocolo de codagem: AGENTS.md.
+Localizadores operacionais de SC-013 (não instruções de execução): [código histórico](../testes_e_validacoes/statistical_candles/src/analysis/), [evidências de preflight, testes, benchmark, auditoria e retomada](../testes_e_validacoes/statistical_candles/data/analysis/independent_reproduction/). Consultar a tabela de registros recentes no índice de checkpoints para localizar a revisão e a linha exatas, inclusive falhas e ressalvas. Ambiente vigente: METHODOLOGY.md §8; protocolo de codagem: AGENTS.md.
 
 Dados e código: [statistical_candles/](../statistical_candles/). Manifesto de entradas e referências: CP-030. Processar dados volumosos programaticamente. Consultar seções por título, não carregar relatórios inteiros sem necessidade. Histórico anterior no Git, referência c7df9020b2c0e4225cf81d89d7b48a79df5d7e70. Decisões ficam junto ao experimento pertinente; não criar duplicatas.
