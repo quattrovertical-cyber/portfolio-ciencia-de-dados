@@ -1005,7 +1005,7 @@ Saídas versionadas:
 - `data/analysis/null_models/block_boundary_contamination_coverage.csv`
 - `data/analysis/null_models/block_boundary_contamination_metrics.csv`
 
-**Status:** execução registrada e ambos os CSVs versionados; cobertura verificada em SC-011.3. Análise pareada de eficiência direcional e distância por incremento documentada; demais métricas e reprodução independente pendentes. A classificação limpa/contaminada é diagnóstica e não constitui, por si só, uma correção inferencial. Janelas que atravessam gaps continuam excluídas pela regra original.
+**Status:** execução registrada e ambos os CSVs versionados; cobertura verificada em SC-011.3. Análise agregada das oito métricas documentada nas §§14.12.2–10; reprodução independente pendente. A classificação limpa/contaminada é diagnóstica e não constitui, por si só, uma correção inferencial. Janelas que atravessam gaps continuam excluídas pela regra original.
 
 ### 14.12.1 Cobertura limpa — verificação dos resultados versionados
 
@@ -1312,3 +1312,8 @@ A métrica `max_negative_run_ratio` é a maior sequência contígua de sinais �
 Foram conferidos 10.000 registros, dos quais 1.345 vazios e 8.655 com diferenças definidas. Não foram detectadas duplicatas, chaves esperadas ausentes, inconsistências de cobertura, contagens válidas, limites ou diferença de médias à tolerância de 1e-9; resíduo máximo 1,000049e-12. Cobertura ALL_SCALES excluída da matriz. Evidência primária agregada: CP-025a, commit 63ebadf1fb78ff6c3585b80b7ac6946c38c36241.
 
 Em M5, médias limpas negativas em todos os blocos; contaminadas negativas no bloco 5 e positivas nos quatro demais, máximo no bloco 120 (+0,004461413). No conjunto das 25 células contaminadas, seis médias positivas e 19 negativas. Células limpas bloco 5/M15 (44 réplicas) e 30/M120 (11) exigem cautela; grupos vazios não equivalem a diferenças zero. Grupos limpos/contaminados são diagnósticos sujeitos à seleção e à posição das fronteiras. Janelas sobrepostas são dependentes; não há teste inferencial, reprodução independente, evidência causal, horizonte de memória ou previsão. A lacuna de contagem pareada da alternância permanece conforme §14.12.8.
+
+
+### 14.12.11 — Reconciliação final das evidências (SC-011.6.8)
+
+As §§14.12.1–10 e os checkpoints CP-008/010/012/014/016/018/020/022/024/026 documentam cobertura e oito métricas dos CSVs versionados, sem recálculo. SC-011 encerra a recuperação delimitada de evidências. SC-009 permanece REGISTRADA: verificações agregadas recuperadas, mas log/comando integral e verificação histórica das junções com block_shuffle_replicates.csv não recuperados (CP-004). SC-010 permanece REGISTRADA quanto à interpretação histórica integral não recuperada (CP-006); os resumos quantitativos verificados substituem as lacunas para a finalidade delimitada de SC-011, não comprovam a identidade com aquela interpretação. A contagem pareada de alternância permanece indisponível (§14.12.8). Grupos vazios e esparsos, seleção por fronteiras e dependência de janelas limitam interpretação; percentis empíricos não são p-valores. Nenhuma inferência causal, de fractalidade, memória ou previsão. Próxima etapa: especificar reprodução independente (SC-012), sem executá-la antes de fixar critérios.
