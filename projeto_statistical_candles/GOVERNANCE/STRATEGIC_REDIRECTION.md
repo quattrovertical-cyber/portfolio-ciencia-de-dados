@@ -1,7 +1,10 @@
 # Statistical Candles — revisão estratégica e proposta de redirecionamento
-Data: 2026-12-13. Revisão N3 autorizada pelo pesquisador. Finalidade corrigida conforme esclarecimento expresso nesta conversa; roteiro aprovado pelo pesquisador com ajuste de escopo em 2026-12-13; desenvolvimento, treinamento e validação em M1. Aplicação posterior em terminal de trading é externa ao escopo deste pipeline. SC-014 e ML não iniciados.
+Data: 2026-12-13. Revisão N3 autorizada pelo pesquisador. Finalidade corrigida conforme esclarecimento expresso nesta conversa; roteiro aprovado pelo pesquisador com ajuste de escopo em 2026-12-13; desenvolvimento, treinamento e validação em M1. Aplicação posterior em terminal de trading é externa ao escopo deste pipeline. SC-014 não iniciada; texto original abaixo é histórico, inclusive o roteiro escalar e o estado de ML à época. Revisão vigente: PREDICTIVE_PIPELINE.md §0.
 
-## 1. Decisão de finalidade
+## Revisão vigente — 2026-12-13
+O pesquisador redefiniu o alvo: direção e amplitude futuras em 5/15/30/60/240 barras M1, com probabilidades de classe e incerteza de amplitude. Preservar engenharia de features, aprendizagem explícita, WFA/WFO Korotky e separação da camada eventual de sinal. A regressão escalar h=5 foi concluída como primeiro experimento (diagnóstico desfavorável); não é mais contrato ativo. O roteiro PRED-01R→02R→03R→04R→05 proposto em [contrato vigente](../PREDICTIVE_PIPELINE.md#0-contrato-vigente--revisão-de-2026-12-13) substitui a continuidade direta do roteiro abaixo; sua execução depende do cursor e aceite das escolhas técnicas. Não reabrir exploração nem iniciar trading. A motivação de horizontes maiores não demonstra caos ou ausência de memória.
+
+## 1. Decisão de finalidade (histórica)
 Objetivo principal: construir dataset com features pré-estabelecidas para treinamento e tentativa de modelos preditivos, inclusive redes neurais treinadas por backpropagation, e avaliar generalização fora da amostra. Estatística exploratória é instrumental: verificar plausibilidade de investir em modelagem complexa, não finalidade autônoma nem exigência de demonstração de fractalidade. A hipótese de similaridade entre escalas foi uma motivação exploratória histórica, não uma condição prévia nem uma linha de desenvolvimento atual. Backpropagation é método de cálculo de gradientes para treinamento, não arquitetura ou alvo já definidos. Preservar evidências de exploração, sem confundir regularidades contemporâneas com sinal preditivo. Nenhuma promessa de previsão lucrativa.
 
 ## 2. Rastreabilidade do desvio
