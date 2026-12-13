@@ -102,3 +102,20 @@ HC-002: início [ea0a38e](https://github.com/quattrovertical-cyber/portfolio-cie
 **Revisão estratégica N3 — finalidade restaurada (2026-12-13).** Determinação do pesquisador: finalidade principal é dataset para treinamento preditivo, inclusive backpropagation; exploração estatística instrumental, similaridade entre temporalidades como hipótese de transferência. [Relatório e proposta](../STRATEGIC_REDIRECTION.md), commit [42152d3](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/42152d373fbfaa6ba09d0e975a0338b67f196982). SC-013 e evidências preservadas. SC-014 suspensa; roteiro PRED-01–06 aguarda aprovação, nenhuma execução de ML. Não atribuir a finalidade corrigida a textos históricos que não a registravam.
 
 **Redirecionamento aprovado e arquivamento (2026-12-13).** Roteiro PRED-01–05 em M1 aprovado; PRED-06 retirado; SC-014–017 fora do caminho crítico. Etapa exploratória movida para ../../testes_e_validacoes/ no commit a8de174bd8216aedab8d6f794478681354296175, 2729 arquivos com blobs idênticos. Referências históricas preservadas; consultar snapshot anterior para reprodução. Nenhum treinamento iniciado.
+
+
+## Marcos preditivos posteriores ao arquivamento (2026-12-13)
+
+Registros científicos nas revisões fixadas abaixo; não são cursores alternativos.
+
+| Marco | Registro versionado |
+|---|---|
+| PRED-01–04 escalar, primeiro treino real e resultado desfavorável | [a4b6cc7](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/a4b6cc778ec6bc7f0e3a70da4d26248b0dff766f), PREDICTIVE_PIPELINE.md §8.4 |
+| Revisão para direção/amplitude probabilísticas em cinco horizontes | [a6307ef](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/a6307ef3ccdd8dc777bd682843e9a7c50a522796), §0 |
+| PRED-01R, especificação operacional | [825599b](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/825599bad07905661a9e3752cd44716b08fde143), §0.5 |
+| PRED-02R, dataset aceito | [1fb6ce5](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/1fb6ce5b8c1714a9e188dabf735361627f083db9), §0.7 |
+| PRED-03R, referências aceitas funcionalmente | [15a4684](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/15a4684cca843f821b831d4e4b602391754216f8), §0.9 |
+| PRED-04R, rede publicada, teste a confirmar | [6a2da30](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/6a2da304de5ead4351f6e96c52f723a6ca12056b), §0.10 |
+| Revisão documental de marco, achados e hipótese de persistência | [c95ed71](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/c95ed714b0a5343beb98eb16527a18c125347c29), §0.11 |
+
+A revisão de marco não muda objetivos, critérios ou autorizações científicas. Relatórios históricos e artefatos preservados; próxima ação exclusivamente no cursor.
