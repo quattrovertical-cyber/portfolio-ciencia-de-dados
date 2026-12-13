@@ -1,0 +1,16 @@
+{
+  "commit_available": 17053822976,
+  "in_job": true,
+  "job_limits": {
+    "active_processes": null,
+    "cpu_flags": 0,
+    "cpu_rate_raw": 0,
+    "flags": 12288,
+    "job_memory": null,
+    "process_memory": null
+  },
+  "logical_cpus": 12,
+  "physical_available": 7509716992,
+  "physical_total": 17005821952,
+  "usable_cpus": 12
+}
