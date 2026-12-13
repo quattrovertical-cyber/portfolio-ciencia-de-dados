@@ -992,7 +992,7 @@ O modelo C preserva o pareamento sinal-magnitude de cada incremento, mas não is
 
 **Próxima etapa recomendada:** executar e analisar a auditoria de contaminação por fronteiras artificiais antes de decidir se é necessário um desenho alternativo (por exemplo, block bootstrap ou permutação circular). Não iniciar previsão/ML neste ponto.
 
-### 14.12 Auditoria de contaminação por fronteiras artificiais — script preparado
+### 14.12 Auditoria de contaminação por fronteiras artificiais
 
 Script:
 - [audit_block_boundary_contamination.py](statistical_candles/src/analysis/audit_block_boundary_contamination.py)
@@ -1001,9 +1001,24 @@ A auditoria reconstrói as permutações do modelo C com a mesma seed (`20261215
 
 Cada janela é classificada como limpa (zero fronteiras artificiais) ou contaminada (uma ou mais fronteiras). Para cada réplica, escala e grupo, o script calcula as oito métricas na série original e na sintética usando exatamente os mesmos `start_index`, além da diferença pareada sintético menos original. Também calcula cobertura, número de fronteiras por janela e a quantidade de inícios comuns limpos simultaneamente nas cinco escalas.
 
-Saídas esperadas:
+Saídas versionadas:
 - `data/analysis/null_models/block_boundary_contamination_coverage.csv`
 - `data/analysis/null_models/block_boundary_contamination_metrics.csv`
 
-**Status:** script versionado; execução local e interpretação dos resultados pendentes. A classificação limpa/contaminada é diagnóstica e não constitui, por si só, uma correção inferencial. Janelas que atravessam gaps continuam excluídas pela regra original.
+**Status:** execução registrada e ambos os CSVs versionados; cobertura verificada em SC-011.3. Análise pareada e reprodução independente ainda pendentes. A classificação limpa/contaminada é diagnóstica e não constitui, por si só, uma correção inferencial. Janelas que atravessam gaps continuam excluídas pela regra original.
 
+### 14.12.1 Cobertura limpa — verificação dos resultados versionados
+
+Fonte: [CSV de cobertura](statistical_candles/data/analysis/null_models/block_boundary_contamination_coverage.csv), blob `8170d976e9e444325d9bb9729e7e31ff1c7508f0`. Agregação direta das 6.000 linhas, sem reexecutar o modelo: média aritmética de clean_fraction × 100 nas 200 réplicas de cada combinação. Todos os denominadores são 91.313; nenhuma inconsistência em clean_windows + contaminated_windows = window_count ou clean_fraction = clean_windows/window_count (tolerância de conferência 1e-9).
+
+| Bloco | M5 (%) | M15 (%) | M30 (%) | M60 (%) | M120 (%) | ALL_SCALES (%) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 40,263796 | 0,000537 | 0 | 0 | 0 | 0 |
+| 15 | 80,227114 | 14,333151 | 0,155602 | 0 | 0 | 0 |
+| 30 | 90,223254 | 57,628684 | 8,767388 | 0,197699 | 0,000274 | 0,000274 |
+| 60 | 95,223303 | 79,296190 | 55,417953 | 7,680807 | 0,340992 | 0,340992 |
+| 120 | 97,621335 | 89,692453 | 77,799130 | 54,029569 | 10,045612 | 10,045612 |
+
+Réplicas sem nenhuma janela limpa (de 200): bloco 5/M15: 156; bloco 5/M30, M60, M120 e ALL_SCALES: 200 cada; bloco 15/M60, M120 e ALL_SCALES: 200 cada; bloco 30/M120 e ALL_SCALES: 189 cada. Todas as demais combinações: zero réplicas sem janelas limpas.
+
+A cobertura cai com a escala e cresce com o tamanho de bloco nesta amostra. Mesmo no bloco 120, somente cerca de 10,05% dos inícios são limpos simultaneamente nas cinco escalas. Grupos limpos muito pequenos ou ausentes limitam comparações; não representam necessariamente a população completa de janelas. Ausência de grupo limpo não equivale a diferença de métrica zero. A cobertura não quantifica isoladamente o efeito das fronteiras sobre as métricas. A análise pareada e a reprodução independente permanecem pendentes.
