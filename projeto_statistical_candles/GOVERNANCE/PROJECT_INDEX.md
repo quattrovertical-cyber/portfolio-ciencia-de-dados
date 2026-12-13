@@ -4,6 +4,7 @@ Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](../AGENT
 
 | Assunto | Fonte canônica | Checkpoints |
 |---|---|---|
+| Finalidade preditiva restaurada, inventário e proposta de planejamento | [STRATEGIC_REDIRECTION.md](STRATEGIC_REDIRECTION.md) | Revisão N3 de 2026-12-13, proposta aguarda aceite |
 | Objetivo, dados, janelas, features, ambiente | [METHODOLOGY.md](../METHODOLOGY.md), §§1–3,5,7–8,10 | SC-001–003 |
 | Construção, integração, descritiva, escalonamento | [FOUNDATION.md](../EXPERIMENTS/FOUNDATION.md), §§6,11–13 | SC-001–006 |
 | Nulos global, A/B, C e limitações | [NULL_MODELS.md](../EXPERIMENTS/NULL_MODELS.md), §§14.1–11 | SC-006–007 |
