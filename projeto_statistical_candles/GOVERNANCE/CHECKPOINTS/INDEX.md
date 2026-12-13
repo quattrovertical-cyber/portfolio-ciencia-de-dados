@@ -70,3 +70,23 @@ Fonte imutável no Git: [estado integral anterior à reconciliação](https://gi
 | SC-013.G0 — métricas e agregação | 62–64 |
 
 A [seção 14.12.16](../../EXPERIMENTS/INDEPENDENT_REPRODUCTION.md) consolida evidências e decisões pertinentes ao experimento. Os relatos de runtime Linux das linhas 32–34 não têm comprovação instrumental recuperada e não constituem evidência confirmada. O estado vigente continua exclusivamente em PROJECT_STATE.md. 
+
+## SC-013.G0 — registros após a primeira reconciliação e HC-002
+
+Fonte fixada para consulta: [relatório de reprodução independente na revisão anterior à HC-002](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/1a4b7b7f7f10e84b623aeb6a865159feb2f1de9e/projeto_statistical_candles/EXPERIMENTS/INDEPENDENT_REPRODUCTION.md), blob 54f6c96202a539c7e469ba64eb942d11e970d125. Linhas abaixo referem-se exclusivamente a essa revisão. Estado operacional não é recuperado de registros históricos.
+
+| Registro | Linhas |
+|---|---|
+| Ambiente, preflight e implementação inicial | 52–70 |
+| Comparador, integração e persistência candidata | 72–76 |
+| Suíte sintética e evidências negativas | 78–82 |
+| Revisão autorizada: 100 lotes de dez réplicas | 84 |
+| Aceite sintético 10/10 | 86 |
+| Desenho, entradas e executor de benchmark | 88–92 |
+| Dependência ausente e complementação do workspace | 94 |
+| Exclusão preventiva por memória | 96 |
+| Benchmark PASS, avaliação inicial | 98 |
+| Verificador e aceite da auditoria | 100–102 |
+| Teste e aceite da retomada paralela, seleção 4/2048 | 104–106 |
+
+HC-002: início [ea0a38e](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/ea0a38e7be702630195c82fbf6bdf1815652a002); atualização de apresentação, síntese e metodologia em [483fea2](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/483fea2bf0189788069254d4fe34914e0b430fb0), [6df8e28](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/6df8e283b5d6712ed0f2cbbe42a735d398897189) e [c6a8ec8](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/c6a8ec8b17a7c3254cecd57b26e339a0b4b7bc0c). Nenhum checkpoint científico novo atribuído a essas alterações documentais.
