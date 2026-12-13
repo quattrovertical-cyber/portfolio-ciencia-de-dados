@@ -1,0 +1,55 @@
+{
+  "confirmed_test_lots": 1,
+  "confirmed_test_replicas": 10,
+  "final_state_sha256": "fc8a54d1b406e72fef5b7603fbddbbc74694c964feb8780d07cad97da7942a5a",
+  "finished_utc": "2026-12-13T18:12:31.498642+00:00",
+  "initial_confirmed_test_lots": 0,
+  "initial_replay_seconds": 0.002618600003188476,
+  "last_marker_sha256": "87629013d44289b5a12a51bd31ffaae791fa5bd77a2cd47ee26a3b179800863d",
+  "limit": 1,
+  "memory": {
+    "interval_seconds": 0.05,
+    "max_observed_children": 4,
+    "missed_process_samples": 0,
+    "monitor_error": null,
+    "peak_sampled_private_bytes": 692854784,
+    "peak_sampled_rss_bytes": 780967936,
+    "samples": 122
+  },
+  "mode": "validation",
+  "persisted_equivalence_pass": true,
+  "preparation_seconds": 2.7399241999992228,
+  "production_confirmations": 0,
+  "resources": {
+    "commit_available": 16642244608,
+    "in_job": true,
+    "job_limits": {
+      "active_processes": null,
+      "cpu_flags": 0,
+      "cpu_rate_raw": 0,
+      "flags": 12288,
+      "job_memory": null,
+      "process_memory": null
+    },
+    "logical_cpus": 12,
+    "physical_available": 7042822144,
+    "physical_total": 17005821952,
+    "usable_cpus": 12
+  },
+  "run_id": "fd_20261213_201134",
+  "scope": "G0 final driver integration",
+  "started_utc": "2026-12-13T18:12:23.385862+00:00",
+  "status": "PASS",
+  "transactions": [
+    {
+      "comparison_seconds": 0.12274189999880036,
+      "isolated_plan_seconds": 0.02623680000033346,
+      "lot": "L01",
+      "post_transaction_replay_seconds": 0.03159679999953369,
+      "transaction_residual_seconds": 0.12694750000082422,
+      "transaction_seconds": 4.998613600000681,
+      "worker_wall_seconds": 4.748924200001056
+    }
+  ],
+  "wall_seconds": 8.111156399998436
+}
