@@ -12,7 +12,7 @@
 - Continuação: .6 max_positive_run_ratio; .7 max_negative_run_ratio; .8 reconciliação SC-011.6/SC-011 e status SC-009/010. Não iniciar SC-012 antes de fechar SC-011.
 - Governança: AGENTS.md. Histórico e backlog integral preservados abaixo; consultar apenas trechos pertinentes. Indicações anteriores de cursor são históricas.
 - Manutenção: atualizar este bloco no mesmo commit de cada mudança de estado/checkpoint neste arquivo. Se divergência com histórico, bloquear avanço e reconciliar.
-- Intervenção operacional de continuidade: alterações implementadas e conferidas por leitura; teste em conversa nova PENDENTE. Próxima ação autorizada: teste de retomada somente leitura conforme AGENTS.md; não iniciar análise científica até registrar aprovação do teste.
+- Intervenção operacional de continuidade: teste de retomada em conversa nova APROVADO (registro operacional abaixo, após CP-020). Próxima ação autorizada: persistir início de SC-011.6.5; nenhuma análise científica iniciada no teste.
 
 ## FIM DO CURSOR CANÔNICO
 
@@ -289,3 +289,8 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### Registro operacional de continuidade — após CP-020
 - Cursor científico inalterado. Bloco canônico introduzido no commit 2d12e6305b91e1fcbf753bbcd2dc7c9142a2de09; AGENTS.md alinhado no commit 491630864762a0f4cee489edd072b280fa08c5cb; leitura de ambos conferida. Histórico anterior preservado. README, scripts e dados não alterados nesta intervenção operacional.
 - Teste de retomada em sessão nova ainda pendente; não confundir conferência nesta sessão com teste independente. Próxima ação operacional: teste de leitura sem execução científica.
+
+### Registro operacional — teste de retomada em conversa nova — 2026-12-13
+- APROVADO para recuperação documental: sessão iniciada apenas com pedido de continuidade, sem reconstrução de histórico pelo usuário. Leitura na branch main: AGENTS.md blob 43794ab927063f26546be5b3604bb1615081ca6a; PROJECT_STATE.md antes deste registro blob bc3d7d2031ac6cbc0191211d009dc9af4479ed27. Cursor comparado ao fechamento CP-020 e critérios CP-014/015; concordância de tarefa, dependências, entradas versionadas, critérios, restrições e ausência de escrita científica pendente.
+- Teste somente leitura até a aprovação; nenhuma análise, recálculo ou alteração de README, scripts ou dados. Blobs das entradas recuperados do cursor, não conferidos diretamente nos artefatos neste teste; conferência efetiva reservada à unidade científica. A primeira leitura retornou também histórico além do bloco solicitado; sem execução de instruções históricas. README dispensado por natureza operacional.
+- Checkpoint científico permanece CP-020; SC-011.6.5 PENDENTE. Próxima ação autorizada: persistir início da unidade e agregar exclusivamente alternation_rate conforme cursor, sem recálculo.
