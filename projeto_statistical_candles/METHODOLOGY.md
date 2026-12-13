@@ -214,7 +214,9 @@ uv lock --check
 (Get-FileHash uv.lock -Algorithm SHA256).Hash
 ```
 
-A forma vigente para executar um script autorizado é `uv run --locked --all-packages python projeto_statistical_candles/statistical_candles/src/analysis/<script>.py`, a partir da raiz do repositório, substituindo o nome pelo executor indicado no cursor. Não executar etapas já aceitas nem produção antes do gate G0. Consultar AGENTS.md para barras de progresso e limites computacionais.
+Para a fase preditiva, consultar [PREDICTIVE_PIPELINE.md](PREDICTIVE_PIPELINE.md) e o cursor. O gate G0 pertence exclusivamente à reprodução histórica SC-013.
+
+A forma vigente para executar um script autorizado é `uv run --locked --all-packages python projeto_statistical_candles/statistical_candles/src/analysis/<script>.py`, a partir da raiz do repositório, substituindo o nome pelo executor indicado no cursor. Não repetir etapas aceitas nem executar treinamento antes da autorização no cursor. Consultar AGENTS.md para barras de progresso e limites computacionais.
 
 ### Comandos históricos das etapas fundacionais
 
