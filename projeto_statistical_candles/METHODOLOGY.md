@@ -4,7 +4,7 @@ Seções originais preservadas; indicações de retomada no texto são históric
 
 ## 1. Objetivo
 
-Construir dataset com features pré-estabelecidas para treinamento e avaliação de modelos preditivos, inclusive redes neurais com backpropagation. A investigação estatística multiescala é exploratória, destinada a avaliar a pertinência da tentativa de modelagem. A hipótese auxiliar de similaridade entre escalas visa testar a possibilidade de transferência de aprendizado (por exemplo M1→D1), sem presumir fractalidade. Finalidade corrigida por determinação do pesquisador em 2026-12-13; ver [revisão estratégica](GOVERNANCE/STRATEGIC_REDIRECTION.md). A formulação anterior está preservada no histórico Git.
+Construir dataset com features pré-estabelecidas para treinamento e avaliação de modelos preditivos, inclusive redes neurais com backpropagation. A investigação estatística multiescala é exploratória, destinada a avaliar a pertinência da tentativa de modelagem. A exploração de similaridade entre escalas foi instrumental e está encerrada. O desenvolvimento e validação preditiva concentram-se em M1; aplicação no terminal de trading é externa ao escopo. Finalidade corrigida por determinação do pesquisador em 2026-12-13; ver [revisão estratégica](GOVERNANCE/STRATEGIC_REDIRECTION.md). A formulação anterior está preservada no histórico Git.
 
 **Princípio metodológico:** preservar as observações originais M1 e construir janelas multiescala diretamente sobre elas, evitando perda de informação causada por agregações intermediárias.
 
@@ -75,15 +75,15 @@ Importa os dados M1, normaliza os campos, valida os registros e gera o arquivo P
 
 - [multiscale_windows.py](statistical_candles/src/features/multiscale_windows.py)
 - [build_window_index.py](statistical_candles/src/features/build_window_index.py)
-- [validate_windows.py](statistical_candles/src/dataset/validate_windows.py)
-- [validate_window_index.py](statistical_candles/src/dataset/validate_window_index.py)
+- [validate_windows.py](testes_e_validacoes/statistical_candles/src/dataset/validate_windows.py)
+- [validate_window_index.py](testes_e_validacoes/statistical_candles/src/dataset/validate_window_index.py)
 
 Gera as janelas multiescala e seus índices sobre a série M1 original. As validações verificam quantidades, continuidade temporal, dimensões e integridade dos índices.
 
 ### 5.3 Distribuição
 
 - [compute_distribution.py](statistical_candles/src/features/compute_distribution.py)
-- [validate_distribution.py](statistical_candles/src/dataset/validate_distribution.py)
+- [validate_distribution.py](testes_e_validacoes/statistical_candles/src/dataset/validate_distribution.py)
 
 Calcula estatísticas dos preços de fechamento e das variações sucessivas:
 - Média e mediana.
@@ -100,7 +100,7 @@ Cada arquivo possui 30 colunas. As estimativas de assimetria e curtose do M5 sã
 ### 5.4 Amplitude
 
 - [compute_amplitude.py](statistical_candles/src/features/compute_amplitude.py)
-- [validate_amplitude.py](statistical_candles/src/dataset/validate_amplitude.py)
+- [validate_amplitude.py](testes_e_validacoes/statistical_candles/src/dataset/validate_amplitude.py)
 
 Calcula características geométricas das janelas a partir de OHLC M1:
 - Amplitude total.
@@ -117,7 +117,7 @@ Cada arquivo possui 14 colunas.
 ### 5.5 Trajetória
 
 - [compute_trajectory.py](statistical_candles/src/features/compute_trajectory.py)
-- [validate_trajectory.py](statistical_candles/src/dataset/validate_trajectory.py)
+- [validate_trajectory.py](testes_e_validacoes/statistical_candles/src/dataset/validate_trajectory.py)
 
 Reconstrói o caminho do preço a partir dos fechamentos M1:
 - Deslocamento líquido.
@@ -135,7 +135,7 @@ Cada arquivo possui 16 colunas.
 ### 5.6 Dinâmica
 
 - [compute_dynamics.py](statistical_candles/src/features/compute_dynamics.py)
-- [validate_dynamics.py](statistical_candles/src/dataset/validate_dynamics.py)
+- [validate_dynamics.py](testes_e_validacoes/statistical_candles/src/dataset/validate_dynamics.py)
 
 Investiga mudanças nos deslocamentos e na intensidade dos movimentos, utilizando exclusivamente os fechamentos M1.
 
@@ -203,9 +203,9 @@ Dependências declaradas em `statistical_candles/pyproject.toml`:
 - Scikit-learn
 - Matplotlib
 
-### Ambiente vigente para SC-013
+### Ambiente histórico de SC-013
 
-Na raiz do repositório portfolio-ciencia-de-dados, utilizar o workspace uv principal (.venv), Windows 11 AMD64, CPython 3.13.18, NumPy 2.5.5, pandas 3.1.2 e PyArrow 26.0.1, conforme CP-032 revisado e §14.12.16 do [relatório](EXPERIMENTS/INDEPENDENT_REPRODUCTION.md). O lock congelado tem SHA256 1cd5064383180178e680d2fee0eca32587a18b842c42f1749534082199f7c9e6. A sincronização integral instala as dependências já declaradas dos membros, inclusive threadpoolctl 3.8.0, sem alterar o lock. Não adicionar dependências nem executar ML nesta fase.
+Na raiz do repositório portfolio-ciencia-de-dados, utilizar o workspace uv principal (.venv), Windows 11 AMD64, CPython 3.13.18, NumPy 2.5.5, pandas 3.1.2 e PyArrow 26.0.1, conforme CP-032 revisado e §14.12.16 do [relatório](testes_e_validacoes/EXPERIMENTS/INDEPENDENT_REPRODUCTION.md). O lock congelado tem SHA256 1cd5064383180178e680d2fee0eca32587a18b842c42f1749534082199f7c9e6. A sincronização integral instala as dependências já declaradas dos membros, inclusive threadpoolctl 3.8.0, sem alterar o lock. Não adicionar dependências nem executar ML nesta fase.
 
 ```powershell
 uv sync --locked --all-packages
@@ -218,7 +218,7 @@ A forma vigente para executar um script autorizado é `uv run --locked --all-pac
 
 ### Comandos históricos das etapas fundacionais
 
-Os exemplos abaixo foram preservados como registro histórico, com diretório de trabalho statistical_candles/; não constituem instruções vigentes de retomada:
+Os exemplos abaixo são históricos, válidos na estrutura anterior ao arquivamento (snapshot b897204801d259d3d16cac4473513c81dd5d4b9a), não instruções de execução corrente. Os validadores foram movidos para testes_e_validacoes/.
 
 ```powershell
 uv run python src/ingestion/load_data.py
@@ -262,7 +262,7 @@ A base multiescala de características é instrumento para treinamento preditivo
 - Comportamentos direcionais e não direcionais.
 - Possíveis propriedades de escala e estruturas fractais.
 
-A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro de modelagem proposto está em GOVERNANCE/STRATEGIC_REDIRECTION.md e aguarda aceite; as restrições da fase anterior não autorizam treinamento por si só.
+A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro PRED-01–05 aprovado está em GOVERNANCE/STRATEGIC_REDIRECTION.md; treinamento após contrato e dataset supervisionado aprovados, conforme cursor.
 
 **Nenhuma hipótese deverá ser considerada comprovada apenas por semelhança visual ou proximidade entre médias.**
 
