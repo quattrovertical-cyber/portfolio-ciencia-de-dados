@@ -1,7 +1,7 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- CP-038 congelado (commit 636626046d9743cdab6fcc3ccc77e912830b9451). HC-001 CONCLUÍDA COM RESSALVAS, aceite de 2026-12-13. Única unidade operacional: SC-013.G0 EM EXECUÇÃO — persistência e retomada em sandbox sintético publicadas e documentadas, testes pendentes; próxima unidade: suíte sintética CP-034 e testes de recuperação.
+- CP-038 congelado (commit 636626046d9743cdab6fcc3ccc77e912830b9451). HC-001 CONCLUÍDA COM RESSALVAS, aceite de 2026-12-13. Única unidade operacional: SC-013.G0 EM EXECUÇÃO — suíte sintética CP-034 e recuperação iniciadas; DOCUMENTAÇÃO PENDENTE até publicação e releitura.
 - Ambiente principal uv Windows 11 AMD64, CPython 3.13.18, NumPy 2.5.5, pandas 3.1.2, PyArrow 26.0.1; lock e preflight PASS local persistido, PCG64 relatado. CP-030: 7 blobs exatos, 4 textos CRLF→LF; 91.313 inícios comuns, 99.927 incrementos válidos. Módulos de permutação, métricas, comparador, integração e persistência sintética publicados, não testados funcionalmente. Evidências e blobs em §14.12.16 do relatório.
 - Produção bloqueada; L01–L50 0/50. RNG único PCG64 seed 20261215, ordem congelada. Comparação por chaves, inteiros/máscaras exatos, reais 1e-9 + 1e-12×|referência|; fechamento interno 1e-12. Pendentes suíte sintética, driver autorizado, equivalência e benchmark.
 - SC-011 concluída; SC-012 concluída como especificação. SC-009/010 REGISTRADAS: lacunas CP-004/006 e contagem pareada histórica ausente CP-022. Recuperação não é reprodução; janelas dependentes, percentis não são p-valores, grupos diagnósticos. Não inferir causalidade, fractalidade, memória ou previsão; ML não autorizado.
