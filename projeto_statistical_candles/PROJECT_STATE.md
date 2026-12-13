@@ -1,13 +1,13 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-036; SC-012.4 e SC-012 CONCLUÍDAS (especificação); nenhuma subtarefa ativa; documentação reconciliada.
+- Checkpoint científico: CP-037; intervenção operacional de eficiência computacional EM EXECUÇÃO; DOCUMENTAÇÃO PENDENTE; SC-012 concluída.
 - Cursor científico único: SC-013.G0 PENDENTE — pré-verificação obrigatória de ambiente, entradas, código independente e testes sintéticos; nenhuma réplica autorizada antes do gate. SC-012: 4/4. SC-011.6: 8/8; SC-011: 6/6.
 - Entradas de referência: statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5), block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0); script statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1). Manifesto de oito entradas diretas fixado em CP-030; conferir blobs antes da execução.
 - Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
 - Registro científico: README §§14.12.1–14, último commit 9ab9c1e396ec7169404d93ab5396b622fb0a45b5; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
 - Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
-- Próxima ação: registrar início SC-013.G0 e verificar pré-condições CP-035a/036; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
+- Próxima ação: reconciliar diretriz de eficiência computacional autorizada antes de SC-013.G0; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
 - Governança: AGENTS.md; histórico preservado abaixo, consultar trechos pertinentes. Atualizar cursor e checkpoint no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 ## FIM DO CURSOR CANÔNICO
@@ -466,3 +466,6 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### CP-036 — SC-012.4 e SC-012 concluídas (especificação)
 - Manifesto e critérios de retomada CP-035a persistidos no commit 099348856ecff16db53299342024868ac27640fe; README §14.12.14 publicado e relido, commit 9ab9c1e396ec7169404d93ab5396b622fb0a45b5, blob b0fc417074ff3e07bdb6cfde9c2f4a1d299c77d2. Documentação reconciliada; SC-012 4/4. Critérios CP-034 e entradas CP-030 preservados. A escolha de dez réplicas por lote é operacional; custo não aferido.
 - Próxima ação única SC-013.G0 PENDENTE: registrar início e verificar ambiente, entradas, código independente versionado, casos sintéticos e saída separada conforme CP-035a; subdividir G0 se necessário. Nenhuma réplica antes da aprovação do gate. Ambiente alvo não validado, nenhuma reprodução, nenhum resultado empírico novo, nenhuma alteração de dados/scripts. L01–L50: 0/50 confirmados.
+
+### CP-037 — início da intervenção operacional de eficiência computacional
+- Autorizada pelo usuário antes de SC-013.G0: formalizar diretriz permanente em AGENTS.md, critérios técnicos no README e gate de equivalência/benchmark em G0. Nenhuma execução científica, alteração de tolerâncias, dados ou scripts. SC-013.G0 permanece pendente; L01–L50 não iniciados. Documentação pendente até releitura e fechamento.
