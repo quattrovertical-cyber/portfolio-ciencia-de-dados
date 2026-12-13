@@ -75,6 +75,11 @@ uv run --locked --all-packages python projeto_statistical_candles/statistical_ca
  
 Sincronizar statistical_candles/data/predictive/pred03r/<run>/report.json inclusive FAIL. Após aceite, PRED-04R; WFO e mercado ainda não iniciados. Hipótese interpretativa do pesquisador: equilíbrio marginal de sinais pode coexistir com persistência direcional; não prova influência algorítmica, e concordância entre horizontes não prova persistência contínua. Sem novos alvos/features ou investigação exploratória automática.
  
+### 0.9. PRED-03R — aceite funcional (2026-12-13)
+Execução 20261213T210552Z_11a0be08, [report.json](statistical_candles/data/predictive/pred03r/20261213T210552Z_11a0be08/report.json), blob 8c877136d7be69681e0b93846715b29f7f89cfba. PASS 5/5 (direction_and_portable, missing_classes, amplitude_and_portable, metric_fixtures, invalid_inputs), market_rows_used=0, seed 20261213, tempo 0,034050 s, Python 3.13.18, NumPy 2.5.5, sklearn 1.10.0. Identidades dos quatro códigos Git LF e CRLF locais recomputadas exatamente: check_probabilistic_baselines.py e98ed3bab18c851261738badcffc2d4d1c0a70ff; probabilistic_baselines.py 7c37d900a2d530d0d9ae5d35ffa9f15e1badb835; baselines.py 8154ec01f463d5dc19af69309596d0d93293a75e; build_supervised_dataset.py 54573bd90b16d9b5dc0ad7573a2abc4502c02639. Aceite por relatório local e inspeção de identidade, sem reexecução remota.
+
+Resultados sintéticos n=128: frequência/logística, log loss 1,097650/0,310127, Brier 0,666108/0,192222, acurácia 0,328125/0,875, balanced accuracy 0,333333/0,864864; suporte 52/34/42, matrizes reconciliadas e dez bins por classe com total 128. Quantis empíricos/Ridge: MAE 2,625010/0,876918, RMSE 3,256223/1,125408, viés −0,181405/−0,014292, pinball média 0,819024/0,279481, cobertura 0,7421875/0,71875, largura média 8,114960/2,322268, zero cruzamentos. Métricas finitas quando definidas; bins vazios podem ser N/A. Cobertura nominal 80% não garantida, diagnóstico sintético não evidência de mercado. Aceite operacional PRED-03R concluído. Próxima unidade PRED-04R: implementar MLP probabilística compartilhada conforme §0.5 e verificar gradientes, máscaras, portabilidade e invariantes sintéticos antes de treino real limitado ao prefixo. Nenhum novo ajuste de método, dado de mercado ou WFO nesta intervenção.
+
 ---
 
 # Histórico — contrato escalar e evidências PRED-01–04
