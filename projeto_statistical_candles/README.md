@@ -373,6 +373,8 @@ uv run python src/analysis/build_multiscale_dataset.py
 uv run python src/analysis/validate_multiscale_dataset.py
 
 uv run python src/analysis/compute_multiscale_descriptive.py
+uv run python src/analysis/analyze_multiscale_scaling.py
+uv run python src/analysis/test_shuffle_null_model.py
 ```
 
 As etapas já concluídas não precisam ser executadas novamente, salvo alteração nos dados ou na metodologia. A integração e sua auditoria podem ser repetidas sem recalcular as quatro classes de características.
