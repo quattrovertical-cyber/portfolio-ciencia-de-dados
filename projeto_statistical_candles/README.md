@@ -719,46 +719,25 @@ Esses padrões podem combinar propriedades do processo de preços com consequên
 
 ### 13.6 Situação da validação de robustez
 
-A correção dos casos sem oportunidade em `alternation_rate` foi implementada e auditada. Foram identificadas duas janelas inválidas em M5 e nenhuma nas demais escalas; os casos sem oportunidade são tratados como `NaN`.
+A definição de `alternation_rate` foi auditada: janelas com menos de duas movimentações não nulas não oferecem oportunidade de alternância e recebem `NaN`. Foram identificadas duas janelas inválidas em M5 e nenhuma nas demais escalas.
 
-O primeiro modelo nulo, com embaralhamento global dos incrementos M1, foi executado e está documentado na seção 14.
+Os três modelos nulos foram executados novamente após a correção de um erro na contagem de alternâncias dos scripts de simulação. O erro ocorria quando uma janela começava com movimento(s) nulo(s), podendo contar uma alternância fictícia entre zero e o primeiro movimento não nulo. A implementação corrigida exige que os dois lados da transição tenham índices de movimentos não nulos válidos.
 
-A decomposição da dependência temporal em organização dos sinais e organização das magnitudes está especificada na seção 14.5 e implementada em `src/analysis/test_conditional_shuffle_null_models.py`. A execução local e a análise dos resultados permanecem pendentes.
+A execução condicional também passou por testes automáticos de invariância: o modelo A preserva `path_length_per_increment`; o modelo B preserva as taxas de movimentos positivos, negativos e nulos, `alternation_rate` e as proporções das maiores sequências positivas e negativas. Os resultados foram conferidos nos arquivos versionados.
 
-## 14. Modelo nulo: embaralhamento dos incrementos M1
+## 14. Modelos nulos de trajetória
 
-### 14.1 Objetivo
+### 14.1 Objetivo e base comum
 
-Verificar se os padrões de trajetória observados nas cinco escalas podem ser explicados somente pela distribuição empírica dos incrementos M1 ou se a ordem temporal dos incrementos contém informação adicional.
+Investigar se a geometria das trajetórias observadas pode ser reproduzida apenas pela distribuição marginal dos incrementos M1 ou se a organização temporal dos sinais e magnitudes contribui para os padrões encontrados.
 
-O experimento preserva exatamente a distribuição dos incrementos M1 válidos e embaralha sua ordem temporal. Assim, destrói a dependência temporal conjunta entre sinais e magnitudes, mantendo a distribuição marginal dos incrementos.
-
-Script:
-- [test_shuffle_null_model.py](statistical_candles/src/analysis/test_shuffle_null_model.py)
-
-Entrada:
-- `data/processed/m1.parquet`
-- `data/processed/window_index/`
-- `data/analysis/multiscale_features.parquet`
-
-Saídas:
-- [trajectory_shuffle_replicates.csv](statistical_candles/data/analysis/null_models/trajectory_shuffle_replicates.csv)
-- [trajectory_shuffle_comparison.csv](statistical_candles/data/analysis/null_models/trajectory_shuffle_comparison.csv)
-
-Execução, a partir de `statistical_candles/`:
-
-```powershell
-uv run python src/analysis/test_shuffle_null_model.py
-```
-
-Configuração executada:
-- 30 simulações;
-- semente aleatória: `20261213`;
+Todos os experimentos usam:
 - 91.313 inícios comuns às cinco escalas;
-- cinco escalas: M5, M15, M30, M60 e M120;
-- oito métricas de trajetória normalizadas.
+- M5, M15, M30, M60 e M120;
+- oito métricas normalizadas de trajetória;
+- incrementos M1 de intervalos contínuos, sem atravessar lacunas temporais.
 
-As métricas avaliadas foram:
+Métricas:
 - `positive_move_rate`
 - `negative_move_rate`
 - `zero_move_rate`
@@ -768,85 +747,138 @@ As métricas avaliadas foram:
 - `max_positive_run_ratio`
 - `max_negative_run_ratio`
 
-As janelas utilizadas não atravessam lacunas temporais. Incrementos associados a intervalos sem continuidade M1 não são permutados.
+Os scripts calculam médias e medianas das métricas por escala e réplica. Os percentis empíricos descrevem a posição do valor observado em relação às simulações; não devem ser interpretados automaticamente como p-valores.
 
-### 14.2 Resultados principais
+### 14.2 Modelo nulo global — embaralhamento dos incrementos
 
-A eficiência direcional média observada foi inferior à média das simulações em todas as escalas:
+Script:
+- [test_shuffle_null_model.py](statistical_candles/src/analysis/test_shuffle_null_model.py)
 
-| Escala | Original | Modelo nulo | Diferença relativa |
+Entradas:
+- `data/processed/m1.parquet`
+- `data/processed/window_index/`
+- `data/analysis/multiscale_features.parquet`
+
+Saídas:
+- [trajectory_shuffle_replicates.csv](statistical_candles/data/analysis/null_models/trajectory_shuffle_replicates.csv)
+- [trajectory_shuffle_comparison.csv](statistical_candles/data/analysis/null_models/trajectory_shuffle_comparison.csv)
+
+Configuração executada:
+- 30 simulações;
+- semente `20261213`.
+
+O modelo preserva a distribuição empírica dos incrementos M1 válidos e embaralha sua ordem. Destrói simultaneamente a sequência dos sinais, o agrupamento temporal das magnitudes e a associação temporal entre sinal e magnitude.
+
+**Eficiência direcional média**
+
+| Escala | Original | Média nula | Percentil empírico |
 |---|---:|---:|---:|
-| M5 | 0,5127 | 0,5625 | -8,85% |
-| M15 | 0,2725 | 0,3242 | -15,94% |
-| M30 | 0,1897 | 0,2317 | -18,12% |
-| M60 | 0,1323 | 0,1653 | -19,96% |
-| M120 | 0,0957 | 0,1179 | -18,83% |
+| M5 | 0,5127 | 0,5625 | 0% |
+| M15 | 0,2725 | 0,3242 | 0% |
+| M30 | 0,1897 | 0,2317 | 0% |
+| M60 | 0,1323 | 0,1653 | 0% |
+| M120 | 0,0957 | 0,1179 | 0% |
 
-A série original apresenta maior cancelamento entre deslocamentos positivos e negativos, em relação à distância total percorrida, do que as séries com incrementos embaralhados.
+A eficiência direcional original ficou abaixo do q05 em todas as escalas. A série observada apresenta maior cancelamento entre deslocamentos positivos e negativos, em relação à distância total percorrida, do que as trajetórias com incrementos embaralhados.
 
-O comprimento médio do caminho por incremento apresentou diferenças menores:
+**Distância percorrida por incremento**
 
-| Escala | Original | Modelo nulo | Diferença relativa |
+| Escala | Original | Média nula | Percentil empírico |
 |---|---:|---:|---:|
-| M5 | 1,1932 | 1,2008 | -0,64% |
-| M15 | 1,1933 | 1,2008 | -0,63% |
-| M30 | 1,1956 | 1,2009 | -0,44% |
-| M60 | 1,2027 | 1,2008 | +0,16% |
-| M120 | 1,2154 | 1,2007 | +1,22% |
+| M5 | 1,1932 | 1,2008 | 0% |
+| M15 | 1,1933 | 1,2008 | 0% |
+| M30 | 1,1956 | 1,2009 | 0% |
+| M60 | 1,2027 | 1,2008 | 96,7% |
+| M120 | 1,2154 | 1,2007 | 100% |
 
-A taxa média de alternância permaneceu próxima de 0,5 e apresentou diferenças pequenas em relação ao modelo nulo. As taxas médias de movimentos positivos e negativos também foram muito próximas.
+A distância por incremento é menor que o modelo nulo nas três escalas menores, próxima mas elevada em M60 e superior em M120. Isso indica que a distribuição temporal das magnitudes afeta a distância acumulada observada em cada janela.
 
-A taxa de movimentos nulos foi ligeiramente inferior na série original, com diferença relativa entre aproximadamente -2,9% e -4,0%.
+A taxa de movimentos nulos ficou abaixo do q05 em todas as escalas. A taxa de alternância corrigida permaneceu próxima de 0,5 e dentro da faixa das simulações. As proporções das maiores sequências positivas ficaram abaixo do q05 de M15 a M120; as maiores sequências negativas não apresentaram o mesmo padrão consistente.
 
-As proporções das maiores sequências positivas e negativas apresentaram diferenças pequenas, em geral inferiores a 2,3% em magnitude, nas médias por janela.
+### 14.3 Experimentos condicionais A e B
 
-### 14.3 Interpretação
+Script:
+- [test_conditional_shuffle_null_models.py](statistical_candles/src/analysis/test_conditional_shuffle_null_models.py)
 
-O resultado mais consistente é a menor eficiência direcional da série original em comparação com o modelo nulo, nas cinco escalas.
+Saídas:
+- [conditional_shuffle_replicates.csv](statistical_candles/data/analysis/null_models/conditional_shuffle_replicates.csv)
+- [conditional_shuffle_comparison.csv](statistical_candles/data/analysis/null_models/conditional_shuffle_comparison.csv)
 
-Isso indica que a distribuição marginal dos incrementos, isoladamente, não reproduz o comportamento observado da eficiência direcional. A ordem temporal conjunta dos sinais e magnitudes influencia a geometria das trajetórias.
-
-O experimento não identifica qual componente é responsável pela diferença, pois o embaralhamento global destrói simultaneamente:
-- a sequência dos sinais;
-- o agrupamento temporal das magnitudes;
-- a associação temporal entre sinal e magnitude.
-
-Portanto, ainda não é possível atribuir o resultado exclusivamente à dependência direcional ou à dependência de intensidade.
-
-### 14.4 Limitações
-
-- Foram utilizadas 30 simulações. Os percentis empíricos são exploratórios e têm resolução limitada.
-- Percentil empírico zero significa que nenhuma das 30 simulações apresentou valor menor ou igual ao observado; não representa probabilidade zero.
-- As janelas são sobrepostas e dependentes. Os 91.313 inícios pareados não constituem 91.313 observações independentes.
-- O modelo nulo global destrói simultaneamente dependências de sinais e magnitudes.
-- O resultado não demonstra fractalidade, causalidade ou capacidade preditiva.
-
-### 14.5 Próximos experimentos
-
-Para identificar quais dependências contribuem para os resultados, serão executados dois experimentos separados:
+Configuração executada:
+- 200 simulações por modelo;
+- 400 simulações no total;
+- semente `20261214`.
 
 **Experimento A — randomização dos sinais**
-- Manter cada magnitude absoluta na posição temporal original.
-- Embaralhar somente os sinais dos incrementos não nulos.
-- Preservar a sequência de magnitudes, as posições dos zeros e as quantidades totais de sinais positivos e negativos.
-- Avaliar se a organização temporal dos sinais explica as diferenças de trajetória.
+
+Mantém as magnitudes absolutas e as posições dos zeros; embaralha os sinais entre incrementos não nulos. A distância percorrida por incremento permanece exatamente invariável.
 
 **Experimento B — randomização das magnitudes**
-- Manter o sinal de cada incremento na posição temporal original.
-- Embaralhar somente as magnitudes absolutas entre incrementos não nulos.
-- Preservar a sequência de sinais, as posições dos zeros e a distribuição empírica das magnitudes.
-- Avaliar se o agrupamento temporal das magnitudes explica as diferenças.
 
-Os experimentos A e B foram implementados em `src/analysis/test_conditional_shuffle_null_models.py`, com 200 simulações por modelo, usando os mesmos inícios, escalas e oito métricas do modelo nulo global. A execução local ainda está pendente porque requer os arquivos Parquet do ambiente do projeto.
+Mantém os sinais e as posições dos zeros; embaralha as magnitudes absolutas entre incrementos não nulos. As taxas de sinais, a taxa de alternância e as proporções das maiores sequências devem permanecer invariáveis. As asserções de invariância foram executadas sem erro.
 
-Saídas previstas:
-- `data/analysis/null_models/conditional_shuffle_replicates.csv`
-- `data/analysis/null_models/conditional_shuffle_comparison.csv`
+**Eficiência direcional média**
 
-Execução, a partir de `statistical_candles/`:
+| Escala | Original | A — sinais | B — magnitudes |
+|---|---:|---:|---:|
+| M5 | 0,5127 | 0,5176 | 0,5600 |
+| M15 | 0,2725 | 0,2783 | 0,3223 |
+| M30 | 0,1897 | 0,1948 | 0,2308 |
+| M60 | 0,1323 | 0,1378 | 0,1650 |
+| M120 | 0,0957 | 0,0984 | 0,1175 |
 
-```powershell
-uv run python src/analysis/test_conditional_shuffle_null_models.py
-```
+No modelo A, a eficiência direcional observada ficou abaixo do q05 em M5, M15, M30 e M60. Em M120, o percentil empírico foi 6,5%, ligeiramente acima do q05.
 
-**PONTO DE RETOMADA ATUAL:** implementação dos experimentos condicionais A e B concluída; executar o script, validar os arquivos e analisar os resultados. Correlações e modelos preditivos permanecem suspensos até a conclusão dessa validação.
+No modelo B, a eficiência direcional observada ficou abaixo do q05 nas cinco escalas; o percentil empírico foi 0% em todas.
+
+**Distância percorrida por incremento no modelo B**
+
+| Escala | Original | Média nula B | Percentil empírico |
+|---|---:|---:|---:|
+| M5 | 1,1932 | 1,2013 | 0% |
+| M15 | 1,1933 | 1,2013 | 0% |
+| M30 | 1,1956 | 1,2013 | 0% |
+| M60 | 1,2027 | 1,2014 | 83,5% |
+| M120 | 1,2154 | 1,2014 | 100% |
+
+O padrão confirma que a distribuição temporal das magnitudes está relacionada à distância percorrida por janela: a série original apresenta valores menores que o modelo B em M5–M30 e maiores em M120.
+
+**Sequências de sinais no modelo A**
+
+As proporções das maiores sequências positivas observadas ficaram abaixo do q05 em M15 e M30, e muito próximas desse limite em M60 e M120. Para as maiores sequências negativas, os valores observados ficaram abaixo do q05 em M30 e M60. O efeito não é uniforme entre sinais e escalas.
+
+### 14.4 Interpretação consolidada
+
+O achado mais consistente é a menor eficiência direcional da série original em relação aos três modelos nulos, com evidência mais forte e uniforme nos experimentos B e global.
+
+Os resultados indicam que:
+1. A sequência temporal dos sinais contribui para a geometria da trajetória: ao randomizar sinais mantendo as magnitudes em suas posições, a eficiência direcional aumenta em quatro escalas e fica muito próxima do limite em M120.
+2. A alocação temporal das magnitudes também contribui: ao redistribuí-las mantendo a sequência de sinais, a eficiência direcional aumenta em todas as escalas.
+3. A distância percorrida por incremento apresenta dependência de escala: no modelo B, a série original fica abaixo do nulo em M5–M30, dentro da faixa em M60 e acima em M120.
+
+Os modelos A e B não isolam mecanismos puros. A randomização A altera o pareamento sinal-magnitude; a randomização B também altera esse pareamento e o agrupamento temporal das magnitudes. Portanto, não é possível atribuir quantitativamente o efeito a uma dependência temporal específica nem somar os efeitos de A e B como componentes independentes.
+
+### 14.5 Correção da alternância e validação
+
+Foi identificado e corrigido nos dois scripts um erro na contagem de alternâncias: faltava verificar se o movimento não nulo anterior já existia. Sem essa condição, janelas iniciadas por zeros podiam receber uma alternância fictícia entre zero e o primeiro movimento não nulo.
+
+Os resultados antigos de `alternation_rate` foram descartados. Os CSVs atualmente versionados foram gerados com a correção.
+
+Testes de invariância:
+- Modelo A: `path_length_per_increment` invariável em média, mediana e quantidade válida.
+- Modelo B: `positive_move_rate`, `negative_move_rate`, `zero_move_rate`, `alternation_rate`, `max_positive_run_ratio` e `max_negative_run_ratio` invariáveis em média, mediana e quantidade válida.
+
+### 14.6 Limitações
+
+- O modelo global possui somente 30 simulações; sua resolução empírica é limitada.
+- Os modelos A e B possuem 200 simulações cada. Percentil empírico zero significa que nenhuma réplica ficou abaixo ou igual ao observado; não significa probabilidade zero.
+- As janelas móveis são sobrepostas e dependentes. Os 91.313 inícios pareados não são observações independentes.
+- Os experimentos A e B alteram o pareamento entre sinais e magnitudes e não isolam completamente a dependência temporal de cada componente.
+- Os resultados referem-se ao ativo, período, resolução e amostra utilizados.
+- Nenhum resultado demonstra fractalidade, causalidade, lei de potência ou capacidade preditiva.
+
+### 14.7 Ponto de retomada
+
+**ETAPA CONCLUÍDA:** modelos nulos global e condicionais executados, corrigidos, auditados e documentados. Os resultados atuais estão versionados nos quatro CSVs da pasta `data/analysis/null_models/`.
+
+A próxima etapa deverá desenhar um experimento que preserve explicitamente o pareamento entre sinal e magnitude ou use randomização em blocos, para separar melhor dependência temporal dos sinais, agrupamento das magnitudes e associação sinal-magnitude. Não iniciar modelos preditivos antes de definir e validar esse próximo desenho experimental.
