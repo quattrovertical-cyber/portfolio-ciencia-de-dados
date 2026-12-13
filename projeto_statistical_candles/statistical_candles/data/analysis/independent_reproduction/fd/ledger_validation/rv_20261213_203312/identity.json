@@ -1,0 +1,76 @@
+{
+  "authorization_sha256": null,
+  "manifest_sha256": "733d190afb928250517101c5a0b6bb9c28a81a4e6b29c5dbe5bbfe08640a037d",
+  "mode": "validation",
+  "provenance": {
+    "batch": 2048,
+    "code_sha256": {
+      "sc013_audit_benchmark.py": "e1bae04afeb7b0b539eab77dc113843d85ae1d6bd11955f9946cbf1f4291d7ab",
+      "sc013_benchmark.py": "5482ea8bdb6f104c9084d16aab3fd92bc788acdc64319e063fc5947ad967dce1",
+      "sc013_benchmark_resources.py": "4b602dfc8a87b23d94a8ee82cb3982afbd8b33dee6650eb204f03e47a43970bc",
+      "sc013_consolidate.py": "e154533388dd977a491a8ffca3aeb658e967420187e92dbc9188e809b13219f0",
+      "sc013_final_driver.py": "303c692d6d365f07ad9a7fbce192ca9f6b5f4d67af448bdef30fb394f230250e",
+      "sc013_parallel_resume.py": "4ae00d9461b88b3392eb76cd5821720b51f63df7cc7fd0aac95356e03daa51cd",
+      "sc013_production_ledger.py": "21a281e2199e89cb19b96f0965e37af378ff6f4586047b235cc15a432add57c2"
+    },
+    "inputs": {
+      "blob_modes": {
+        "data/analysis/multiscale_features.parquet": "exact",
+        "data/analysis/null_models/block_boundary_contamination_coverage.csv": "CRLF_to_LF",
+        "data/analysis/null_models/block_boundary_contamination_metrics.csv": "CRLF_to_LF",
+        "data/analysis/null_models/block_shuffle_replicates.csv": "CRLF_to_LF",
+        "data/processed/m1.parquet": "exact",
+        "data/processed/window_index/m120.parquet": "exact",
+        "data/processed/window_index/m15.parquet": "exact",
+        "data/processed/window_index/m30.parquet": "exact",
+        "data/processed/window_index/m5.parquet": "exact",
+        "data/processed/window_index/m60.parquet": "exact",
+        "src/analysis/audit_block_boundary_contamination.py": "CRLF_to_LF"
+      },
+      "code_sha256": {
+        "sc013_benchmark_inputs.py": "0068d740b5ce40f6f89e7d3744dfba861aac2d1b4ef58c198f604bdda70a4fa6",
+        "sc013_compare.py": "583dd4d6ca71ce5d7bcb138c5b6a3d33ecccbfd40f9335e95e1597da7918b463",
+        "sc013_integration.py": "9e985aaca1f9009c7edeec010ea7d45ad95ca9aafce59a08e40b61fb993848cd",
+        "sc013_metrics.py": "91d596d99645d68f93f697d4580f13682d1e6f8899cd60cf474a7baf2d443a1f",
+        "sc013_permutation.py": "ec8b553b5ba330e11a8686502f63f34dbbc965065bb1a8f2ccbd301ade55da9f",
+        "sc013_persistence.py": "0ec423b5a5c11a52895e2b11f4c2f85f2520652a1d0732da32604074e18ff6fe",
+        "sc013_synthetic_tests.py": "f660cdd253e89931149c6899bc8e742873ac6a378e5ef45cdefdf3c46f32e397",
+        "validate_sc013_inputs.py": "8b4c0513cce7a04a094617bb02e5b4d5f68ad42e26a2e9184f4b91ed08d1f683"
+      },
+      "cp030_blobs": {
+        "data/analysis/multiscale_features.parquet": "95eb4ec3d7d1bdfeb81f7b06839d56a063713b52",
+        "data/analysis/null_models/block_boundary_contamination_coverage.csv": "8170d976e9e444325d9bb9729e7e31ff1c7508f0",
+        "data/analysis/null_models/block_boundary_contamination_metrics.csv": "79cc9787f207d5ae1d56a34a5ac393289b58b8d5",
+        "data/analysis/null_models/block_shuffle_replicates.csv": "e4d3eb926d0a56b334f8ba3f3dfe6c78f98a9a48",
+        "data/processed/m1.parquet": "9fd32720f1780fc8654d37c51212a9ee995277f1",
+        "data/processed/window_index/m120.parquet": "729226b14b610a35dfdfa6ad900c2f4dcd27909b",
+        "data/processed/window_index/m15.parquet": "7aa57f9cb8dc61f0202b8c421b48838b68627af3",
+        "data/processed/window_index/m30.parquet": "dc0a57079aec247ab3e3cd111bf38f822e924f5a",
+        "data/processed/window_index/m5.parquet": "0b022de352cba94d85d67b52f92551175a00e024",
+        "data/processed/window_index/m60.parquet": "49bc0fc67b1afd102c33ef4e0b22bf743b4a0fc1",
+        "src/analysis/audit_block_boundary_contamination.py": "1141a7483a44f87b0f66392ee0dbef08994542b1"
+      },
+      "deltas_sha256": "2cf4e51d1160a66f8ff1e1bb3ba0c15d177f6bdeead8794d10ab6103673cda13",
+      "environment": {
+        "executable": "C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\.venv\\Scripts\\python.exe",
+        "lock_sha256": "1cd5064383180178e680d2fee0eca32587a18b842c42f1749534082199f7c9e6",
+        "machine": "AMD64",
+        "platform": "Windows-11-10.0.22631-SP0",
+        "prefix": "C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\.venv",
+        "python": "3.13.18 (main, Dec  1 2026, 16:01:25) [MSC v.1944 64 bit (AMD64)]",
+        "versions": {
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "pyarrow": "26.0.1"
+        }
+      },
+      "starts_sha256": "57a47cf8e59b20c20084dc07d82eeccf1afab49e2b0b192e32d1c63439b7b7db",
+      "valid_sha256": "66e8e850247eada8ca32b14a523b699f024e30a7643c4d32c432b1fcf47e6a3e"
+    },
+    "mode": "validation",
+    "run_id": "rv_20261213_203312",
+    "scope": "G0 final driver CP-030 validation",
+    "workers": 4
+  },
+  "schema": 1
+}
