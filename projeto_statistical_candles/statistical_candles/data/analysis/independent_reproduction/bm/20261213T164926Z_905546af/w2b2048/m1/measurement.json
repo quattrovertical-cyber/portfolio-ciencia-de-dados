@@ -1,0 +1,23 @@
+{
+  "batch": 2048,
+  "calculation_communication_consolidation_seconds": 20.074077599998418,
+  "historical_comparison_pass": true,
+  "instrumentation_pass": true,
+  "memory": {
+    "interval_seconds": 0.05,
+    "max_observed_children": 2,
+    "missed_process_samples": 0,
+    "monitor_error": null,
+    "peak_sampled_private_bytes": 417615872,
+    "peak_sampled_rss_bytes": 476430336,
+    "samples": 337
+  },
+  "preparation_seconds": 1.0476013999978022,
+  "replicas": 50,
+  "replicas_per_second": 2.342189622294768,
+  "serial_equivalence_pass": true,
+  "status": "PASS",
+  "wall_seconds": 21.34754569999859,
+  "windows_per_second": 1069361.8049030108,
+  "workers": 2
+}
