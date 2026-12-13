@@ -1,9 +1,9 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
-- Checkpoint científico: CP-023; SC-011.6.6 EM EXECUÇÃO; SC-011.6.5 concluída; documentação anterior reconciliada.
+- Checkpoint científico: CP-023a; SC-011.6.6 EM EXECUÇÃO; DOCUMENTAÇÃO PENDENTE; evidência agregada persistida neste arquivo.
 - Cursor científico único: SC-011.6.6 EM EXECUÇÃO — max_positive_run_ratio. SC-011.6: 5/8; SC-011: 5/6 unidades principais.
-- Próxima ação científica: agregar exclusivamente max_positive_run_ratio dos CSVs CP-010/015, sem recálculo.
+- Próxima ação científica: reconciliar evidência CP-023a, publicar README §14.12.9 se aceite atendido, verificar escrita e fechar SC-011.6.6.
 - Entradas (relativas a statistical_candles/data/analysis/null_models/): block_boundary_contamination_metrics.csv (blob 79cc9787f207d5ae1d56a34a5ac393289b58b8d5); block_boundary_contamination_coverage.csv (blob 8170d976e9e444325d9bb9729e7e31ff1c7508f0).
 - Definição: statistical_candles/src/analysis/audit_block_boundary_contamination.py (blob 1141a7483a44f87b0f66392ee0dbef08994542b1).
 - Aceite: CP-014/015; agregar mean_difference por bloco/escala/grupo com peso igual por réplica válida; conferir chaves, cobertura, contagens e consistência aplicável (1e-9 onde pertinente); confirmar definição e população válida da métrica no script antes de exigir igualdade de médias. Preservar ressalva de contagem pareada ausente para alternância (CP-022).
@@ -339,3 +339,34 @@ Todas as unidades acima começam PENDENTES, exceto as que forem justificadamente
 ### CP-023 — 2026-12-13 — início SC-011.6.6
 - EM EXECUÇÃO: exclusivamente max_positive_run_ratio; entradas e critérios CP-014/015 e cursor canônico; confirmar definição e população válida no script, agregar com peso igual por réplica válida, conferir chaves, cobertura, contagens e consistência aplicável a 1e-9. Sem recálculo.
 - Próxima ação: conferir blobs e processar CSVs programaticamente; persistir evidência antes do README.
+
+### CP-023a — SC-011.6.6 — DOCUMENTAÇÃO PENDENTE
+- Agregação JavaScript de CSVs versionados CP-015, blobs conferidos; definição no script blob 1141a7483a44f87b0f66392ee0dbef08994542b1: maior sequência contígua de sinais +1 dividida por w−1, zero quando ausente; finita em todas as janelas. Peso igual por réplica válida; diferença sintético − original, tolerância 1e-9. Contagens e testes: {"n":10000,"empty":1345,"dup":0,"coverage":0,"valid":0,"mean":0,"range":0,"missing":0,"coverageDup":0,"maxResidual":1.000053989272387e-12,"coverageMissing":0,"coverageInvalid":0}. Cobertura ALL_SCALES excluída da matriz por escala. Sem recálculo ou reprodução independente.
+| Bloco | Escala | Média limpa | n limpa | Média contaminada | n contaminada | n positivo contaminado |
+|---:|---|---:|---:|---:|---:|---:|
+| 5 | M5 | 0.000899280 | 200 | -0.001145395 | 200 | 9 |
+| 5 | M15 | -0.015016234 | 44 | 0.001224715 | 200 | 198 |
+| 5 | M30 | — | 0 | 0.001650719 | 200 | 199 |
+| 5 | M60 | — | 0 | 0.001403533 | 200 | 199 |
+| 5 | M120 | — | 0 | 0.001182952 | 200 | 199 |
+| 15 | M5 | 0.000832870 | 200 | -0.004437421 | 200 | 0 |
+| 15 | M15 | 0.000685226 | 200 | 0.000393825 | 200 | 161 |
+| 15 | M30 | 0.001684793 | 200 | 0.000820589 | 200 | 194 |
+| 15 | M60 | — | 0 | 0.000756810 | 200 | 198 |
+| 15 | M120 | — | 0 | 0.000699935 | 200 | 200 |
+| 30 | M5 | 0.000747977 | 200 | -0.007074180 | 200 | 0 |
+| 30 | M15 | 0.000305952 | 200 | 0.000029243 | 200 | 108 |
+| 30 | M30 | 0.000492914 | 200 | 0.000379163 | 200 | 163 |
+| 30 | M60 | 0.000941536 | 200 | 0.000299329 | 200 | 168 |
+| 30 | M120 | 0.007639419 | 11 | 0.000342771 | 200 | 187 |
+| 60 | M5 | 0.000351095 | 200 | -0.005211183 | 200 | 10 |
+| 60 | M15 | 0.000208415 | 200 | 0.000868768 | 200 | 166 |
+| 60 | M30 | 0.000149074 | 200 | 0.000801179 | 200 | 189 |
+| 60 | M60 | 0.000143273 | 200 | 0.000309263 | 200 | 169 |
+| 60 | M120 | -0.000084197 | 200 | 0.000344288 | 200 | 194 |
+| 120 | M5 | 0.000094724 | 200 | -0.007068737 | 200 | 26 |
+| 120 | M15 | 0.000103472 | 200 | 0.000918556 | 200 | 132 |
+| 120 | M30 | 0.000173801 | 200 | 0.000692013 | 200 | 133 |
+| 120 | M60 | 0.000170629 | 200 | 0.000337662 | 200 | 144 |
+| 120 | M120 | 0.000178502 | 200 | 0.000274237 | 200 | 183 |
+- Próxima ação: avaliar aceite, publicar matriz e ressalvas no README, conferir escrita e fechar unidade.
