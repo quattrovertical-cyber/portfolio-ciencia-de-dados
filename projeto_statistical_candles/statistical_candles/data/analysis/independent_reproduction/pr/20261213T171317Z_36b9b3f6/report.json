@@ -1,0 +1,21 @@
+{
+  "batch": 2048,
+  "confirmed_test_lots": 2,
+  "confirmed_test_replicas": 20,
+  "failed_attempt_preserved": true,
+  "final_state_sha256": "80ee89398f531851d164a7f35877c65b1ecd56c17333313fdfd842c9254bdecb",
+  "finished_utc": "2026-12-13T17:13:49.484533+00:00",
+  "interrupted_attempt": "fd06632755c0",
+  "interrupted_returned_replicas": 3,
+  "persisted_equivalence_pass": true,
+  "plan_replay_pass": true,
+  "prefix_preserved": true,
+  "production_confirmations": 0,
+  "retry_attempt": "dc4870d6aaaa",
+  "scope": "G0 controlled parallel interruption; no production",
+  "serial_equivalence_pass": true,
+  "serial_replicas": 20,
+  "started_utc": "2026-12-13T17:13:17.567776+00:00",
+  "status": "PASS",
+  "workers": 4
+}

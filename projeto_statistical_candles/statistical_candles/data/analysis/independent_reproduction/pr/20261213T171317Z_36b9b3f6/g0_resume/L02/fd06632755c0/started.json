@@ -1,0 +1,17 @@
+{
+  "lot": "L02",
+  "mode": "synthetic",
+  "pre_state": {
+    "bit_generator": "PCG64",
+    "has_uint32": 1,
+    "state": {
+      "inc": 52438131650696570866968121996265743549,
+      "state": 87052780152863409150950114694094672580
+    },
+    "uinteger": 3357057853
+  },
+  "pre_state_sha256": "fc8a54d1b406e72fef5b7603fbddbbc74694c964feb8780d07cad97da7942a5a",
+  "predecessor_sha256": "ed00efa6eb631a69feff8d2370ae6013b134ac28c7c0126f38c233fa2146dfb4",
+  "provenance_sha256": "cc46f4468d8b55eb0cb96810f8c6eb93e64f1788d49b4e1f003a937da2951b78",
+  "started_utc": "2026-12-13T17:13:38.962951+00:00"
+}

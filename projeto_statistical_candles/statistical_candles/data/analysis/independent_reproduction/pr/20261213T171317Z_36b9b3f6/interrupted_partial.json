@@ -1,0 +1,14 @@
+{
+  "lot": "L02",
+  "plan_sha256": [
+    "14eec49a0fde060d194d4a23fe31130451f099a0b8ecde53561c4714d2a4df37",
+    "4b60d8f808adb4b6d7494cde74827abae16ec287780d885b163e07a49e7539ca",
+    "265206951a3fe1ffc4ac2dba3b1a6594972e5018bb6fea15b97c1353d94f1928"
+  ],
+  "pre_state_sha256": "fc8a54d1b406e72fef5b7603fbddbbc74694c964feb8780d07cad97da7942a5a",
+  "returned_replicas": [
+    16,
+    11,
+    15
+  ]
+}

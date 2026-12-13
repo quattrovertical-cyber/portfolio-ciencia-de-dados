@@ -1,0 +1,11 @@
+{
+  "batch": 2048,
+  "interruption": "L02 after three returned futures",
+  "lots": [
+    "L01",
+    "L02"
+  ],
+  "production_confirmations": 0,
+  "serial_batch": 4096,
+  "workers": 4
+}
