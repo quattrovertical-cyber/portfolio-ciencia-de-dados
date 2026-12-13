@@ -65,7 +65,7 @@ def months():
         require(0<len(current)<=44640 and times.dt.strftime("%Y-%m").eq(month).all()
                 and times.is_unique and times.is_monotonic_increasing,"Month clock: "+month)
         require(previous is None or times.iloc[0]>previous,"Cross-month clock")
-        breaks=times.diff().ne(pd.Timedelta(minutes=1)).to_numpy()
+        breaks=times.diff().ne(pd.Timedelta(minutes=1)).to_numpy(copy=True)
         if previous is not None:
             breaks[0]=(times.iloc[0]-previous)!=pd.Timedelta(minutes=1)
         seg=last_segment+np.cumsum(breaks,dtype=np.int64)

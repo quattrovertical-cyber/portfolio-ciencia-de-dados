@@ -141,3 +141,5 @@ A revisão de marco não muda objetivos, critérios ou autorizações científic
 **PRED-05.1 — aceite limitado da adaptação M15.** Rodada 20261213T233821Z_71ca9c9c PASS reportado, 9888 janelas históricas exatas, 28514×58 janeiro, seis células não finitas (3 assimetria e 3 curtose delta). §3.2.5; extração local e inventário Git, sem reprodução remota. Próxima ação executor integral mensal com auditoria de não finitos; sem alvos ou treino.
 
 **PRED-05.1 — executor candidato integral M15.** §3.2.6: reutilização da amostra janeiro e funções aceitas, checkpoints mensais, auditoria causal dos momentos indefinidos, cobertura global, consolidação streaming. Revisão estática; execução local e aceite pendentes. Sem alvos ou treino.
+
+**PRED-05.1 — FAIL transição mensal M15.** Rodada 20261213T234553Z_9ab7e711, erro de array somente leitura após janeiro confirmado; correção exclusivamente operacional to_numpy(copy=True), §3.2.6. Preservar rodada negativa; nova rodada necessária por identidade do código, janeiro reutilizado da amostra aceita. Execução local pendente.
