@@ -103,7 +103,9 @@ projeto_statistical_candles/
     │           ├── conditional_shuffle_replicates.csv
     │           ├── conditional_shuffle_comparison.csv
     │           ├── block_shuffle_replicates.csv
-    │           └── block_shuffle_comparison.csv
+    │           ├── block_shuffle_comparison.csv
+    │           ├── block_boundary_contamination_coverage.csv
+    │           └── block_boundary_contamination_metrics.csv
     ├── src/
     │   ├── ingestion/
     │   │   └── load_data.py
@@ -128,7 +130,8 @@ projeto_statistical_candles/
     │       ├── analyze_multiscale_scaling.py
     │       ├── test_shuffle_null_model.py
     │       ├── test_conditional_shuffle_null_models.py
-    │       └── test_block_shuffle_null_model.py
+    │       ├── test_block_shuffle_null_model.py
+    │       └── audit_block_boundary_contamination.py
     ├── experiments/
     ├── notebooks/
     └── pyproject.toml
@@ -391,6 +394,7 @@ uv run python src/analysis/analyze_multiscale_scaling.py
 uv run python src/analysis/test_shuffle_null_model.py
 uv run python src/analysis/test_conditional_shuffle_null_models.py
 uv run python src/analysis/test_block_shuffle_null_model.py
+uv run python src/analysis/audit_block_boundary_contamination.py
 ```
 
 As etapas já concluídas não precisam ser executadas novamente, salvo alteração nos dados ou na metodologia. A integração e sua auditoria podem ser repetidas sem recalcular as quatro classes de características.
@@ -986,5 +990,20 @@ O modelo C preserva o pareamento sinal-magnitude de cada incremento, mas não is
 
 **ETAPA CONCLUÍDA:** modelos nulos global, condicionais A/B e modelo C por permutação de blocos executados e documentados. Os seis CSVs de resultados estão versionados em `data/analysis/null_models/`.
 
-**Próxima etapa recomendada:** revisar a sensibilidade dos resultados às fronteiras artificiais e decidir se é necessário um desenho alternativo (por exemplo, block bootstrap ou permutação circular) antes de avançar para inferência ou modelagem. Não iniciar previsão/ML neste ponto.
+**Próxima etapa recomendada:** executar e analisar a auditoria de contaminação por fronteiras artificiais antes de decidir se é necessário um desenho alternativo (por exemplo, block bootstrap ou permutação circular). Não iniciar previsão/ML neste ponto.
+
+### 14.12 Auditoria de contaminação por fronteiras artificiais — script preparado
+
+Script:
+- [audit_block_boundary_contamination.py](statistical_candles/src/analysis/audit_block_boundary_contamination.py)
+
+A auditoria reconstrói as permutações do modelo C com a mesma seed (`20261215`) e a mesma ordem de execução, recuperando as posições exatas das junções artificiais. A reconstrução é validada contra os metadados de cada réplica em `block_shuffle_replicates.csv`; divergências interrompem a execução.
+
+Cada janela é classificada como limpa (zero fronteiras artificiais) ou contaminada (uma ou mais fronteiras). Para cada réplica, escala e grupo, o script calcula as oito métricas na série original e na sintética usando exatamente os mesmos `start_index`, além da diferença pareada sintético menos original. Também calcula cobertura, número de fronteiras por janela e a quantidade de inícios comuns limpos simultaneamente nas cinco escalas.
+
+Saídas esperadas:
+- `data/analysis/null_models/block_boundary_contamination_coverage.csv`
+- `data/analysis/null_models/block_boundary_contamination_metrics.csv`
+
+**Status:** script versionado; execução local e interpretação dos resultados pendentes. A classificação limpa/contaminada é diagnóstica e não constitui, por si só, uma correção inferencial. Janelas que atravessam gaps continuam excluídas pela regra original.
 
