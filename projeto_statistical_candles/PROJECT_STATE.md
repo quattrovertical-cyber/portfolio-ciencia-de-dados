@@ -7,7 +7,7 @@
 - Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
 - Registro científico: README §§14.12.1–15, último commit 91e9d515d578e83974d8bf16acfe405ce72a18d1; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
 - Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
-- Próxima ação: HC-001.4 EM EXECUÇÃO — verificar publicação do índice e governança; SC-013.G0 suspensa; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
+- Próxima ação: HC-001.5 PENDENTE — implementar verificadores essenciais; SC-013.G0 suspensa; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
 - Governança: AGENTS.md; histórico pré-compactação em CHECKPOINTS/LEGACY_CP000_CP038.md; índice CHECKPOINTS/INDEX.md. Atualizar cursor e registro operacional no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 
@@ -39,7 +39,7 @@ SC-013.G0 precede execução conforme CP-038; subdivisões históricas no arquiv
 ## Registro operacional HC-001
 - HC-001.1 CONCLUÍDA: inventário e referência verificados (commit 5c814a8ee265f17bb15066f9adadddc265d5eaf7).
 - HC-001.2 CONCLUÍDA: migração atômica 205d8c597e31a05f2f3f557a303e3b13c38a16a5; arquivo histórico, índice, estado e governança relidos e conferidos; README e árvore de código/dados inalterados. Arquivo histórico deve ter blob 085e286e308306f0c2e19840dd79e22cca4a82a4. Referência imediatamente anterior: 8589ae108a6eac3ae94b9d1a9b0235cdb05ebc0f. Referência científica CP-038: 636626046d9743cdab6fcc3ccc77e912830b9451.
-- HC-001.3 CONCLUÍDA: síntese científica em SCIENTIFIC_CONTEXT.md, commit f6fd60ead08b2b3ccfd5ccc3cb1d43489fb07c34, blob 1b058ebd8b5f7565c237fbe89d3551e9779ba75b; releitura confirmada. HC-001.4 EM EXECUÇÃO: índice publicado, verificação posterior pendente; HC-001.5–.6 PENDENTES: verificadores essenciais; teste independente e aceite. SC-013.G0 suspensa até aceite.
+- HC-001.3 CONCLUÍDA: síntese científica em SCIENTIFIC_CONTEXT.md, commit f6fd60ead08b2b3ccfd5ccc3cb1d43489fb07c34, blob 1b058ebd8b5f7565c237fbe89d3551e9779ba75b; releitura confirmada. HC-001.4 CONCLUÍDA: índice e governança publicados e conferidos (commit 454e99204f14a2e4ecd457c0b58a932b293a5a95); HC-001.5–.6 PENDENTES: verificadores essenciais; teste independente e aceite. SC-013.G0 suspensa até aceite.
 
 - HC-001.2: tamanho PROJECT_STATE pré-HC 61634 bytes; versão compactada publicada 6097 bytes (redução 90.11%); não equivale a redução de tokens nem ao núcleo completo. Histórico recuperável pelo blob idêntico; índice de intervalos publicado; teste independente ainda pendente. HC-001: 2/6.
 
@@ -48,3 +48,5 @@ SC-013.G0 precede execução conforme CP-038; subdivisões históricas no arquiv
 - HC-001.3 fechamento: síntese de 7962 caracteres com fontes README §§1–14.12.15 e CP relevantes; distingue evidência documentada, hipótese, interpretação, decisão e lacuna; conserva limites, resultados não uniformes e dependências. Sem reanálise, alteração do README, dados ou código. Orçamento de 3000 tokens indicativo ainda não medido com tokenizer identificado; validar no aceite HC-001.6. HC-001: 3/6. Próxima HC-001.4: indexação mínima, evitar duplicar registros canônicos e incorporar leitura adaptativa da síntese na governança. CP-038 congelado.
 
 - HC-001.4 início: criar PROJECT_INDEX.md como mapa de referências por assunto e decisão, reutilizar índice histórico; não duplicar decisões existentes em DECISIONS/ sem necessidade. Integrar leitura adaptativa de SCIENTIFIC_CONTEXT.md e índice ao AGENTS. Aceite: referências/intervalos conferidos, ausência de alteração científica e navegação seletiva demonstrada.
+
+- HC-001.4 fechamento: PROJECT_INDEX.md blob d9f20f1c91e15eebe42acb31d6f3721ba3ac06f1; 14 intervalos README conferidos contra títulos e blob fixado; teste seletivo recuperou §14.12.13 e CP-034 sem carregar histórico. AGENTS atualizado para leitura adaptativa. DECISIONS/ adiado por ausência de necessidade de duplicação; decisões permanecem nas fontes canônicas. README, arquivo histórico e árvore de dados/código inalterados. Teste independente e medição de tokens ainda pendentes. HC-001: 4/6. Próxima HC-001.5: verificadores mínimos, testes positivos/negativos e evidência de execução; CP-038 congelado.
