@@ -125,6 +125,69 @@ Sincronizar pasta statistical_candles/data/predictive/pred04r_market/<run>/ com 
  
 ---
 
+## 0.14. PRED-04R — primeiro treinamento real multihorizonte: relatório científico (2026-12-13)
+
+### Evidência, desenho e aceite
+Intervenção documental solicitada pelo pesquisador, iniciada na revisão 3f36725b69ece16bc8dcb43e20a39f8295341958; consolidação N2 do relatório apresentado em conversa, sem novo treinamento. Fonte primária: [execução 20261213T213159Z_26c782e2](statistical_candles/data/predictive/pred04r_market/20261213T213159Z_26c782e2/), report.json blob 610e13e539f4fc70fe47099c61afa04b13e9c45b. PASS 4/4 reportado: identity, causal_partitions, finite_fit_comparable_metrics_portable, artifact_readback. Dataset blob 765c33d04d496b9027c8567f80f27d603c21656f confirmado por inventário. predictions.parquet 5915263 bytes, blob 90438bf1e915ce63cff8dc2c595e4baaaf35e0ef, coincide com manifesto. parameters.json Git 20ab96420ce4a34404f7481cfd2acb7098e5dc6e e loss_history.json Git 5dd13c0d543f7729fc32b167207d170886a06693: reconstrução CRLF por hash de blob Git confirmou respectivamente 8c762380c309d0ce85bddb683f9e19303b93ca79 e 264a085798bfce711df43b110f5da4187f84d940. Oito scripts do manifesto igualmente confirmados por reconstrução CRLF, incluindo executor publicado 65a8838da2157d11c2ada7635ebd22cad167c932 → b618f68ef53d0b58b340806e814df1df677dce62; nenhuma alteração de código. Aceite operacional no escopo §0.13 por relatório, identidades Git e inspeção de perdas; SHA256 e readback locais reportados, não recalculados remotamente, Parquet não relido integralmente. 100 perdas finitas e estritamente decrescentes confirmadas. Não constitui reprodução independente nem validação preditiva.
+
+US500, 100000 barras M1, dataset 98978×84, 50 features M15 retrospectivas. MLP 50→16→30, tanh, SGD, taxa .01, batch 128, seed 20261213, 100 épocas; três probabilidades e Q10/Q50/Q90 por horizonte. Python 3.13.18, NumPy 2.5.5, pandas 3.1.2, PyArrow 26.0.1, sklearn 1.10.0; tempo reportado 6,85 s. Suporte integral [0,8000) treino, [8000,10000) diagnóstico; futuro principal reservado a partir de 10000. Referências frequência/logística e empírico/Ridge ajustadas exclusivamente no treino.
+
+| h | treino | diagnóstico | purga |
+|---:|---:|---:|---:|
+|5|7886|1943|19|
+|15|7826|1913|29|
+|30|7736|1881|31|
+|60|7556|1821|31|
+|240|6476|1461|31|
+|Total|37480|9019|141|
+
+46499 registros janela/h, não independentes. Loss multitarefa 0,6850807605 → 0,4503384541, redução 34,26%; aprendizagem no treino, não ganho preditivo. Sem ajuste diagnóstico.
+
+### Direção
+Tabelas na ordem neural / frequência / logística; acurácia em porcentagem, demais métricas menores são melhores.
+
+| h | Acurácia treino | Acurácia diagnóstico | Log loss diagnóstico | Brier diagnóstico |
+|---:|---|---|---|---|
+|5|51,42 / 49,75 / 54,70|47,66 / 50,64 / 51,78|0,7732 / 0,7159 / 0,7161|0,5162 / 0,5036 / 0,5022|
+|15|51,88 / 49,97 / 56,17|51,91 / 49,03 / 54,10|0,7613 / 0,7069 / 0,7015|0,5080 / 0,5021 / 0,4959|
+|30|53,97 / 50,09 / 58,30|55,45 / 49,44 / 50,93|0,7568 / 0,7103 / 0,7294|0,5022 / 0,5027 / 0,5183|
+|60|52,30 / 50,57 / 56,80|50,30 / 45,09 / 43,22|0,7479 / 0,6964 / 0,7371|0,5082 / 0,5014 / 0,5403|
+|240|58,46 / 53,32 / 61,06|59,21 / 44,76 / 55,44|0,7319 / 0,7123 / 0,7059|0,4857 / 0,5105 / 0,5018|
+
+Neural vence ambas referências em acurácia 3/5, Brier 2/5, log loss 0/5. Em h240, frequência positiva realizada 805/1461=55,10%; vantagem neural sobre maioria retrospectiva 4,11 p.p., sobre frequência treinada 14,44 p.p. Em h60 a maioria retrospectiva positiva é 1000/1821=54,91%, superior à neural. Mudança marginal não prova persistência. Balanced accuracy neural diagnóstico 0,3176/0,3463/0,3706/0,4793/0,3815; h60 sem neutros, média sobre classes presentes. Suportes negativos/neutros/positivos: 984/7/952; 971/4/938; 930/5/946; 821/0/1000; 654/2/805. Recall neutro zero quando presente; h5 faixa predominante probabilidade neutra média 6,15%, frequência 0,37% (1901 casos). Superestimação contribui plausivelmente para log loss desfavorável, sem decomposição causal realizada.
+
+Calibração positiva h240 (probabilidade média %, frequência %, n): 29,23/14,29/7; 36,32/41,22/131; 45,69/47,92/457; 54,97/58,84/605; 63,83/68,33/240; 72,49/52,38/21. Agregação descritiva de bins >=50%: 531/866=61,32%; >=60%: 175/261=67,05%; >=70%: 11/21=52,38%. Cobertura 59,27%, 17,86%, 1,44% do diagnóstico, respectivamente. Não são entradas, backtest, probabilidade de lucro nem seleção de limiar; dependência temporal e exame retrospectivo impedem confirmação. Não privilegiar h240.
+
+### Amplitude
+Valores em pontos absolutos do ativo; alvo range OHLC futuro, não deslocamento líquido, volatilidade ou lucro. Ordem neural / empírico / Ridge.
+
+|h|MAE diagnóstico|RMSE diagnóstico|Pinball média diagnóstico|
+|---:|---|---|---|
+|5|1,2032 / 1,6197 / 1,1433|1,8923 / 2,5870 / 1,7999|0,411391 / 0,538062 / 0,389084|
+|15|2,3080 / 2,6965 / 2,0804|3,5001 / 4,2828 / 3,2411|0,758556 / 0,896064 / 0,711312|
+|30|3,0511 / 3,7618 / 2,9966|4,7004 / 5,9253 / 4,5622|1,052784 / 1,287268 / 1,053495|
+|60|4,3399 / 5,2449 / 4,2162|6,6869 / 8,2327 / 6,5358|1,462299 / 1,801371 / 1,472765|
+|240|11,8012 / 11,7781 / 11,3652|16,3790 / 17,3874 / 16,6470|3,993962 / 4,010675 / 3,953055|
+
+Neural supera empírico em MAE 4/5, RMSE e pinball 5/5; Ridge tem menor MAE 5/5. Neural vence ambas em RMSE 1/5, pinball 2/5 (h30 e h60, diferenças ~0,07% e 0,71% sobre Ridge), MAE 0/5. Redução MAE versus empírico neural ~25,72/14,41/18,89/17,26/−0,20%; Ridge ~29,41/22,85/20,34/19,61/3,50%. Informação condicional preliminar de amplitude mais consistente; não demonstra superioridade não linear.
+
+|h|Cobertura Q10–Q90 (%) neural/empírico/Ridge|Largura média neural/empírico/Ridge|Frequências quantis neural (%) Q10/Q50/Q90|
+|---:|---|---|---|
+|5|76,02 / 81,06 / 77,20|3,1973 / 4,7050 / 3,3259|10,04 / 56,46 / 86,05|
+|15|81,55 / 79,46 / 75,74|7,1759 / 7,9300 / 5,8811|11,50 / 68,11 / 93,05|
+|30|73,31 / 81,23 / 73,52|8,7778 / 11,2900 / 8,2311|15,84 / 57,84 / 89,15|
+|60|84,84 / 81,16 / 79,57|15,2191 / 16,9500 / 13,4052|8,79 / 64,63 / 93,63|
+|240|86,11 / 84,60 / 70,23|34,4646 / 35,5300 / 30,4550|0,48 / 67,49 / 86,58|
+
+Nominal 80%; largura neural menor que empírica em todos h. Q50 acima da realização em mais de metade dos casos em todos h; bias médio neural reportado −0,1972/+0,3323/−0,2996/+0,0516/−0,8465, não confundir frequência e magnitude. Sem cruzamentos intrahorizonte em treino/diagnóstico. Inversões entre horizontes adjacentes, na interseção de amostras: diagnóstico 5→15 18/6/0; 15→30 31/145/89; 30→60 188/4/0; 60→240 26/10/0 (Q10/Q50/Q90; total 263/165/89=517 ocorrências, não observações únicas). Treino respectivamente 123/48/0; 749/352/735; 347/7/172; 239/32/0. Range de janela maior não pode ser menor que de janela contida, mesma origem; inversões mostram limitação estrutural de quantis condicionais estimados. Não corrigir retrospectivamente.
+
+### Síntese, limites e continuidade
+Neural vence ambas referências em 8/30 combinações descritivas das seis métricas (não índice inferencial). Acurácia não substitui qualidade probabilística. A perda decrescente não comprova generalização, ausência de overfitting ou previsão lucrativa. Direção terminal não mede continuidade da trajetória; hipótese de persistência permanece aberta, influência algorítmica não identificada. Dependência por sobreposição, único prefixo, mudanças de regime e raridade de neutros limitam inferência; nenhuma significância estabelecida. Métricas completas, matrizes de confusão, recall, bins e perdas por quantil constam da evidência primária. Sem novo alvo, feature, arquitetura, calibração ou limiar autorizado.
+
+Próxima unidade PRED-05.1: especificar WFA/WFO conforme §§0,3 e Korotky, antes de acessar alvos OOS. Congelar D/W/S/k, rolling/anchored/cluster, geometria e purga, cobertura e unicidade OOS por configuração, métricas primárias probabilísticas por tarefa, referências, grade finita e orçamento, seleção temporal e calibração exclusivamente em passado permitido, tratamento da dependência e cadeia IS/OOS. Seleção no cluster não é confirmação independente. Preservar todos os horizontes e prefixo; não treinar nem abrir OOS nesta unidade. WFA integral após especificação e aceite do protocolo. Sem trading.
+
+---
+
 # Histórico — contrato escalar e evidências PRED-01–04
 
 Data: 2026-12-13. Roteiro PRED-01–05 e contrato de regressão aprovados pelo pesquisador em 2026-12-13, com determinação adicional: WFA integral do dataset como validador principal após modelagem. Metodologia WFA/WFO de Korotky e cadeia de relatório aprovadas; parâmetros e adaptações estatísticas ainda a congelar antes da avaliação. Nenhum treinamento ou novo dataset executado.
