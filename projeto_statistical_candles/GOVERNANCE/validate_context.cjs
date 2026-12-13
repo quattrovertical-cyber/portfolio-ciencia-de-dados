@@ -5,7 +5,7 @@ function validate(snapshot) {
   const errors = [], warnings = [];
   const check = (ok, msg) => { if (!ok) errors.push(msg); };
   const state = files["GOVERNANCE/PROJECT_STATE.md"] || "";
-  const agents = files["GOVERNANCE/AGENTS.md"] || "";
+  const agents = files["AGENTS.md"] || "";
   const start = "## CURSOR CANÔNICO — leitura inicial obrigatória";
   const end = "## FIM DO CURSOR CANÔNICO";
   check(state.split(start).length === 2 && state.split(end).length === 2 && state.indexOf(start) < state.indexOf(end), "delimitadores do cursor");
@@ -48,15 +48,16 @@ function validate(snapshot) {
       check(paths.includes(resolved), "link local inválido: "+name+" -> "+target);
     }
   }
-  for (const p of ["README.md","GOVERNANCE/PROJECT_STATE.md","GOVERNANCE/AGENTS.md","GOVERNANCE/SCIENTIFIC_CONTEXT.md","GOVERNANCE/PROJECT_INDEX.md","GOVERNANCE/CHECKPOINTS/INDEX.md"]) check(typeof files[p]==="string","documento ausente: "+p);
+  for (const p of ["README.md","GOVERNANCE/PROJECT_STATE.md","AGENTS.md","GOVERNANCE/SCIENTIFIC_CONTEXT.md","GOVERNANCE/PROJECT_INDEX.md","GOVERNANCE/CHECKPOINTS/INDEX.md"]) check(typeof files[p]==="string","documento ausente: "+p);
   const entry=files["AGENTS.md"]||"";
-  for (const p of ["AGENTS.md","PROJECT_STATE.md"]) check(entry.includes("](GOVERNANCE/"+p+")"), "localizador de entrada inválido: "+p);
+  check(entry.includes("](GOVERNANCE/PROJECT_STATE.md)"), "localizador de entrada inválido: PROJECT_STATE.md");
+  check(!paths.includes("GOVERNANCE/AGENTS.md") && !Object.hasOwn(files,"GOVERNANCE/AGENTS.md"), "protocolo redundante em GOVERNANCE");
   check(!entry.includes(start) && !entry.includes(end) && !/^- TCC ativo \|/m.test(entry), "estado duplicado na raiz");
   check(!paths.includes("PROJECT_STATE.md") && !Object.hasOwn(files,"PROJECT_STATE.md"), "estado redundante na raiz");
   check((Object.values(files).filter((body)=>body.includes(start)).length - Number((files[archive]||"").includes(start)))===1,"cursor canônico duplicado");
-  const bytes = Object.fromEntries(["GOVERNANCE/AGENTS.md","GOVERNANCE/PROJECT_STATE.md","GOVERNANCE/SCIENTIFIC_CONTEXT.md","GOVERNANCE/PROJECT_INDEX.md"].map(p=>[p, new TextEncoder().encode(files[p]||"").length]));
+  const bytes = Object.fromEntries(["AGENTS.md","GOVERNANCE/PROJECT_STATE.md","GOVERNANCE/SCIENTIFIC_CONTEXT.md","GOVERNANCE/PROJECT_INDEX.md"].map(p=>[p, new TextEncoder().encode(files[p]||"").length]));
   if (bytes["GOVERNANCE/PROJECT_STATE.md"]>6000) warnings.push("revisar crescimento do estado; bytes não são tokens");
-  if (bytes["GOVERNANCE/AGENTS.md"]>9000) warnings.push("revisar crescimento da governança; bytes não são tokens");
+  if (bytes["AGENTS.md"]>9000) warnings.push("revisar crescimento da governança; bytes não são tokens");
   return {errors,warnings,bytes};
 }
 function selfTest(snapshot) {
@@ -71,6 +72,7 @@ function selfTest(snapshot) {
     ["localizador inválido", s=>{s.files["AGENTS.md"]="sem destino";}, "localizador de entrada inválido"],
     ["cursor duplicado na raiz", s=>{s.files["AGENTS.md"]+="\n## CURSOR CANÔNICO — leitura inicial obrigatória";}, "estado duplicado na raiz"],
     ["estado redundante na raiz", s=>{s.files["PROJECT_STATE.md"]="localizador";s.paths.push("PROJECT_STATE.md");}, "estado redundante na raiz"],
+    ["protocolo redundante", s=>{s.files["GOVERNANCE/AGENTS.md"]=s.files["AGENTS.md"];s.paths.push("GOVERNANCE/AGENTS.md");}, "protocolo redundante em GOVERNANCE"],
     ["intervalo inválido", s=>{s.files["GOVERNANCE/CHECKPOINTS/INDEX.md"]=s.files["GOVERNANCE/CHECKPOINTS/INDEX.md"].replace(/\| 88–138 \|/,"| 89–138 |");}, "intervalo histórico inválido"],
   ];
   return cases.map(([name,mutate,expected])=>{const copy=JSON.parse(JSON.stringify(snapshot));mutate(copy);const result=validate(copy);return {name,passed:expected?result.errors.some(e=>e.includes(expected)):result.errors.length===0,errors:result.errors};});

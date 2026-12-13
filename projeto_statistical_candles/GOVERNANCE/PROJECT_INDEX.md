@@ -1,6 +1,6 @@
 # Índice seletivo
 
-Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](AGENTS.md). Síntese: [SCIENTIFIC_CONTEXT.md](SCIENTIFIC_CONTEXT.md). Histórico por ID e intervalo: [CHECKPOINTS/INDEX.md](CHECKPOINTS/INDEX.md).
+Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](../AGENTS.md). Síntese: [SCIENTIFIC_CONTEXT.md](SCIENTIFIC_CONTEXT.md). Histórico por ID e intervalo: [CHECKPOINTS/INDEX.md](CHECKPOINTS/INDEX.md).
 
 | Assunto | Fonte canônica | Checkpoints |
 |---|---|---|

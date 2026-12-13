@@ -2,7 +2,7 @@
 
 ## Um estudo de caso reproduzível no projeto Statistical Candles
 
-**Versão:** 1.2 — 13 de dezembro de 2026.  
+**Versão:** 1.3 — 13 de dezembro de 2026.  
 **Natureza:** estudo de caso técnico, com intervenção iterativa e avaliação documental; não constitui experimento controlado de desempenho de modelos de linguagem.
 
 ## Resumo
@@ -79,7 +79,7 @@ A unidade básica de continuidade não é a conversa, mas um conjunto de arquivo
 | Componente | Função | Política de atualização |
 |---|---|---|
 | README.md | Apresentação e mapa público do projeto | Quando propósito ou organização mudar |
-| GOVERNANCE/AGENTS.md | Regras de condução, execução, recuperação e rigor | Quando um protocolo realmente mudar |
+| AGENTS.md | Regras de condução, execução, recuperação e rigor | Quando um protocolo realmente mudar |
 | GOVERNANCE/PROJECT_STATE.md | Cursor canônico, unidade ativa, dependências, bloqueios e TCC | Substituição incremental a cada checkpoint |
 | GOVERNANCE/SCIENTIFIC_CONTEXT.md | Síntese intelectual, hipóteses, evidências e limitações | Quando fatos ou decisões relevantes mudarem |
 | GOVERNANCE/PROJECT_INDEX.md | Localizadores de fontes científicas | Quando fontes ou organização mudarem |
@@ -89,7 +89,7 @@ A unidade básica de continuidade não é a conversa, mas um conjunto de arquivo
 | Código, dados e manifestos | Evidência primária e execução reproduzível | Conforme protocolo e controle de versões |
 | GOVERNANCE/validate_context.cjs | Verificação estrutural | Quando o contrato documental mudar |
 
-A partir da versão 1.1, a infraestrutura de governança fica isolada em GOVERNANCE/. Na versão 1.2, somente AGENTS.md permanece na raiz como ponto de entrada, com links para protocolo e estado canônicos. O localizador PROJECT_STATE.md da raiz, utilizado transitoriamente na versão 1.1, foi removido; instruções externas devem consultar AGENTS.md, não presumir caminhos internos. A metodologia, relatórios científicos, código e dados permanecem fora da governança, pois constituem artefatos da investigação, mesmo quando sua organização foi criada durante a intervenção. O critério é a finalidade do conteúdo, não a data de criação do arquivo. Os snapshots históricos referidos nas medições continuam com seus caminhos originais.
+A partir da versão 1.1, a infraestrutura de continuidade foi agrupada em GOVERNANCE/. Na versão 1.3, AGENTS.md na raiz contém o protocolo integral e é a única entrada; não há cópia ou redirecionamento para outro AGENTS.md. O estado canônico permanece em GOVERNANCE/PROJECT_STATE.md. O localizador PROJECT_STATE.md da raiz, utilizado transitoriamente na versão 1.1, foi removido; instruções externas devem consultar AGENTS.md, não presumir caminhos internos. A metodologia, relatórios científicos, código e dados permanecem fora da governança, pois constituem artefatos da investigação, mesmo quando sua organização foi criada durante a intervenção. O critério é a finalidade do conteúdo, não a data de criação do arquivo. Os snapshots históricos referidos nas medições continuam com seus caminhos originais.
 
 O README não é diário, o índice não é evidência, a síntese não substitui as fontes e o histórico não determina o estado atual. A única autoridade operacional corrente é o cursor canônico; a evidência primária continua sendo a autoridade científica.
 
@@ -221,14 +221,13 @@ Esta seção é uma especificação de transferência baseada na arquitetura do 
 
 ### 7.1 Implantação mínima
 
-Comece por um repositório versionado, um README na raiz e uma pasta GOVERNANCE com AGENTS e PROJECT_STATE canônicos. Mantenha AGENTS.md na raiz como entrada única, com links para os documentos canônicos; ajuste instruções externas que dependam de caminhos antigos. Acrescente síntese e índice quando a complexidade intelectual justificar; organize metodologia, experimentos e evidência primária conforme a natureza do projeto. Não copie o histórico do Statistical Candles para um projeto novo.
+Comece por um repositório versionado, README e AGENTS.md completos na raiz e uma pasta GOVERNANCE com PROJECT_STATE canônico. Mantenha AGENTS.md como entrada única e protocolo integral; ajuste instruções externas que dependam de caminhos antigos. Acrescente síntese e índice quando a complexidade intelectual justificar; organize metodologia, experimentos e evidência primária conforme a natureza do projeto. Não copie o histórico do Statistical Candles para um projeto novo.
 
 ```text
 projeto/
   README.md
-  AGENTS.md                  # localizador
+  AGENTS.md                  # protocolo integral e entrada única
   GOVERNANCE/
-    AGENTS.md                # protocolo canônico
     PROJECT_STATE.md         # cursor e TCC únicos
     SCIENTIFIC_CONTEXT.md
     PROJECT_INDEX.md
@@ -243,13 +242,13 @@ projeto/
 
 A árvore é ilustrativa. Dados grandes podem ficar fora do Git, com identificadores, hashes, controle de acesso e procedimento de recuperação. Não versionar segredos, credenciais ou dados cuja publicação seja indevida.
 
-### 7.2 Modelo de GOVERNANCE/AGENTS.md
+### 7.2 Modelo de AGENTS.md na raiz
 
 ```markdown
 # Protocolo do projeto
 
 ## Retomada
-- Ler GOVERNANCE/AGENTS.md e o cursor canônico de GOVERNANCE/PROJECT_STATE.md.
+- Ler este AGENTS.md e o cursor canônico de GOVERNANCE/PROJECT_STATE.md.
 - Conferir branch, versão, unidade e bloqueios.
 - Recuperar as fontes obrigatórias do TCC; ampliar quando necessário.
 - Executar somente a próxima ação autorizada e não confirmada.
@@ -309,7 +308,7 @@ O formato em múltiplas linhas é pedagógico; no verificador do Statistical Can
 6. Avaliar retrospectivamente a próxima tarefa e substituir o ticket.
 7. Persistir atomicamente quando possível, reler e confirmar a versão.
 
-Uma instrução de inicialização suficiente é: “Continue o projeto conforme o protocolo persistido em [URL do repositório]. Leia AGENTS.md na raiz, siga seus localizadores e execute somente a próxima ação autorizada.” O acesso ao repositório deve existir no ambiente; a presença dos arquivos não garante carregamento automático em qualquer interface.
+Uma instrução de inicialização suficiente é: “Continue o projeto conforme o protocolo persistido em [URL do repositório]. Leia AGENTS.md na raiz, cumpra seu protocolo e execute somente a próxima ação autorizada.” O acesso ao repositório deve existir no ambiente; a presença dos arquivos não garante carregamento automático em qualquer interface.
 
 ### 7.5 Testes de aceitação e monitoramento
 
@@ -361,6 +360,8 @@ Executar a partir da raiz do repositório. Esperam-se, para os snapshots indicad
 A reorganização posterior aos testes moveu os arquivos de infraestrutura para GOVERNANCE/, preservando o arquivo histórico por blob e corrigindo links relativos e referências do TCC. A migração deve ser publicada atomicamente com os localizadores e a adaptação do verificador. O núcleo adaptado foi testado sobre a estrutura candidata em V8: os oito casos anteriores e dois novos casos (localizador inválido e cursor duplicado na raiz) foram aprovados, sem erros estruturais; permaneceu o aviso de tamanho do estado. Não se trata de um novo teste independente de retomada, nem de execução da CLI local. Os resultados quantitativos das seções anteriores permanecem vinculados aos snapshots anteriores à mudança; não são uma medição da arquitetura 1.1.
 
 Na revisão 1.2, o localizador redundante PROJECT_STATE.md da raiz foi eliminado. O verificador passou a exigir ambos os destinos no AGENTS.md de entrada e rejeitar um estado redundante na raiz; o núcleo adaptado passou em 11/11 casos na estrutura candidata. A atualização das instruções personalizadas externas permanece sob controle do pesquisador; não houve novo teste independente nem execução da CLI local.
+
+Na revisão 1.3, o protocolo integral retornou ao AGENTS.md da raiz; a cópia interna foi eliminada. O verificador exige o protocolo contextual na entrada, o link ao estado canônico e a ausência de AGENTS.md redundante em GOVERNANCE/. A arquitetura elimina uma consulta intermediária, sem demonstrar por si só economia de tokens. As medições históricas permanecem inalteradas.
 
 ## 8. Limitações, validade e trabalhos futuros
 
