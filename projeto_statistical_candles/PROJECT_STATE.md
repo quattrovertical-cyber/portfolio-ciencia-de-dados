@@ -7,7 +7,7 @@
 - Aceite SC-012: fixar versões, entradas, ambiente, seed, algoritmo independente, invariantes, tolerâncias justificadas e critérios de comparação antes de executar SC-013.
 - Registro científico: README §§14.12.1–15, último commit 91e9d515d578e83974d8bf16acfe405ce72a18d1; SC-009/010 REGISTRADAS por lacunas históricas CP-004/006; recuperação delimitada concluída, não reprodução independente. Alternância sem contagem pareada (CP-022).
 - Contexto intelectual: grupos limpos/contaminados diagnósticos; janelas sobrepostas dependentes; percentis empíricos não são p-valores; median_difference é mediana das diferenças. Não inferir causalidade, fractalidade, horizonte de memória ou previsão; não iniciar ML.
-- Próxima ação: HC-001.3 EM EXECUÇÃO — construir síntese científica rastreável, sem reanálise; SC-013.G0 suspensa; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
+- Próxima ação: HC-001.4 PENDENTE — indexação seletiva de decisões e evidências; SC-013.G0 suspensa; lotes L01–L50 não iniciados. Ambiente alvo CP-032 não comprovado; nenhum ajuste silencioso.
 - Governança: AGENTS.md; histórico pré-compactação em CHECKPOINTS/LEGACY_CP000_CP038.md; índice CHECKPOINTS/INDEX.md. Atualizar cursor e registro operacional no mesmo commit; bloquear divergências. Teste de retomada documental aprovado após CP-020.
 
 
@@ -39,8 +39,10 @@ SC-013.G0 precede execução conforme CP-038; subdivisões históricas no arquiv
 ## Registro operacional HC-001
 - HC-001.1 CONCLUÍDA: inventário e referência verificados (commit 5c814a8ee265f17bb15066f9adadddc265d5eaf7).
 - HC-001.2 CONCLUÍDA: migração atômica 205d8c597e31a05f2f3f557a303e3b13c38a16a5; arquivo histórico, índice, estado e governança relidos e conferidos; README e árvore de código/dados inalterados. Arquivo histórico deve ter blob 085e286e308306f0c2e19840dd79e22cca4a82a4. Referência imediatamente anterior: 8589ae108a6eac3ae94b9d1a9b0235cdb05ebc0f. Referência científica CP-038: 636626046d9743cdab6fcc3ccc77e912830b9451.
-- HC-001.3 EM EXECUÇÃO: síntese científica; HC-001.4–.6 PENDENTES: indexação seletiva; verificadores essenciais; teste independente e aceite. SC-013.G0 suspensa até aceite.
+- HC-001.3 CONCLUÍDA: síntese científica em SCIENTIFIC_CONTEXT.md, commit f6fd60ead08b2b3ccfd5ccc3cb1d43489fb07c34, blob 1b058ebd8b5f7565c237fbe89d3551e9779ba75b; releitura confirmada. HC-001.4–.6 PENDENTES: indexação seletiva; verificadores essenciais; teste independente e aceite. SC-013.G0 suspensa até aceite.
 
 - HC-001.2: tamanho PROJECT_STATE pré-HC 61634 bytes; versão compactada publicada 6097 bytes (redução 90.11%); não equivale a redução de tokens nem ao núcleo completo. Histórico recuperável pelo blob idêntico; índice de intervalos publicado; teste independente ainda pendente. HC-001: 2/6.
 
 - HC-001.3 início: recuperar do README versionado objetivo, desenho, resultados e limitações; confrontar CP-028/030/032/034/036/038. Produzir SCIENTIFIC_CONTEXT.md conciso, com referências e distinção entre fatos, hipóteses, interpretação, decisões e lacunas. Não reanalisar dados. Aceite: rastreabilidade, coerência CP-038, orçamento indicativo 3000 tokens; sem mudança científica.
+
+- HC-001.3 fechamento: síntese de 7962 caracteres com fontes README §§1–14.12.15 e CP relevantes; distingue evidência documentada, hipótese, interpretação, decisão e lacuna; conserva limites, resultados não uniformes e dependências. Sem reanálise, alteração do README, dados ou código. Orçamento de 3000 tokens indicativo ainda não medido com tokenizer identificado; validar no aceite HC-001.6. HC-001: 3/6. Próxima HC-001.4: indexação mínima, evitar duplicar registros canônicos e incorporar leitura adaptativa da síntese na governança. CP-038 congelado.
