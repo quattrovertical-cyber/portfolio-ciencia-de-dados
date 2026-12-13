@@ -34,8 +34,8 @@ class Lot:
 
 
 MANIFEST = tuple(
-    Lot(f"L{10*b+j+1:02d}", block, 10*j+1, 10*j+10)
-    for b, block in enumerate(BLOCK_SIZES) for j in range(10)
+    Lot(f"L{20*b+j+1:02d}", block, 10*j+1, 10*j+10)
+    for b, block in enumerate(BLOCK_SIZES) for j in range(20)
 )
 
 
