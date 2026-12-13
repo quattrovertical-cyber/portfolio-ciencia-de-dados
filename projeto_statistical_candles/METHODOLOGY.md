@@ -1,6 +1,6 @@
 # Metodologia científica
 
-Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 3–63, 144–258, 341–403, 455–471. Referências numeradas remetem aos documentos do [índice](GOVERNANCE/PROJECT_INDEX.md).
+Metodologia fundacional preservada, atualizada para o contrato preditivo vigente; comandos explicitamente históricos não autorizam execução. Estado vigente: [PROJECT_STATE.md](GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 3–63, 144–258, 341–403, 455–471. Referências numeradas remetem aos documentos do [índice](GOVERNANCE/PROJECT_INDEX.md).
 
 ## 1. Objetivo
 
@@ -33,7 +33,7 @@ Os dados apresentam intervalos sem negociação. As janelas não atravessam essa
 
 ## 3. Metodologia multiescala
 
-São utilizadas cinco escalas:
+A engenharia de entrada possui cinco escalas retrospectivas:
 
 | Escala | Observações M1 por janela |
 |---|---:|
@@ -43,7 +43,7 @@ São utilizadas cinco escalas:
 | M60 | 60 |
 | M120 | 120 |
 
-As janelas são móveis e avançam uma observação M1 por vez. Portanto, existe sobreposição entre janelas consecutivas.
+A configuração preditiva inicial utiliza apenas as 50 features da janela retrospectiva M15; os horizontes futuros são 5/15/30/60/240 barras e não as escalas de entrada desta tabela. As janelas são móveis e avançam uma observação M1 por vez. Portanto, existe sobreposição entre janelas consecutivas.
 
 Cada janela possui um índice que identifica sua posição exata na série M1 original. Os índices são construídos somente dentro de segmentos contínuos de dados.
 
@@ -178,7 +178,7 @@ Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
 
 ## 7. Premissas metodológicas
 
-**Validação preditiva obrigatória:** Walk-Forward Analysis (WFA) sobre toda a extensão temporal elegível, após aquecimento inicial, com reestimativa causal por fold, purga de suportes cruzados e métricas OOS. Definição dos novos alvos e regras em [PREDICTIVE_PIPELINE.md §§0,3](PREDICTIVE_PIPELINE.md#3-walk-forward-analysis-wfa--validador-principal-obrigatório). Referência oficial: [Korotky, 2017](https://www.mql5.com/en/articles/3279); modos rolling, anchored e cluster, parâmetros D/W/S/k e cadeia de relatório IS/OOS. Parâmetros de janelas a congelar antes da avaliação; não utilizar resultados OOS para ajustar retrospectivamente a receita.
+**Validação preditiva obrigatória:** Walk-Forward Analysis (WFA) sobre toda a extensão temporal elegível, após aquecimento inicial, com reestimativa causal por fold, purga de suportes cruzados e métricas OOS. Definição dos novos alvos e regras em [PREDICTIVE_PIPELINE.md §§0,3](PREDICTIVE_PIPELINE.md#3-walk-forward-analysis--optimization-wfawfo--validador-principal-obrigatório). Referência oficial: [Korotky, 2017](https://www.mql5.com/en/articles/3279); modos rolling, anchored e cluster, parâmetros D/W/S/k e cadeia de relatório IS/OOS. Parâmetros de janelas a congelar antes da avaliação; não utilizar resultados OOS para ajustar retrospectivamente a receita.
 
 1. Os dados M1 originais são a referência de todas as escalas.
 2. Não são utilizadas agregações intermediárias para calcular as características.
@@ -189,7 +189,7 @@ Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
 7. Janelas não atravessam lacunas de dados.
 8. Janelas sobrepostas geram dependência entre observações.
 9. Resultados descritivos não constituem prova de fractalidade.
-10. Até este estágio, não existe modelo preditivo ou classificação de direção.
+10. O experimento escalar está concluído; a rede probabilística multihorizonte foi publicada e aguarda aceite sintético. Não confundir implementação, teste funcional e generalização de mercado.
 
 ---
 
@@ -218,7 +218,7 @@ uv lock --check
 
 Para a fase preditiva, consultar [PREDICTIVE_PIPELINE.md](PREDICTIVE_PIPELINE.md) e o cursor. O gate G0 pertence exclusivamente à reprodução histórica SC-013.
 
-A forma vigente para executar um script autorizado é `uv run --locked --all-packages python projeto_statistical_candles/statistical_candles/src/analysis/<script>.py`, a partir da raiz do repositório, substituindo o nome pelo executor indicado no cursor. Não repetir etapas aceitas nem executar treinamento antes da autorização no cursor. Consultar AGENTS.md para barras de progresso e limites computacionais.
+A forma vigente para executar um script autorizado é `uv run --locked --all-packages python projeto_statistical_candles/statistical_candles/src/predictive/<script>.py`, a partir da raiz do repositório, substituindo o nome pelo executor indicado no cursor. Não repetir etapas aceitas nem executar treinamento antes da autorização no cursor. Consultar AGENTS.md para barras de progresso e limites computacionais.
 
 ### Comandos históricos das etapas fundacionais
 
@@ -266,9 +266,19 @@ A base multiescala de características é instrumento para treinamento preditivo
 - Comportamentos direcionais e não direcionais.
 - Possíveis propriedades de escala e estruturas fractais.
 
-A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro revisado PRED-01R–04R e PRED-05 está em PREDICTIVE_PIPELINE.md §0.2; treinamento após contrato e dataset supervisionado aprovados, conforme cursor.
+A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro revisado e especificado em PREDICTIVE_PIPELINE.md §§0.5,0.11 é vigente; aceite funcional da rede antes do treino real e WFA conforme cursor.
 
 **Nenhuma hipótese deverá ser considerada comprovada apenas por semelhança visual ou proximidade entre médias.**
 
 
 ---
+
+## 11. Modelagem probabilística e validação causal
+
+Para cada fechamento i e horizonte h, direção = sign(close[i+h]−close[i]); amplitude = max(high[i+1:i+h+1])−min(low[i+1:i+h+1]) em pontos. Entrada M15 retrospectiva, suporte [i−14,i+h] contínuo. Disponibilidade nominal MT5: abertura +1 minuto, timezone não inferido. Uma linha por candidato e máscara independente por h, sem imputar futuro. Dataset 98978×84 aceito; manifesto e hashes em PREDICTIVE_PIPELINE.md §0.7.
+
+Modelo candidato MLP 50→16→30: softmax por h, três quantis ordenados cumulativos softplus, amplitude normalizada por mediana de treino com piso 1; CE e pinball ponderadas por horizonte. Configuração inicial tanh, sigmoid disponível, SGD, Xavier, 100 épocas, taxa .01, batch 128, seed 20261213. Treino somente em suportes completos [0,8000), diagnóstico [8000,10000), sem ajustar no diagnóstico. Não recalcular features, não balancear classes artificialmente. Referências frequência Laplace/logística e quantis empíricos/Ridge residual. Detalhes e métricas em §0.5.
+
+WFA/WFO separado da aprendizagem: reestimar parâmetros e transformações somente em IS, seleção temporal interna, congelar para forward; purga por h, OOS principal a partir de índice 10000, grade e orçamento prévios, resultados únicos por configuração/h/modelo, relatório por fold, sequência e cluster. Comparar log loss/Brier e calibração de direção, MAE/pinball e cobertura/largura de quantis; consistência, eficiência, completude e cobertura por horizonte. Não interpretar intervalos nominais como garantia ou marginais como probabilidade de lucro. Não escolher W/S ou limiar retrospectivamente em OOS e chamá-lo confirmação independente. Sem trading no escopo.
+
+Persistência direcional é hipótese interpretativa do pesquisador: organização temporal passada pode informar direção/amplitude futuras. Equilíbrio marginal não prova independência, nem causalidade algorítmica. Os alvos atuais não mensuram persistência contínua diretamente; nenhum novo alvo autorizado. Evidências e limites em §0.11.

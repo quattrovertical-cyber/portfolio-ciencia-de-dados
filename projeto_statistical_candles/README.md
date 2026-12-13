@@ -1,21 +1,35 @@
 # Statistical Candles
 
-Pipeline de ciência de dados para previsão probabilística da direção e amplitude do movimento futuro do US500 em 5, 15, 30, 60 e 240 barras M1, incluindo redes neurais com backpropagation.
+Pipeline de ciência de dados para previsão probabilística de direção e amplitude do movimento futuro do US500 em 5, 15, 30, 60 e 240 barras M1, com aprendizagem neural e backpropagation explícito.
 
-## Estado atual
+## Objetivo científico
 
-Base integrada: 483.575 janelas, 50 features de distribuição, amplitude, trajetória e dinâmica, e 8 metadados. [Dataset de features](statistical_candles/data/analysis/multiscale_features.parquet). A etapa exploratória foi encerrada e arquivada.
+Investigar se a organização estatística dos movimentos passados contém informação condicional sobre movimentos futuros, mesmo sob equilíbrio marginal entre altas e baixas. Persistência direcional é hipótese interpretativa, não resultado demonstrado nem alvo adicional. A amplitude futura é a máxima menos a mínima das barras futuras; não equivale à volatilidade, deslocamento líquido ou lucro capturável.
 
-O primeiro experimento escalar (deslocamento h=5) foi concluído: 98.613 amostras supervisionadas; treinamento neural e baselines executados, com diagnóstico interno desfavorável à rede. Evidências preservadas em [contrato histórico, §8.4](PREDICTIVE_PIPELINE.md). Não é resultado dos novos alvos.
+## Dados e resultados
 
-O [contrato vigente, §0](PREDICTIVE_PIPELINE.md) estabelece direção com probabilidades de alta/baixa/neutro e amplitude futura com incerteza preditiva. Especificação operacional PRED-01R concluída (§0.5); PRED-02R concluída: 98.978 candidatos, 84 colunas, 10 alvos com máscaras individuais. PRED-03R concluída com aceite funcional sintético; próxima etapa PRED-04R: aprendizagem neural multihorizonte, depois validação principal WFA/WFO integral rolling, anchored e cluster, conforme Korotky. Refinamento de sinal separado, sem estratégia de trading no escopo atual. Nenhum treinamento multihorizonte executado.
+- Base MT5: 100.000 barras M1, 02/09–11/12/2026. Dataset integrado: 483.575 janelas, 50 features (distribuição 24, amplitude 9, trajetória 11, dinâmica 6) e 8 metadados. [Features](statistical_candles/data/analysis/multiscale_features.parquet).
+- Exploração estatística e reprodução SC-013 encerradas; evidências preservadas no [arquivo histórico](testes_e_validacoes/README.md). Não demonstram previsão ou fractalidade.
+- Experimento escalar histórico: MAE diagnóstico zero 1,7474, Ridge 1,7577, rede 1,9020. Resultado desfavorável preservado (§8.4); não é resultado dos novos alvos.
+- Dataset multihorizonte aceito: 98.978 candidatos, 84 colunas, 10 alvos, máscaras individuais; 81.458 elegíveis simultaneamente nos cinco horizontes. [Dataset](statistical_candles/data/predictive/pred02r/20261213T205614Z_9b1512f9/supervised_multihorizon.parquet).
+- Baselines probabilísticos: aceite funcional sintético PASS 5/5. Logística e Ridge aprenderam relações artificiais; nenhuma evidência de previsão de mercado nesta etapa.
 
-## Organização
+## Direção vigente
 
-- [statistical_candles/](statistical_candles/): dados, features, engenharia e código preditivo.
-- [METHODOLOGY.md](METHODOLOGY.md): metodologia e features.
-- [testes_e_validacoes/](testes_e_validacoes/README.md): arquivo histórico da exploração e reprodução.
-- [GOVERNANCE/](GOVERNANCE/): decisões e continuidade.
-- [AGENTS.md](AGENTS.md): protocolo de trabalho.
+| Etapa | Estado |
+|---|---|
+| PRED-01R — contrato | Concluída |
+| PRED-02R — dataset multihorizonte | Aceita |
+| PRED-03R — baselines | Aceite funcional |
+| PRED-04R — rede 50→16→30 | Implementada; verificação sintética a confirmar |
+| PRED-05 — WFA/WFO | Pendente |
 
-Consulte o [cursor vigente](GOVERNANCE/PROJECT_STATE.md) antes de executar qualquer etapa. Ambiente Python/uv na raiz do repositório. Não repetir experimentos arquivados.
+A rede prevê probabilidades de baixa/neutro/alta e quantis Q10/Q50/Q90 por horizonte. Treino real multihorizonte ainda não confirmado. Validação principal futura: rolling, anchored e cluster conforme Korotky, com métricas probabilísticas e calibração IS/OOS. Eventual refinamento de sinal separado; não há estratégia financeira nem alegação de rentabilidade.
+
+## Organização e continuidade
+
+- [Contrato e evidências](PREDICTIVE_PIPELINE.md): §0.5 especificação; §§0.7,0.9 aceites; §0.10 rede publicada; §0.11 síntese científica; §3 geometria WFO; §8.4 experimento escalar histórico.
+- [Metodologia](METHODOLOGY.md): dados, features, suporte temporal e validação.
+- [Contexto científico](GOVERNANCE/SCIENTIFIC_CONTEXT.md) e [redirecionamento](GOVERNANCE/STRATEGIC_REDIRECTION.md).
+- [Índice](GOVERNANCE/PROJECT_INDEX.md) e [histórico](GOVERNANCE/CHECKPOINTS/INDEX.md).
+- [AGENTS.md](AGENTS.md) e [cursor vigente](GOVERNANCE/PROJECT_STATE.md): leitura inicial obrigatória antes de executar. Ambiente uv na raiz do repositório.
