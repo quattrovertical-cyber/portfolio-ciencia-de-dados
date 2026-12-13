@@ -1,7 +1,7 @@
 # AGENTS.md — instruções de condução do Statistical Candles
 
 ## Inicialização de qualquer sessão
-1. Ler este arquivo e somente o bloco CURSOR CANÔNICO no início de PROJECT_STATE.md (main por padrão; buscar até FIM DO CURSOR CANÔNICO). Conferir branch, blob e checkpoint. Consultar histórico por ID apenas quando necessário; nunca executar indicações históricas de próxima ação.
+1. Ler este arquivo e o bloco CURSOR CANÔNICO de PROJECT_STATE.md (main por padrão; usar leitura por intervalo até FIM DO CURSOR CANÔNICO). Histórico anterior à compactação em CHECKPOINTS/LEGACY_CP000_CP038.md, com intervalos em CHECKPOINTS/INDEX.md; não carregar integralmente salvo migração ou verificação programática justificada. Conferir branch, blob e checkpoint. Consultar histórico por ID apenas quando necessário; nunca executar indicações históricas de próxima ação.
 2. Identificar tarefa ativa, dependências, evidências e documentação pendente. Se houver intervenção operacional ou escrita pendente, reconciliá-la antes de analisar. Se cursor e checkpoint divergirem, bloquear avanço.
 3. Retomar exclusivamente a próxima subtarefa ou lote não confirmado. Não pedir ao usuário que reconstrua o histórico; tentar recuperar registros existentes. Se indisponíveis, registrar lacuna e seguir alternativa delimitada no backlog.
 4. Se não houver acesso ao GitHub ou ambiente necessário, declarar bloqueio; não simular leitura, execução ou commit.
@@ -28,10 +28,14 @@
 Janelas sobrepostas são dependentes; percentis empíricos não são p-valores; grupos limpos/contaminados são diagnósticos; fronteiras e posição dos blocos podem afetar resultados. Não inferir causalidade, fractalidade, horizonte de memória ou capacidade preditiva sem evidência apropriada. Não iniciar ML/previsão nesta fase.
 
 ## Continuidade verificável
-- Atualizar CURSOR CANÔNICO junto com o checkpoint histórico no mesmo commit de PROJECT_STATE.md. O bloco inicial deve conter estado, tarefa ativa ou pendente, entradas versionadas, critérios, contexto intelectual indispensável, lacunas, próxima ação e documentação pendente.
+- Atualizar CURSOR CANÔNICO junto com o registro operacional ou checkpoint correspondente no mesmo commit; preferir alterações atômicas entre arquivos. Arquivo histórico imutável; novos registros detalhados em CHECKPOINTS/ quando necessários. O bloco inicial deve conter estado, tarefa ativa ou pendente, entradas versionadas, critérios, contexto intelectual indispensável, lacunas, próxima ação e documentação pendente.
 - Registrar decisões e justificativas científicas no README quando verificadas; preservar evidências preliminares, alternativas descartadas e limitações no checkpoint ou relatório correspondente. Distinguir fatos, hipóteses e decisões; não transformar relato em reprodução.
 - Após cada escrita, reler o conteúdo alterado, conferir SHA e coerência. Antes de iniciar unidade seguinte, garantir persistência e ausência de pendências. Não depender de aviso de limite de conversa.
 - Teste de retomada: em sessão nova, sem histórico fornecido pelo usuário, recuperar branch, checkpoint, cursor, entradas, critérios e restrições; comparar com estado persistido sem iniciar análise ou modificar arquivos. Registrar resultado; não declarar teste aprovado apenas por leitura na sessão que fez a alteração.
+
+## Engenharia de contexto
+- Recuperar apenas trechos necessários; emitir agregados e exceções de dados volumosos. Orçamentos indicativos: AGENTS 2500 tokens, estado 1500, síntese científica 3000, índice sob demanda 1000. Exceder quando necessário à análise, registrando motivo; não confundir bytes com tokens.
+- Medir continuidade operacional e intelectual, omissões, retrabalho e volume efetivamente entregue; priorizar mecanismos mínimos e verificáveis. Preservar liberdade de contestação científica, evidências contraditórias e decisões fundamentadas.
 
 ## Retomada em outro chat
 Instrução mínima: "Continue Statistical Candles. Leia AGENTS.md e o CURSOR CANÔNICO de PROJECT_STATE.md no GitHub; respeite bloqueios e execute somente a próxima ação autorizada."
