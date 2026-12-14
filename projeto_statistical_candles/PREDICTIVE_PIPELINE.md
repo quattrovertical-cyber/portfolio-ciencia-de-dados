@@ -1,6 +1,8 @@
 # Pipeline preditivo — contrato probabilístico multihorizonte M1 e WFA
 
-## 0. Contrato vigente — revisão de 2026-12-13
+## 0. Contrato anterior — revisão de 2026-12-13
+
+**Registro histórico:** a decisão de 2026-12-14 em §0.15 é o contrato científico vigente e substitui a exclusividade dos dois alvos e a receita de saída de §0.5. Os registros §§0.1–0.14 são evidências e especificações anteriores, não instruções para a nova campanha.
 
 **Decisão do pesquisador:** prever exclusivamente duas propriedades do movimento futuro do US500: direção e amplitude (extensão, não dispersão ou frequência de oscilações), com estimativa probabilística, em cinco horizontes de 5, 15, 30, 60 e 240 barras M1. A probabilidade permite refinar sinais posteriormente; limiar >50% é exemplo de filtro, não regra operacional congelada. Separar três camadas: modelagem/aprendizagem, validação WFA/WFO e eventual decisão de trading. Aplicação operacional, custos, entradas/saídas e rentabilidade estão fora do escopo atual. Não afirmar ausência de memória ou caos demonstrado; maior horizonte é hipótese preditiva, não garantia.
 
@@ -188,6 +190,55 @@ Próxima unidade PRED-05.1: especificar WFA/WFO conforme §§0,3 e Korotky, ante
 
 ---
 
+## 0.15. Contrato científico vigente — leque probabilístico do movimento (2026-12-14)
+
+**Decisão aprovada pelo pesquisador.** Investigar se as características estatísticas internas do movimento recente contêm informação suficiente para estimar distribuições condicionais do comportamento futuro do US500 em 5, 15, 30, 60 e 240 barras M1. Direção, deslocamento líquido, amplitude total, excursões superior/inferior e eficiência direcional são dimensões complementares. A direção é propriedade da distribuição, não único resultado. A persistência passa de hipótese exclusivamente interpretativa a dimensão comportamental a modelar e validar; eficiência não mede sozinha duração contínua. Esta decisão substitui a exclusividade dos dois alvos de 2026-12-13 e suspende a receita operacional §0.5 para a nova campanha. Os aceites e resultados PRED-01R–04R permanecem históricos, sem reutilização de pesos como evidência do novo contrato.
+
+### Representação retrospectiva
+
+Cada entrada usa 15 barras M1 consecutivas, janela móvel com passo de uma barra, não candle M15 agregado. As 50 features (24 distribuição, 9 amplitude, 11 trajetória, 6 dinâmica) retêm informação resumida da organização interna: distribuição dos 15 fechamentos e 14 diferenças, percurso, alternâncias, corridas máximas, eficiência, aceleração e diferença de intensidade entre metades. As nove features de amplitude derivam do OHLC agregado; as outras utilizam informação interna, embora algumas também dependam dos extremos ou das fronteiras. Não garantem reconstrução da sequência, memória além de 15 barras ou capacidade preditiva; a MLP anterior não é recorrente.
+
+![Trajetórias distintas com mesmo OHLC](GOVERNANCE/figures/janelas.svg)
+
+*Figura 1 — Exemplo hipotético: OHLC idêntico não implica comportamento idêntico.*
+
+### Grandezas futuras aprovadas
+
+Para fechamento conhecido $C_i$, horizonte $h\in\{5,15,30,60,240\}$, máximas $H$, mínimas $L$ e fechamentos $C$ das barras M1 futuras:
+
+- Deslocamento assinado $D_h=C_{i+h}-C_i$; magnitude direcional $|D_h|$ e classe $\operatorname{sign}(D_h)$, incluindo neutro por igualdade exata.
+- Amplitude total $A_h=\max_{1\le j\le h} H_{i+j}-\min_{1\le j\le h}L_{i+j}$, excluindo a barra de origem. Não confundir com dispersão, percurso ou lucro.
+- Excursão superior $U_h=\max(0,\max_{1\le j\le h}H_{i+j}-C_i)$; excursão inferior $V_h=\max(0,C_i-\min_{1\le j\le h}L_{i+j})$. Ambas não negativas, ancoradas no fechamento de origem.
+- Eficiência direcional $E_h=|D_h|/P_h$, com $P_h=\sum_{j=1}^{h}|C_{i+j}-C_{i+j-1}|$. Caso $P_h=0$, convenção candidata $E_h=0$ com indicador de percurso nulo para distinguir imobilidade; ratificar antes de implementar. Não confundir com duração da sequência direcional.
+
+![Deslocamento, amplitude e excursões](GOVERNANCE/figures/deslocamento_amplitude.svg)
+
+*Figura 2 — Exemplo hipotético em pontos de preço; a amplitude é 40, o deslocamento +10, as excursões 30 e 10.*
+
+Invariantes observacionais: $-V_h\le D_h\le U_h$, $0\le E_h\le1$ quando definido, $A_h\ge0$, $A_h\le U_h+V_h$, com igualdade quando o fechamento de origem pertence ao intervalo de extremos futuros. A amplitude exclui a origem; a soma das excursões inclui-a, portanto igualdade não é universal. $A_h,U_h,V_h$ não decrescem com h no mesmo i quando elegíveis; $D_h,E_h$ não exigem monotonicidade. Quantis marginais não são aditivos e não determinam a distribuição conjunta; não derivar quantis de amplitude pela soma de quantis das excursões. A direção pode ser derivada de uma distribuição de deslocamento que represente adequadamente a massa em zero; cabeça de classes separada é alternativa a estudar com coerência explícita. Quantis esparsos não bastam para extrair probabilidades exatas de sinal.
+
+### Duas bandas, dois gráficos empilhados
+
+**Localização futura:** onde o preço pode terminar em cada h. A partir de quantis condicionais de $D_h$, deslocar por $C_i$. Bandas centrais nominais ilustrativas 50%, 80%, 90% correspondem respectivamente a Q25–Q75, Q10–Q90, Q05–Q95; Q50 é mediana, não média. Níveis são proposta técnica motivada pela figura, ainda a congelar. Quantis ordenados no mesmo h; largura e inclinação não demonstram persistência nem precisam ser monotônicas entre horizontes.
+
+![Banda de localização futura](GOVERNANCE/figures/localizacao.svg)
+
+*Figura 3 — Projeção conceitual, não resultado do modelo; intervalos marginais do preço terminal.*
+
+**Excursão futura:** até onde o preço pode avançar para cima e para baixo ao longo do percurso. Limites ilustrativos unilaterais marginais $C_i+Q_p(U_h)$ e $C_i-Q_p(V_h)$, para p=0,50/0,80/0,90. Não atribuir p de cobertura conjunta ao envelope entre esses limites: cada extremo possui seu próprio nível nominal; com marginais calibradas, a união de falhas fornece limite inferior de cobertura conjunta de $\max(0,2p-1)$ para um h, não identidade. Cobertura simultânea entre horizontes e probabilidade de trajetória exigem avaliação/modelagem conjunta explícita. Sem afirmar independência. Extremos ancorados devem ser coerentes em h e em p.
+
+![Banda de excursão futura](GOVERNANCE/figures/excursao.svg)
+
+*Figura 4 — Projeção conceitual de limites marginais dos extremos; não resultado de mercado.*
+
+As duas figuras devem permanecer **separadas e empilhadas verticalmente**, com referência de preço e horizontes comparáveis, nunca sobrepostas. Os níveis de probabilidade têm semântica diferente nos dois gráficos; legenda explícita obrigatória. Horizontes discretos; linhas entre eles são apenas interpolação gráfica, não previsão de minutos intermediários. Figuras vetoriais reconstruídas das ilustrações da discussão com números hipotéticos coerentes e legendas científicas; não reproduzem literalmente os PNG gerados na conversa.
+
+### Continuidade metodológica e condição de avanço
+
+Preservar M1, 50 features, índices, calendário rolling mensal/semanal e incremental cíclico até três meses, auditoria de suporte aceita e exposição histórica. Todos os alvos acima usam suporte [i−14,i+h]; reusar auditoria de contagens, mas reconciliar máscaras individuais na construção e verificar condições de percurso nulo, extremos e finitude sem inspecionar distribuições OOS para decidir receita. Alvos e previsões em saídas separadas, sem duplicar base por modalidade. Sem imputação nem preenchimento de gaps.
+
+Antes de adaptar executor supervisionado, congelar especificação operacional revisada: campos e máscaras, convenção de percurso nulo, quantis e/ou distribuição de deslocamento, parametrização de excursões e eficiência, coerência entre alvos/horizontes, referências estatísticas comparáveis, perdas próprias (pinball ou escore de distribuição, log loss/Brier para classes quando aplicável), calibração/cobertura/largura, diagnósticos de consistência, pesos, arquitetura e orçamento. Avaliar bandas individualmente e conjuntamente apenas quando houver contrato explícito; comparar referências no mesmo suporte, por fold e horizonte; nada de seleção retrospectiva OOS. Não expandir para 50 alvos nem reconstruir trajetórias completas automaticamente. §3 preserva geometria, purga, integridade e orquestração; suas prescrições de cabeças, perdas, métricas e orçamento da receita anterior são históricas até revisão. O orquestrador parametrizável §3.6 incluirá níveis de bandas e dimensões aprovadas. Nenhum treino, benchmark, geração de novos alvos ou trading autorizado nesta revisão. Próxima unidade: especificação matemática/operacional proporcional para aceite antes de escrever código.
+
 # Histórico — contrato escalar e evidências PRED-01–04
 
 Data: 2026-12-13. Roteiro PRED-01–05 e contrato de regressão aprovados pelo pesquisador em 2026-12-13, com determinação adicional: WFA integral do dataset como validador principal após modelagem. Metodologia WFA/WFO de Korotky e cadeia de relatório aprovadas; parâmetros e adaptações estatísticas ainda a congelar antes da avaliação. Nenhum treinamento ou novo dataset executado.
@@ -293,6 +344,8 @@ Especificação PRED-05.1 autorizada pelo pesquisador; protocolo aprovado em §�
 Inventário mínimo: base legado [2700304,2800304); prefixo de desenvolvimento [2700304,2710304), restante legado [2710304,2800304) objeto de engenharia/exploração histórica, não presumir intocado. Antes de 2700304, não usado no treino PRED-04R, mas já houve auditoria X e decisões retrospectivas; classificar como retrospectiva histórica, não confirmação independente. D integral usado para WFA retrospectivo com receita congelada, incluindo períodos conhecidos identificados separadamente. Nenhum resultado nesses intervalos pode ser chamado confirmação independente; para isso exigir dados novos posteriores ao congelamento efetivo e não examinados, protocolo separado. Não transportar índice 10000 para a base ampliada. Reportar métricas por estrato de exposição e conjunto integral, sem escolher intervalos favoráveis; identificar suportes que cruzam estratos separadamente. Não ajustar receita após ver resultados e chamar a mesma série confirmação. A comparação inicial tem caráter retrospectivo causal por fold.
 
 ### 3.3 Seleção e execução probabilística
+
+**Atualização de escopo:** §0.15 prevalece quanto aos alvos, referências, arquitetura, perdas e avaliação; as escolhas anteriores abaixo documentam o protocolo de duas tarefas, cuja receita deverá ser revisada antes de execução. A geometria e as garantias causais permanecem.
 Contrato §0.5: direção sign(close[i+h]-close[i]) em baixa/neutro/alta; amplitude max(high[i+1:i+h+1])-min(low[i+1:i+h+1]), h=5/15/30/60/240. Suporte integral [i−14,i+h] em M1 consecutivas. Para cada intervalo [a,b), exigir abertura da primeira barra de suporte >=a, abertura de última barra <b e disponibilidade nominal desta última <=b; no treino, disponibilidade <=fronteira de ajuste. Predição nominal na abertura de i +1 minuto. Atribuir fold OOS pelo suporte integral, não apenas origem; previsão na fronteira b não pertence ao intervalo [a,b) e é purgada se não houver suporte futuro interno. Preservar máscaras individuais h e $E_X$ (todas 50 finitas); não exigir interseção dos cinco h. Treinar modelo compartilhado com máscaras por tarefa/h, excluindo linhas sem qualquer alvo válido. Comparar modelos nas mesmas amostras por h; não eliminar barras M1 nem renumerar. Contabilizar purga de entrada, futuro, gaps, fim de série, X não finito, cruzamentos de exposição e falhas, com interseções e denominadores. OOS com futuro indisponível não é erro de modelo; previsões sem avaliação não contam como scored. Purga OOS usa calendário e suporte/continuidade apenas para avaliação retrospectiva, não sinal de disponibilidade futura em produção. Predição efetiva, caso implementada, deve depender só de X e estado passado; registrar separadamente cobertura de previsão e avaliação. Sem acesso ao valor do alvo OOS durante ajuste ou predição; persistir previsões congeladas antes de associar alvos. Treinar em IS permitido, incluindo forwards anteriores apenas se suporte completo e disponíveis antes do novo ajuste. 
 Receita fixa inicial, sem otimização de W/S, arquitetura, taxa ou épocas sobre OOS. Reutilizar modelos §0.5: frequência Laplace, logística L2 C=1 lbfgs max_iter=1000 e suavização prevista, quantis empíricos lineares, Ridge alpha=1 e quantis residuais IS, MLP 50→16→30 tanh, Xavier, SGD taxa 0,01, batch128, 100 épocas, seed20261213 reinicializada em cada fold, um ajuste por modelo/geom/fold (baselines independentes por h). Scaler e escalas de amplitude exclusivamente IS. Sem ajuste de calibração adicional nesta campanha; medir calibração das saídas brutas. Não chamar quantis residuais calibração independente. Não fazer validação interna seletiva desnecessária com receita fixa; diagnóstico IS ajustado separado, não estimativa independente. Caso posterior WFO de hiperparâmetros, congelar grade finita, selecionar em validação temporal interna purgada, reestimar em IS permitido; métrica candidata média das razões de log loss e pinball média vs referência incondicional nos dez pares tarefa/h, denominador zero bloqueia comparação composta. Não usar OOS do próprio fold. Não implementar isso agora.
 Ausência de classe: fallback documentado §0.5; ausência de qualquer amostra de treino por h torna ajuste compartilhado bloqueado, registrar fold FAIL sem trocar arquitetura. Não esconder falhas/omissões. Treinar a partir de zero a cada fold em ambas modalidades; incremental significa expansão da janela, não warm start/continual learning. 
@@ -300,7 +353,7 @@ Etapas autorizáveis separadamente: (1) materializar plano geométrico e máscar
 
 ### 3.4 Cadeia estatística obrigatória: fonte versus adaptação
 Korotky descreve tabelas cluster de resultado anualizado, eficiência, consistência, completude e duração, e relatório sequencial IS/OOS de EAs. Não transportar fórmulas financeiras para perdas preditivas.
-| Cadeia | Adaptação probabilística vigente |
+| Cadeia | Adaptação probabilística anterior (revisar conforme §0.15) |
 |---|---|
 | Resultado | Log loss direção e média pinball amplitude IS/OOS por h, sem anualizar |
 | Eficiência | $L_{\mathrm{IS}}/L_{\mathrm{OOS}}$ quando denominador positivo; diagnóstico de degradação, não WFE financeiro |

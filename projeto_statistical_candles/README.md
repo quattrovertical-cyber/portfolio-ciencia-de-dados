@@ -1,10 +1,12 @@
 # Statistical Candles
 
-Pipeline de ciência de dados para previsão probabilística de direção e amplitude do movimento futuro do US500 em 5, 15, 30, 60 e 240 barras M1, com aprendizagem neural e backpropagation explícito.
+Pipeline de ciência de dados para estimação probabilística multihorizonte do comportamento futuro do US500: localização terminal, deslocamento assinado, amplitude total, excursões superior/inferior e eficiência direcional em 5, 15, 30, 60 e 240 barras M1, com aprendizagem neural e backpropagation explícito.
 
 ## Objetivo científico
 
-Investigar se a organização estatística dos movimentos passados contém informação condicional sobre movimentos futuros, mesmo sob equilíbrio marginal entre altas e baixas. Persistência direcional é hipótese interpretativa, não resultado demonstrado nem alvo adicional. A amplitude futura é a máxima menos a mínima das barras futuras; não equivale à volatilidade, deslocamento líquido ou lucro capturável.
+Investigar se a organização estatística dos movimentos passados contém informação condicional sobre movimentos futuros, mesmo sob equilíbrio marginal entre altas e baixas. Persistência direcional é hipótese científica ainda não demonstrada; a eficiência direcional passa a dimensão comportamental do novo contrato. A amplitude futura é a máxima menos a mínima das barras futuras; não equivale à volatilidade, deslocamento líquido ou lucro capturável.
+
+Ver [contrato científico ilustrado — §0.15](PREDICTIVE_PIPELINE.md#015-contrato-científico-vigente--leque-probabilístico-do-movimento-2026-12-14). Bandas de localização e excursão em gráficos distintos, empilhados; não há resultados do novo modelo.
 
 ## Dados e resultados
 
@@ -23,12 +25,13 @@ Investigar se a organização estatística dos movimentos passados contém infor
 | PRED-03R — baselines | Aceite funcional |
 | PRED-04R — rede 50→16→30 | Treino real PASS 4/4; aceite operacional |
 | PRED-05.1 — engenharia de entradas ampliadas | Aceita operacionalmente; elegibilidade aprovada |
-| PRED-05.1 — protocolo WFA/WFO definitivo | Protocolo e calendário aceitos; auditoria de suporte pendente |
+| PRED-05.1 — geometria e suporte WFA | Protocolo, calendário e auditoria de suporte aceitos |
+| PRED-05.1 — novo contrato de saída | Aprovado; especificação operacional pendente |
 | PRED-05 — WFA/WFO | Pendente |
 
-A rede prevê probabilidades de baixa/neutro/alta e quantis Q10/Q50/Q90 por horizonte. Treino real PRED-04R aceito operacionalmente por relatório e identidades (§0.14): loss 0,685081→0,450338, 46499 previsões janela/h. Diagnóstico: neural acurácia h240 59,21%, mas log loss inferior às referências em qualidade em todos h; amplitude pinball melhor que empírico 5/5, Ridge menor MAE 5/5. Calibração insuficiente e 517 inversões inter-horizonte. Evidência preliminar, sem generalização, persistência ou causalidade demonstradas. Validação principal futura: rolling e anchored cíclico inicialmente, cluster posterior conforme adaptação de Korotky, com métricas probabilísticas e calibração IS/OOS. Eventual refinamento de sinal separado; não há estratégia financeira nem alegação de rentabilidade.
+A rede anterior previa probabilidades de baixa/neutro/alta e quantis Q10/Q50/Q90 por horizonte. Treino real PRED-04R aceito operacionalmente por relatório e identidades (§0.14): loss 0,685081→0,450338, 46499 previsões janela/h. Diagnóstico: neural acurácia h240 59,21%, mas log loss inferior às referências em qualidade em todos h; amplitude pinball melhor que empírico 5/5, Ridge menor MAE 5/5. Calibração insuficiente e 517 inversões inter-horizonte. Evidência preliminar, sem generalização, persistência ou causalidade demonstradas. Validação principal futura: rolling e anchored cíclico inicialmente, cluster posterior conforme adaptação de Korotky, com métricas probabilísticas e calibração IS/OOS. Eventual refinamento de sinal separado; não há estratégia financeira nem alegação de rentabilidade.
 
-WFA aprovada: rolling fixo mensal/semanal e incremental cíclico até três meses com reinício, motivados por hipótese de assimilação de informação econômica, CPU padrão e GPU opcional selecionável. Fonte ampliada 2019–2026 aceita: 2.800.304 barras M1 e 2.758.655 janelas M15×58, 50 features originais; 190 janelas com momentos indefinidos esperados, preservadas no dataset bruto e inelegíveis para modelos que exigem X finito, sem imputação. [Base M1](statistical_candles/data/predictive/pred05_1_ingestion/20261213T232726Z_f3614e4a/dataset.parquet) e [features M15](statistical_candles/data/predictive/pred05_1_features/20261213T234806Z_d237edf8/dataset.parquet). Aceite operacional, não evidência de previsão. Ver §§3.2.1–3.2.8; protocolo aprovado em §3; 410 forwards por modalidade materializados e aceitos; auditoria real de máscaras pendente.
+WFA aprovada: rolling fixo mensal/semanal e incremental cíclico até três meses com reinício, motivados por hipótese de assimilação de informação econômica, CPU padrão e GPU opcional selecionável. Fonte ampliada 2019–2026 aceita: 2.800.304 barras M1 e 2.758.655 janelas M15×58, 50 features originais; 190 janelas com momentos indefinidos esperados, preservadas no dataset bruto e inelegíveis para modelos que exigem X finito, sem imputação. [Base M1](statistical_candles/data/predictive/pred05_1_ingestion/20261213T232726Z_f3614e4a/dataset.parquet) e [features M15](statistical_candles/data/predictive/pred05_1_features/20261213T234806Z_d237edf8/dataset.parquet). Aceite operacional, não evidência de previsão. Ver §§3.2.1–3.2.8; protocolo aprovado em §3; 410 forwards por modalidade materializados e aceitos; auditoria de suporte aceita (820 folds, 8200 registros, zero vazios).
 
 ## Organização e continuidade
 

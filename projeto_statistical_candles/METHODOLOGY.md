@@ -4,7 +4,7 @@ Metodologia fundacional preservada, atualizada para o contrato preditivo vigente
 
 ## 1. Objetivo
 
-Construir dataset com features pré-estabelecidas para modelos probabilísticos de direção e amplitude futuras em 5/15/30/60/240 barras M1, inclusive redes neurais com backpropagation. O contrato vigente em [PREDICTIVE_PIPELINE.md §0](PREDICTIVE_PIPELINE.md) substitui a regressão escalar anterior. A investigação estatística multiescala é exploratória, destinada a avaliar a pertinência da tentativa de modelagem. A exploração de similaridade entre escalas foi instrumental e está encerrada. O desenvolvimento e validação preditiva concentram-se em M1; aplicação no terminal de trading é externa ao escopo. Finalidade corrigida por determinação do pesquisador em 2026-12-13; ver [revisão estratégica](GOVERNANCE/STRATEGIC_REDIRECTION.md). A formulação anterior está preservada no histórico Git.
+Construir dataset com features pré-estabelecidas para modelos de estimação probabilística multihorizonte do comportamento futuro do US500: localização terminal, deslocamento assinado, amplitude total, excursões superior/inferior e eficiência direcional em 5/15/30/60/240 barras M1, inclusive redes neurais com backpropagation. O contrato vigente em [PREDICTIVE_PIPELINE.md §0.15](PREDICTIVE_PIPELINE.md) substitui a regressão escalar anterior. A investigação estatística multiescala é exploratória, destinada a avaliar a pertinência da tentativa de modelagem. A exploração de similaridade entre escalas foi instrumental e está encerrada. O desenvolvimento e validação preditiva concentram-se em M1; aplicação no terminal de trading é externa ao escopo. Finalidade corrigida por determinação do pesquisador em 2026-12-13; ver [revisão estratégica](GOVERNANCE/STRATEGIC_REDIRECTION.md). A formulação anterior está preservada no histórico Git.
 
 **Princípio metodológico:** preservar as observações originais M1 e construir janelas multiescala diretamente sobre elas, evitando perda de informação causada por agregações intermediárias.
 
@@ -272,7 +272,7 @@ A base multiescala de características é instrumento para treinamento preditivo
 - Comportamentos direcionais e não direcionais.
 - Possíveis propriedades de escala e estruturas fractais.
 
-A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro revisado e especificado em PREDICTIVE_PIPELINE.md §§0.5,0.11 é vigente; aceite funcional e treino real concluídos; WFA conforme cursor.
+A investigação deverá avançar de forma incremental, com validação e documentação proporcionais à decisão preditiva seguinte. O roteiro §§0.5,0.11 é histórico; aceite funcional e treino real anteriores preservados; novo contrato §0.15 e WFA conforme cursor.
 
 **Nenhuma hipótese deverá ser considerada comprovada apenas por semelhança visual ou proximidade entre médias.**
 
@@ -280,6 +280,8 @@ A investigação deverá avançar de forma incremental, com validação e docume
 ---
 
 ## 11. Modelagem probabilística e validação causal
+
+Contrato científico revisado e aprovado em 2026-12-14: estimação probabilística multihorizonte do comportamento futuro do US500: localização terminal, deslocamento assinado, amplitude total, excursões superior/inferior e eficiência direcional. Duas famílias de bandas em gráficos separados e empilhados; especificação operacional ainda pendente, sem nova execução. Preservar evidências anteriores e engenharia M1/M15. Ver PREDICTIVE_PIPELINE.md §0.15. A descrição abaixo registra a receita anterior; suporte e causalidade permanecem obrigatórios, cabeças/perdas/métricas serão revisadas.
 
 Para cada fechamento i e horizonte h, direção = sign(close[i+h]−close[i]); amplitude = max(high[i+1:i+h+1])−min(low[i+1:i+h+1]) em pontos. Entrada M15 retrospectiva, suporte [i−14,i+h] contínuo. Disponibilidade nominal MT5: abertura +1 minuto, timezone não inferido. Uma linha por candidato e máscara independente por h, sem imputar futuro. Dataset 98978×84 aceito; manifesto e hashes em PREDICTIVE_PIPELINE.md §0.7.
 
