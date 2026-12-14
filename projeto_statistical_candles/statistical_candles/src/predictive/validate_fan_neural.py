@@ -5,6 +5,7 @@ from pathlib import Path
 import time
 import numpy as np
 import pyarrow as pa
+import pyarrow.compute as pc
 from neural_multihorizon import FanMLP, FAN_TASKS, MONOTONE
 from probabilistic_baselines import LEVELS
 from build_multihorizon_dataset import DATA, require, atomic_table, progress, sha256
@@ -120,7 +121,6 @@ def main():
     status="FAIL";error="";checks=0
     try:
         rows,hist,prm=validate()
-        atomic_table(pa.Table.from_pylist(rows),run/"checks.parquet")
         atomic_table(pa.table({"epoch":np.arange(1,len(hist)+1),"loss":hist}),run/"loss_history.parquet")
         # Flatten weights and normalization into typed numeric records.
         parameters=[]
@@ -133,7 +133,42 @@ def main():
         for k,v in prm["target_scales"].items():
             a=np.asarray(v)
             parameters.append(dict(name="target_scale_"+k,shape=list(a.shape),values=a.tolist()))
-        atomic_table(pa.Table.from_pylist(parameters),run/"parameters.parquet")
+        # Scalar columns avoid Arrow list child-name changes during Parquet readback.
+        # Preserve rank, dimensions, C-order offset and float64 values explicitly.
+        parameter_rows=[]
+        for record in parameters:
+            shape=record["shape"]
+            require(len(shape) in (1,2),"Unsupported parameter rank")
+            for offset,value in enumerate(record["values"]):
+                parameter_rows.append(dict(name=record["name"],rank=len(shape),
+                    dim0=shape[0],dim1=shape[1] if len(shape)==2 else None,
+                    offset=offset,value=value))
+        schema=pa.schema([("name",pa.string()),("rank",pa.int64()),
+            ("dim0",pa.int64()),("dim1",pa.int64()),("offset",pa.int64()),
+            ("value",pa.float64())])
+        table=pa.Table.from_pylist(parameter_rows,schema=schema)
+        require(len(table)==2811,"Parameter scalar count")
+        atomic_table(table,run/"parameters.parquet")
+        import pyarrow.parquet as pq
+        disk=pq.read_table(run/"parameters.parquet")
+        restored={}
+        for record in parameters:
+            name=record["name"]
+            selected=disk.filter(pc.equal(disk["name"],name))
+            require(selected["offset"].to_pylist()==list(range(len(record["values"]))),
+                    "Parameter offset mismatch")
+            shape=record["shape"]
+            require(selected["rank"].to_pylist()==[len(shape)]*len(selected)
+                    and selected["dim0"].to_pylist()==[shape[0]]*len(selected)
+                    and selected["dim1"].to_pylist()==[shape[1] if len(shape)==2 else None]*len(selected),
+                    "Parameter shape mismatch")
+            value=selected["value"].to_numpy().reshape(shape)
+            expected=np.asarray(record["values"],dtype=np.float64).reshape(shape)
+            require(np.array_equal(value.view(np.uint64),expected.view(np.uint64)),
+                    "Parameter bitwise roundtrip")
+            restored[name]=value
+        rows.append(dict(check="parameter_parquet_roundtrip",value=float(len(disk)),status="PASS"))
+        atomic_table(pa.Table.from_pylist(rows),run/"checks.parquet")
         checks=len(rows)
         status="PASS"
     except Exception as exc:
