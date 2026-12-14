@@ -61,7 +61,7 @@ Campos do índice:
 - `end_index`
 - `observations`
 
-**Elegibilidade preditiva:** Regra aprovada em 2026-12-14: preservar integralmente M1 e features brutas; E_X(i)=1 se e somente se as 50 features da janela i forem finitas. Nos modelos que exigem finitude, E_X=0 implica inelegibilidade para ajuste e previsão (abstenção explícita), sem imputação, sem exclusão de barras ou renumeração de índices/segmentos. Combinar com máscaras individuais de disponibilidade do alvo e suporte/purga por horizonte; reportar candidatos antes da máscara, exclusões por motivo e interseções, elegíveis e previsões únicas, cobertura antes/depois da máscara e por horizonte; mesmas amostras para comparação entre modelos. Não presumir que 190 janelas correspondam a 190 perdas supervisionadas. Não inferir ausência aleatória; concentração temporal observada. Nenhum alvo OOS ou treino autorizado por esta decisão.
+**Elegibilidade preditiva:** Regra aprovada em 2026-12-14: preservar integralmente M1 e features brutas; $E_X(i)=1$ se e somente se as 50 features da janela i forem finitas. Nos modelos que exigem finitude, $E_X=0$ implica inelegibilidade para ajuste e previsão (abstenção explícita), sem imputação, sem exclusão de barras ou renumeração de índices/segmentos. Combinar com máscaras individuais de disponibilidade do alvo e suporte/purga por horizonte; reportar candidatos antes da máscara, exclusões por motivo e interseções, elegíveis e previsões únicas, cobertura antes/depois da máscara e por horizonte; mesmas amostras para comparação entre modelos. Não presumir que 190 janelas correspondam a 190 perdas supervisionadas. Não inferir ausência aleatória; concentração temporal observada. Nenhum alvo OOS ou treino autorizado por esta decisão.
 
 **Dependência estatística:** janelas sobrepostas não são observações independentes. Essa dependência deverá ser considerada em análises inferenciais, testes e validações futuras.
 
@@ -145,17 +145,17 @@ Cada arquivo possui 16 colunas.
 
 Investiga mudanças nos deslocamentos e na intensidade dos movimentos, utilizando exclusivamente os fechamentos M1.
 
-Para os fechamentos (P_i), define-se o deslocamento:
+Para os fechamentos ($P_i$), define-se o deslocamento:
 
-\[
+$$
 \Delta P_i = P_{i+1} - P_i
-\]
+$$
 
 E a segunda diferença:
 
-\[
+$$
 a_i = \Delta P_{i+1} - \Delta P_i
-\]
+$$
 
 A segunda diferença representa a mudança entre deslocamentos consecutivos. É denominada aceleração discreta, mas não deve ser interpretada automaticamente como aceleração física.
 
@@ -170,7 +170,7 @@ A segunda diferença representa a mudança entre deslocamentos consecutivos. É 
 | `intensity_change` | Intensidade média da segunda metade menos a da primeira |
 | `std_abs_delta` | Desvio-padrão amostral dos módulos dos deslocamentos |
 
-A intensidade é definida como (I_i = |\Delta P_i|). A divisão entre as metades utiliza o índice inteiro `mid = len(deltas) // 2`; quando o número de deslocamentos é ímpar, a segunda metade contém uma observação a mais.
+A intensidade é definida como ($I_i = \lvert\Delta P_i\rvert$). A divisão entre as metades utiliza o índice inteiro `mid = len(deltas) // 2`; quando o número de deslocamentos é ímpar, a segunda metade contém uma observação a mais.
 
 O desvio-padrão utiliza `ddof=1`. A mudança de intensidade é uma diferença absoluta entre metades, não uma razão, evitando divisão por zero.
 
