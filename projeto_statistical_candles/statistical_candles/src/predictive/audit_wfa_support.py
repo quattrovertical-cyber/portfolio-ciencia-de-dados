@@ -47,6 +47,34 @@ SCHEMA = pa.schema([
     ("reason_patterns",pa.list_(pa.field("element",pa.int64()),64))
 ])
 
+# Explicit child field name and fixed-size list, identical to fold persistence.
+# Never infer the summary schema from Python lists: Parquet may normalize
+# an inferred child name ("item") to "element" on readback.
+SUMMARY_SCHEMA = pa.schema([
+    ("mode",pa.string()),("partition",pa.string()),("h",pa.int64()),
+    ("folds",pa.int64()),("empty_folds",pa.int64())
+]+list(SCHEMA)[7:])
+
+
+def summary_table(rows):
+    return pa.Table.from_pylist(rows,schema=SUMMARY_SCHEMA)
+
+
+def validate_summary_roundtrip(directory):
+    # Exercise the exact production writer and schema before reading market data.
+    from tempfile import TemporaryDirectory
+    rec=dict(mode="rolling",partition="is",h=5,folds=1,empty_folds=0)
+    rec.update({name:1 for name in SCHEMA.names[7:] if name!="reason_patterns"})
+    rec["reason_patterns"]=[1]+[0]*63
+    expected=summary_table([rec])
+    with TemporaryDirectory(dir=directory) as temp:
+        path=Path(temp)/"summary.parquet"
+        atomic_table(expected,path)
+        require(expected.equals(pq.read_table(path),check_metadata=True),
+                "Summary persistence fixture")
+    print("Fixture de persistencia do resumo: PASS",flush=True)
+
+
 
 def nanos(t):
     return int(np.datetime64(t,"ns").astype(np.int64))
@@ -190,6 +218,7 @@ def main():
     print("Rodada:",rid,flush=True)
     try:
         fixture()
+        validate_summary_roundtrip(attempt)
         for p,digest in EXPECTED.items():
             require(sha256(p)==digest,"Input identity: "+str(p))
         rows=pq.read_table(CALENDAR).to_pylist()
@@ -241,7 +270,7 @@ def main():
         for h in H:
             a,b=[r for r in totals if r["partition"]=="oos" and r["h"]==h]
             require(all(a[k]==b[k] for k in a if k!="mode"),"OOS aggregate equality")
-        atomic_table(pa.Table.from_pylist(totals),attempt/"summary.parquet")
+        atomic_table(summary_table(totals),attempt/"summary.parquet")
         for p,digest in EXPECTED.items():
             require(sha256(p)==digest,"Input changed")
         for rec in identities[:len(files)]:
