@@ -5,7 +5,7 @@ Estado: [PROJECT_STATE.md](PROJECT_STATE.md). Instruções: [AGENTS.md](../AGENT
 | Assunto | Fonte canônica | Checkpoints |
 |---|---|---|
 | Finalidade preditiva restaurada, inventário e planejamento aprovado | [STRATEGIC_REDIRECTION.md](STRATEGIC_REDIRECTION.md) | Revisão N3 e direção multihorizonte consolidada |
-| Contrato vigente: leque probabilístico multihorizonte; WFA/WFO | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0.15,3 | Novo contrato aprovado; especificação operacional pendente; calendário e auditoria aceitos; §§0.5–0.14 históricos |
+| Contrato vigente: leque probabilístico multihorizonte; WFA/WFO | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0.15,3 | Novo contrato aprovado; proposta operacional §0.16 publicada, aceite pendente; calendário e auditoria aceitos; §§0.5–0.14 históricos |
 | Achados, hipótese de persistência, limites e direção | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §0.11 | Síntese de marco, sem experimento novo |
 | Arquitetura neural probabilística anterior | [PREDICTIVE_PIPELINE.md](../PREDICTIVE_PIPELINE.md) §§0.10,0.12 | [Rede](../statistical_candles/src/predictive/neural_multihorizon.py), [verificador](../statistical_candles/src/predictive/check_neural_multihorizon.py); aceite funcional e treino real PASS |
 | Decisões WFA, base ampliada e elegibilidade | [PREDICTIVE_PIPELINE.md §§3.2.1–3.2.8](../PREDICTIVE_PIPELINE.md) | PRED-05.1; rolling mensal/semanal e incremental trimestral cíclico aprovados, grade posterior, M1 e M15 aceitas, máscara X finita aprovada, protocolo §3, calendário e suporte aceitos |
