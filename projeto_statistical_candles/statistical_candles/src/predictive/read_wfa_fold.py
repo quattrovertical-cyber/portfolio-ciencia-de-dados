@@ -22,6 +22,19 @@ OUT = DATA / "pred05_1_reader_validation"
 VALUES = ("direction", *FLOATS, "zero_path")
 
 
+def canonical_keys(table):
+    """Normalize only lossless text representation; reject null or wrong key types."""
+    col=table["window_id"]
+    require(pa.types.is_string(col.type) or pa.types.is_large_string(col.type)
+            or (hasattr(pa.types,"is_string_view") and pa.types.is_string_view(col.type)),
+            "Invalid window ID type: "+str(col.type))
+    require(col.null_count==0,"Null window ID")
+    require(table["end_index"].type==pa.int64() and table["end_index"].null_count==0,
+            "Invalid origin key type or null")
+    return table.set_column(table.schema.get_field_index("window_id"),
+                            "window_id",col.cast(pa.string(),safe=True))
+
+
 def select_features(path, a, b):
     """Retrospective support only; never consult the target file."""
     a, b = nanos(a), nanos(b)
@@ -31,6 +44,7 @@ def select_features(path, a, b):
          & (field("window_end") < pa.scalar(b-MINUTE, type=pa.timestamp("ns"))))
     table = ds.dataset(path, format="parquet").to_table(
         columns=META+X, filter=f)
+    table = canonical_keys(table)
     ids = table["end_index"].to_numpy()
     require(np.all(np.diff(ids)>0), "Feature keys must be ordered and unique")
     ok = np.ones(len(table), dtype=bool)
@@ -59,11 +73,12 @@ def eligible_targets(path, features, h, a, b):
          & field("x_finite"))
     cols = KEYS+[f"{v}_{h}" for v in VALUES]
     table = ds.dataset(path, format="parquet").to_table(columns=cols, filter=f)
+    table = canonical_keys(table)
     j = table["end_index"].to_numpy()
     idx = np.searchsorted(ids,j)
     require(np.all(idx<len(ids)) and np.array_equal(ids[idx],j)
             and np.all(np.diff(j)>0), "Target key mismatch")
-    require(table["window_id"].equals(features["window_id"].take(pa.array(idx))),
+    require(table["window_id"].equals(canonical_keys(features)["window_id"].take(pa.array(idx))),
             "Target window ID mismatch")
     require(all(table[c].null_count==0 for c in cols), "Null eligible target")
     return table
