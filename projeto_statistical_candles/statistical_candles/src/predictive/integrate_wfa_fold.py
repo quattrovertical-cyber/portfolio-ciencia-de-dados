@@ -8,7 +8,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 from threadpoolctl import threadpool_limits
-from read_wfa_fold import FoldReader, KEYS, select_features
+from read_wfa_fold import FoldReader, KEYS, select_features, canonical_keys, eligible_targets
 from build_multihorizon_dataset import (DATA, X, META, HORIZONS, geometry,
     frame_targets, atomic_table, require, progress, sha256)
 from neural_multihorizon import FanMLP
@@ -41,7 +41,11 @@ def make_fixture(root):
     f=pd.concat([meta,f],axis=1)[META+X]
     targets=frame_targets(frame,f,0,0,n)
     fp=root/"features.parquet";tp=root/"targets.parquet"
-    atomic_table(pa.Table.from_pandas(f,preserve_index=False),fp)
+    # Force the mixed representation that may arise with pandas 3 / Arrow.
+    ft=pa.Table.from_pandas(f,preserve_index=False)
+    ft=ft.set_column(ft.schema.get_field_index('window_id'),'window_id',
+                     ft['window_id'].cast(pa.large_string(),safe=True))
+    atomic_table(ft,fp)
     atomic_table(targets,tp)
     return fp,tp,dict(is_start=t[0],is_end=t[750],oos_start=t[750],oos_end=t[-1]+np.timedelta64(1,"m")),t,seg,ids
 
@@ -138,10 +142,22 @@ def reject(fn,label):
 def run_integration(root,started):
     fp,tp,fold,t,seg,ids=make_fixture(root)
     reader=FoldReader(fp,tp,fold,synthetic=True)
+    # Regress the original mismatch before any fit; reject true key corruption.
+    raw=pq.read_table(fp)
+    require(raw["window_id"].type==pa.large_string(),"Mixed string fixture")
+    require(canonical_keys(raw)["window_id"].type==pa.string(),"Canonical key type")
+    a,b=fold["is_start"],fold["is_end"]
+    x=select_features(fp,a,b)
+    y=eligible_targets(tp,x,5,a,b)
+    require(len(y)>0,"Regression cohort")
+    bad=x.set_column(x.schema.get_field_index("window_id"),"window_id",
+                     pa.array(["incorrect"]*len(x),type=pa.string()))
+    reject(lambda:eligible_targets(tp,bad,5,a,b),"genuinely different window IDs")
     model,refs,base,mask=fit_fold(reader,started)
     checks=[];support=[];metrics=[]
     def passed(name):
         checks.append(dict(check=name,status="PASS"))
+    passed("mixed_string_key_regression_and_corruption_rejection")
     # Independently reconcile exact keys from integer supports, not model masks.
     for j,h in enumerate(HORIZONS):
         expected=ids[(ids<749)&(ids+h<750)&(ids!=100)]
