@@ -12,6 +12,8 @@ Construir dataset com features pré-estabelecidas para modelos probabilísticos 
 
 ## 2. Dados utilizados
 
+Base histórica inicial (preservada para reprodução):
+
 | Item | Informação |
 |---|---|
 | Ativo | US500 |
@@ -28,6 +30,8 @@ Arquivo original: `statistical_candles/data/raw/US500_M1.csv`
 Arquivo processado: `statistical_candles/data/processed/m1.parquet`
 
 Os dados apresentam intervalos sem negociação. As janelas não atravessam essas descontinuidades.
+
+Base ampliada aceita operacionalmente: 2.800.304 M1 (2019-01-02 a 2026-12-11), sobreposição exata 100.000/100.000 com legado; 2.758.655 janelas móveis M15×58, 50 features inalteradas, 96 meses, 190 janelas afetadas por 478 momentos indefinidos esperados, zero anomalias inesperadas, 2.758.465 janelas com X finito (99,9931%). Identidades, relatórios e limites em PREDICTIVE_PIPELINE.md §§3.2.3–3.2.6; aceite por relato local, hash hidratado e inventário Git, sem reprodução independente. A base ampliada usa somente janelas M15 retrospectivas, não candles agregados. Processamento mensal por fim da janela, halo de 14 barras e índices globais; serial ZSTD3/65536, checkpoints e consolidação verificada.
 
 ---
 
@@ -56,6 +60,8 @@ Campos do índice:
 - `start_index`
 - `end_index`
 - `observations`
+
+**Elegibilidade preditiva:** Regra aprovada em 2026-12-14: preservar integralmente M1 e features brutas; E_X(i)=1 se e somente se as 50 features da janela i forem finitas. Nos modelos que exigem finitude, E_X=0 implica inelegibilidade para ajuste e previsão (abstenção explícita), sem imputação, sem exclusão de barras ou renumeração de índices/segmentos. Combinar com máscaras individuais de disponibilidade do alvo e suporte/purga por horizonte; reportar candidatos antes da máscara, exclusões por motivo e interseções, elegíveis e previsões únicas, cobertura antes/depois da máscara e por horizonte; mesmas amostras para comparação entre modelos. Não presumir que 190 janelas correspondam a 190 perdas supervisionadas. Não inferir ausência aleatória; concentração temporal observada. Nenhum alvo OOS ou treino autorizado por esta decisão.
 
 **Dependência estatística:** janelas sobrepostas não são observações independentes. Essa dependência deverá ser considerada em análises inferenciais, testes e validações futuras.
 
@@ -284,4 +290,4 @@ WFA/WFO separado da aprendizagem: reestimar parâmetros e transformações somen
 Persistência direcional é hipótese interpretativa do pesquisador: organização temporal passada pode informar direção/amplitude futuras. Equilíbrio marginal não prova independência, nem causalidade algorítmica. Os alvos atuais não mensuram persistência contínua diretamente; nenhum novo alvo autorizado. Evidências e limites em §0.11.
 
 
-Restrição aprovada PRED-05.1 (§3.2.1): referência mensal/semanal; teto trimestral por ajuste; anchored limitado; grade 12 células; CPU padrão/GPU opcional selecionável e sujeita a validação. Nova fonte LFS desde 2019 pendente de validação, sem substituir base vigente. Hipóteses de acumulação e estabilidade abertas.
+Restrição aprovada PRED-05.1 (§3.2.1): referência mensal/semanal; teto trimestral por ajuste; anchored limitado; grade 12 células; CPU padrão/GPU opcional selecionável e sujeita a validação. Fonte ampliada e features M15 aceitas operacionalmente, base histórica preservada; ver §§3.2.4–3.2.7. Hipóteses de acumulação e estabilidade abertas.
