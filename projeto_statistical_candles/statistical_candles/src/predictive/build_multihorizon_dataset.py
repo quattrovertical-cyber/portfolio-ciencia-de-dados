@@ -1,11 +1,14 @@
 """PRED-05.1: bounded monthly target adapter, contract 0.16.
-Default command validates only synthetic and legacy development data.
+Default command validates; --full explicitly constructs the sealed historical target dataset.
 Historical PRED-02R executor is preserved in Git (blob 5bc6291d7a4c11457a4975de78ce8c33bbd7a65b).
 """
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 import sys
+import argparse
+import hashlib
+import shutil
 import time
 import numpy as np
 import pandas as pd
@@ -232,8 +235,7 @@ def development():
         comparisons+=int(mask.sum())
     return table,comparisons
 
-def main():
-    require(len(sys.argv)==1,"Validation only; full history is not authorized")
+def validation_main():
     root=BASE/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
     root.mkdir(parents=True,exist_ok=False)
     started=time.perf_counter()
@@ -264,6 +266,253 @@ def main():
         atomic_table(pa.Table.from_pylist([report]),root/"report.parquet")
         print(report,flush=True)
         print("Relatorio:",root/"report.parquet",flush=True)
+
+
+# Full history: target generation is a separate operation from model access.
+# The resulting file is not a permissible unfiltered input to model fitting.
+FULL=DATA/"pred05_1_targets"
+SAMPLE=BASE/"20261214T153113Z_703fded9/sample.parquet"
+CALENDAR=DATA/"pred05_1_calendar/20261214T114059Z_9a35cbf4/folds.parquet"
+AUDIT=DATA/"pred05_1_support/20261214T115735Z_97e2c577/dataset.parquet"
+FULL_INPUTS={SOURCE:EXPECTED[SOURCE],FEATURES:EXPECTED[FEATURES],
+            SAMPLE:"41f18efe60c7dd36335ac13a9f87f75606bcdc0ba6992bb9c3f9578d07f86c32",
+            CALENDAR:"977439243ecebb00196c0ab3935e59c4c42642bbfc4e8e9581bb293a6b9e0f88",
+            AUDIT:"6b905a31bbded3ddbfbfcf2cd54b14a795ee9e349115ff4b863cf31e1bad0639"}
+MONTHS=[f"{y:04d}-{m:02d}" for y in range(2019,2027) for m in range(1,13)]
+N,NF=2800304,2758655
+MASK_COLS=["end_index","prediction_time","x_finite"]+[f"{key}_{h}" for h in HORIZONS
+          for key in ("support","target_index","target_time","target_available")]
+
+def arr(table,key):
+    return table[key].combine_chunks().to_numpy(zero_copy_only=False)
+
+def monthly_inputs():
+    """One origin month plus exact row halos; never aggregate M1."""
+    pf=pq.ParquetFile(SOURCE)
+    fp=pq.ParquetFile(FEATURES)
+    require(pf.metadata.num_rows==N and fp.metadata.num_rows==NF
+            and pf.metadata.num_row_groups==fp.metadata.num_row_groups==96
+            and fp.schema_arrow.names==META+X,"Source geometry")
+    cols=["datetime","open","high","low","close"]
+    offset=0
+    previous=None
+    current=pf.read_row_group(0,columns=cols).to_pandas()
+    for g,month in enumerate(MONTHS):
+        following=pf.read_row_group(g+1,columns=cols).to_pandas() if g+1<96 else None
+        require(240<=len(current)<=44640 and
+                (following is None or len(following)>=240),"Monthly source size")
+        require(pd.to_datetime(current.datetime).dt.strftime("%Y-%m").eq(month).all(),"Origin month")
+        halo=0 if previous is None else len(previous)
+        parts=([previous] if previous is not None else [])+[current]
+        if following is not None: parts.append(following.iloc[:240])
+        frame=pd.concat(parts,ignore_index=True)
+        features=fp.read_row_group(g).to_pandas()
+        yield month,frame,features,offset-halo,halo,halo+len(current)
+        offset+=len(current)
+        previous=current.iloc[-14:].copy()
+        current=following
+    require(offset==N,"Global M1 row count")
+
+def compare_accepted_sample(table):
+    """Compare only supports entirely inside the accepted legacy prefix."""
+    lo,hi=OFFSET,OFFSET+LIMIT
+    subset=table.filter(pa.array((arr(table,"end_index")>=lo+14)&(arr(table,"end_index")<hi)))
+    if not len(subset): return 0
+    sample=pq.read_table(SAMPLE)
+    ids=arr(subset,"end_index")
+    old_ids=arr(sample,"end_index")
+    idx=np.searchsorted(old_ids,ids)
+    require(np.all(idx<len(old_ids)) and np.array_equal(old_ids[idx],ids),"Sample join")
+    ref=sample.take(pa.array(idx))
+    for k in SCHEMA.names[:5]:
+        require(subset[k].equals(ref[k]),"Sample metadata "+k)
+    for h in HORIZONS:
+        permitted=ids+h<hi
+        a=subset.filter(pa.array(permitted))
+        b=ref.filter(pa.array(permitted))
+        for k in SCHEMA.names:
+            if k.endswith("_"+str(h)):
+                require(a[k].equals(b[k]),"Sample equivalence "+k)
+    return len(subset)
+
+def read_clock(started):
+    pf=pq.ParquetFile(SOURCE)
+    t=np.empty(N,dtype=np.int64)
+    pos=0
+    for g in range(96):
+        v=arr(pf.read_row_group(g,columns=["datetime"]),"datetime").astype("datetime64[ns]").astype(np.int64)
+        t[pos:pos+len(v)]=v
+        pos+=len(v)
+        progress("Relogio "+MONTHS[g],g+1,96,started)
+    require(pos==N and np.all(np.diff(t)>0),"Clock coverage")
+    seg=np.r_[1,1+np.cumsum(np.diff(t)!=60_000_000_000,dtype=np.int32)]
+    require(seg[-1]==3156,"Segment count")
+    return t,seg
+
+def reconcile(final,attempt,started):
+    """Use persisted masks and timestamps, not a second computation of targets."""
+    from audit_wfa_support import counts,nanos,SCHEMA as AUDIT_SCHEMA
+    t,seg=read_clock(started)
+    ends=np.arange(14,N,dtype=np.int64)
+    ends=ends[seg[ends]==seg[ends-14]]
+    require(len(ends)==NF,"Expected universe")
+    finite=np.empty(NF,dtype=bool)
+    support=np.empty((len(HORIZONS),NF),dtype=bool)
+    pf=pq.ParquetFile(final)
+    require(pf.schema_arrow.equals(SCHEMA,check_metadata=True) and pf.metadata.num_rows==NF,"Final schema")
+    pos=0
+    minute=60_000_000_000
+    for g in range(pf.metadata.num_row_groups):
+        tab=pf.read_row_group(g,columns=MASK_COLS)
+        n=len(tab); j=arr(tab,"end_index")
+        require(np.array_equal(j,ends[pos:pos+n]),"Final keys")
+        require(np.array_equal(arr(tab,"prediction_time").astype("datetime64[ns]").astype(np.int64),t[j]+minute),"Prediction time")
+        finite[pos:pos+n]=arr(tab,"x_finite")
+        for z,h in enumerate(HORIZONS):
+            ok=arr(tab,f"support_{h}")
+            e=j+h; valid=e<N
+            valid[valid]=seg[e[valid]]==seg[j[valid]]
+            require(np.array_equal(ok,valid),"Persisted support")
+            support[z,pos:pos+n]=ok
+            for key,expected in (("target_index",e[ok]),("target_time",t[e[ok]]),("target_available",t[e[ok]]+minute)):
+                col=tab[f"{key}_{h}"]
+                require(np.array_equal(col.is_null().to_numpy(zero_copy_only=False),~ok),"Persisted null mask")
+                actual=col.filter(pa.array(ok)).combine_chunks().to_numpy(zero_copy_only=False)
+                if key!="target_index": actual=actual.astype("datetime64[ns]").astype(np.int64)
+                require(np.array_equal(actual,expected),"Persisted target alignment")
+        pos+=n
+        progress("Metadados persistidos",g+1,pf.metadata.num_row_groups,started)
+    require(pos==NF and np.count_nonzero(~finite)==190,"Final coverage")
+    fp=pq.ParquetFile(FEATURES)
+    pos=0
+    for g in range(fp.metadata.num_row_groups):
+        ft=fp.read_row_group(g,columns=["end_index"]+X)
+        n=len(ft); ok=np.ones(n,dtype=bool)
+        for key in X: ok &= np.isfinite(arr(ft,key))
+        require(np.array_equal(arr(ft,"end_index"),ends[pos:pos+n]) and np.array_equal(ok,finite[pos:pos+n]),"Persisted X mask identity")
+        pos+=n
+        progress("Mascara X "+MONTHS[g],g+1,96,started)
+    require(pos==NF,"Feature coverage")
+    folds=pq.read_table(CALENDAR).to_pylist()
+    from build_wfa_calendar import plan,verify
+    require(folds==plan(),"Calendar")
+    verify(folds)
+    reference=pq.read_table(AUDIT)
+    require(reference.schema.equals(AUDIT_SCHEMA,check_metadata=True) and len(reference)==8200,"Audit schema")
+    lookup={(v["mode"],v["k"],v["partition"],v["h"]):v for v in reference.to_pylist()}
+    require(len(lookup)==8200,"Audit keys")
+    result=[]
+    for g,f in enumerate(folds):
+        for part in ("is","oos"):
+            a,b=f[part+"_start"],f[part+"_end"]
+            an,bn=nanos(a),nanos(b)
+            lo,hi=np.searchsorted(t,[an,bn]); l,r=np.searchsorted(ends,[lo,hi])
+            i=ends[l:r]; x=finite[l:r]
+            causal=(t[i-14]>=an)&(t[i]+minute<bn)&x
+            for z,h in enumerate(HORIZONS):
+                ok=causal&support[z,l:r]
+                j=i[ok]
+                actual=int(np.count_nonzero(t[j+h]+minute<=bn))
+                key=(f["mode"],f["k"],part,h)
+                expected=lookup.pop(key)
+                derived=dict(mode=f["mode"],k=f["k"],partition=part,h=h,partial=f["partial"],
+                             start=a,end=b,**counts(t,seg,ends,finite,an,bn,h))
+                require(derived==expected and actual==expected["eligible"]
+                        and int(causal.sum())==expected["prediction_candidates"],"Audit mismatch "+str(key))
+                result.append(dict(mode=f["mode"],k=f["k"],partition=part,h=h,
+                                   persisted_eligible=actual,audit_eligible=expected["eligible"],
+                                   prediction_candidates=int(causal.sum()),status="PASS"))
+        if (g+1)%20==0 or g+1==len(folds):
+            progress("Reconciliacao WFA",g+1,len(folds),started)
+    require(not lookup and len(result)==8200,"Reconciliation coverage")
+    atomic_table(pa.Table.from_pylist(result),attempt/"reconciliation.parquet")
+    return len(result)
+
+def full_main(resume):
+    rid=resume or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8]
+    require(rid and all(c.isalnum() or c in "-_" for c in rid),"Run ID")
+    root=FULL/rid
+    if resume: require(root.is_dir(),"Unknown run")
+    else: root.mkdir(parents=True,exist_ok=False)
+    attempt=root/("attempt-"+uuid4().hex); attempt.mkdir()
+    started=time.perf_counter()
+    report=dict(run_id=rid,status="FAIL",scope="sealed_targets_no_oos_statistics",
+                rows=0,columns=65,reconciled=0,sha256="",detail="")
+    print("Rodada:",rid,flush=True)
+    try:
+        files=[Path(__file__).resolve(),ROOT/"src/predictive/build_supervised_dataset.py",
+               ROOT/"src/ingestion/parquet_run.py",Path(__file__).with_name("audit_wfa_support.py"),
+               Path(__file__).with_name("build_wfa_calendar.py")]
+        identities={str(p.relative_to(ROOT)):sha256(p) for p in [*FULL_INPUTS,*files]}
+        require(all(identities[str(p.relative_to(ROOT))]==v for p,v in FULL_INPUTS.items()),"Input identity")
+        env=(sys.version,np.__version__,pd.__version__,pa.__version__)
+        identity=hashlib.sha256(repr((identities,env)).encode()).hexdigest()
+        atomic_table(pa.Table.from_pylist([dict(file=k,sha256=v) for k,v in identities.items()]),attempt/"identity.parquet")
+        atomic_table(pa.table(dict(identity=[identity],python=[env[0]],numpy=[env[1]],pandas=[env[2]],pyarrow=[env[3]])),attempt/"environment.parquet")
+        # Preflight using accepted sample only, no new market target statistics.
+        sample=pq.read_table(SAMPLE)
+        probe=attempt/"io_probe.parquet"
+        tick=time.perf_counter()
+        atomic_table(sample,probe)
+        size=probe.stat().st_size
+        estimate=int(size/len(sample)*NF)
+        atomic_table(pa.table(dict(sample_rows=[len(sample)],bytes=[size],
+                     estimated_bytes=[estimate],seconds=[time.perf_counter()-tick],
+                     free_bytes=[shutil.disk_usage(root).free])),attempt/"io_preflight.parquet")
+        probe.unlink()
+        require(resume or shutil.disk_usage(root).free>=3*max(estimate,NF*520)+64*1024**2,"Insufficient preflight disk")
+        run=ParquetRun(root,MONTHS,SCHEMA,identity)
+        # Exercise new orchestration on the already accepted development artifact;
+        # monthly calculation uses exactly the previously validated frame_targets.
+        sample_matches=0
+        timings=[]
+        if not run.complete:
+            for g,(month,frame,features,offset,first,stop) in enumerate(monthly_inputs()):
+                if month!=run.next_unit:
+                    continue
+                tick=time.perf_counter()
+                table=frame_targets(frame,features,offset,first,stop)
+                calc=time.perf_counter()-tick
+                matches=compare_accepted_sample(table); sample_matches+=matches
+                tick=time.perf_counter()
+                run.write_unit(month,table)
+                timings.append(dict(month=month,rows=len(table),calculation_seconds=calc,
+                                    persistence_seconds=time.perf_counter()-tick,
+                                    development_matches=matches))
+                atomic_table(pa.Table.from_pylist(timings),attempt/"monthly_timings.parquet")
+                progress("Alvos confirmados "+month,g+1,96,started)
+        final=run.consolidate(cleanup=False)
+        # Recheck the complete accepted development subset even on resume.
+        final_pf=pq.ParquetFile(final)
+        matched=0
+        for g in range(final_pf.metadata.num_row_groups):
+            ids=arr(final_pf.read_row_group(g,columns=["end_index"]),"end_index")
+            if len(ids) and ids[-1]>=OFFSET+14 and ids[0]<OFFSET+LIMIT:
+                matched+=compare_accepted_sample(final_pf.read_row_group(g))
+        require(matched==9888,"Development coverage")
+        report["reconciled"]=reconcile(final,attempt,started)
+        require(all(sha256(ROOT/k)==v for k,v in identities.items()),"Identity changed")
+        report.update(rows=NF,sha256=sha256(final),bytes=final.stat().st_size,
+                      development_matches=matched)
+        run.consolidate(cleanup=True)
+        report["status"]="PASS"
+    except BaseException as exc:
+        report["detail"]=repr(exc)
+        raise
+    finally:
+        report["seconds"]=time.perf_counter()-started
+        atomic_table(pa.Table.from_pylist([report]),attempt/"report.parquet")
+        print(report,flush=True)
+        print("Relatorio:",attempt/"report.parquet",flush=True)
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--full",action="store_true")
+    parser.add_argument("--resume")
+    args=parser.parse_args()
+    require(args.full or args.resume is None,"--resume requires --full")
+    if args.full: full_main(args.resume)
+    else: validation_main()
 
 if __name__=="__main__":
     main()
