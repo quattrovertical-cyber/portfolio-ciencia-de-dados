@@ -13,8 +13,8 @@ Ver [contrato científico ilustrado — §0.15](PREDICTIVE_PIPELINE.md#015-contr
 - Base histórica inicial MT5: 100.000 barras M1, 02/09–11/12/2026. Dataset integrado: 483.575 janelas, 50 features (distribuição 24, amplitude 9, trajetória 11, dinâmica 6) e 8 metadados. [Features](statistical_candles/data/analysis/multiscale_features.parquet).
 - Exploração estatística e reprodução SC-013 encerradas; evidências preservadas no [arquivo histórico](testes_e_validacoes/README.md). Não demonstram previsão ou fractalidade.
 - Experimento escalar histórico: MAE diagnóstico zero 1,7474, Ridge 1,7577, rede 1,9020. Resultado desfavorável preservado (§8.4); não é resultado dos novos alvos.
-- Dataset multihorizonte aceito: 98.978 candidatos, 84 colunas, 10 alvos, máscaras individuais; 81.458 elegíveis simultaneamente nos cinco horizontes. [Dataset](statistical_candles/data/predictive/pred02r/20261213T205614Z_9b1512f9/supervised_multihorizon.parquet).
-- Baselines probabilísticos: aceite funcional sintético PASS 5/5. Logística e Ridge aprenderam relações artificiais; nenhuma evidência de previsão de mercado nesta etapa.
+- Dataset multihorizonte histórico aceito: 98.978 candidatos, 84 colunas, 10 alvos, máscaras individuais; 81.458 elegíveis simultaneamente nos cinco horizontes. [Dataset](statistical_candles/data/predictive/pred02r/20261213T205614Z_9b1512f9/supervised_multihorizon.parquet).
+- Baselines probabilísticos históricos: aceite funcional sintético PASS 5/5. Logística e Ridge aprenderam relações artificiais; nenhuma evidência de previsão de mercado nesta etapa.
 
 ## Direção vigente
 
@@ -26,16 +26,20 @@ Ver [contrato científico ilustrado — §0.15](PREDICTIVE_PIPELINE.md#015-contr
 | PRED-04R — rede 50→16→30 | Treino real PASS 4/4; aceite operacional |
 | PRED-05.1 — engenharia de entradas ampliadas | Aceita operacionalmente; elegibilidade aprovada |
 | PRED-05.1 — geometria e suporte WFA | Protocolo, calendário e auditoria de suporte aceitos |
-| PRED-05.1 — novo contrato de saída | Aprovado; especificação operacional pendente |
+| PRED-05.1 — novo contrato e alvos | Receita aprovada; 2.758.655×65, construção integral aceita |
+| PRED-05.1 — leitor causal | Fixture e metadados PASS; integração de campanha pendente |
+| PRED-05.1 — referências | PASS 60/60, sintético |
+| PRED-05.1 — rede 50→16→110 | PASS 11/11, sintético; 2686 parâmetros |
+| PRED-05.1 — benchmark de aprendizagem | Próxima unidade; sem mercado |
 | PRED-05 — WFA/WFO | Pendente |
 
 A rede anterior previa probabilidades de baixa/neutro/alta e quantis Q10/Q50/Q90 por horizonte. Treino real PRED-04R aceito operacionalmente por relatório e identidades (§0.14): loss 0,685081→0,450338, 46499 previsões janela/h. Diagnóstico: neural acurácia h240 59,21%, mas log loss inferior às referências em qualidade em todos h; amplitude pinball melhor que empírico 5/5, Ridge menor MAE 5/5. Calibração insuficiente e 517 inversões inter-horizonte. Evidência preliminar, sem generalização, persistência ou causalidade demonstradas. Validação principal futura: rolling e anchored cíclico inicialmente, cluster posterior conforme adaptação de Korotky, com métricas probabilísticas e calibração IS/OOS. Eventual refinamento de sinal separado; não há estratégia financeira nem alegação de rentabilidade.
 
-WFA aprovada: rolling fixo mensal/semanal e incremental cíclico até três meses com reinício, motivados por hipótese de assimilação de informação econômica, CPU padrão e GPU opcional selecionável. Fonte ampliada 2019–2026 aceita: 2.800.304 barras M1 e 2.758.655 janelas M15×58, 50 features originais; 190 janelas com momentos indefinidos esperados, preservadas no dataset bruto e inelegíveis para modelos que exigem X finito, sem imputação. [Base M1](statistical_candles/data/predictive/pred05_1_ingestion/20261213T232726Z_f3614e4a/dataset.parquet) e [features M15](statistical_candles/data/predictive/pred05_1_features/20261213T234806Z_d237edf8/dataset.parquet). Aceite operacional, não evidência de previsão. Ver §§3.2.1–3.2.8; protocolo aprovado em §3; 410 forwards por modalidade materializados e aceitos; auditoria de suporte aceita (820 folds, 8200 registros, zero vazios).
+WFA aprovada: rolling fixo mensal/semanal e incremental cíclico até três meses com reinício, motivados por hipótese de assimilação de informação econômica, CPU padrão e GPU opcional selecionável. Fonte ampliada 2019–2026 aceita: 2.800.304 barras M1 e 2.758.655 janelas M15×58, 50 features originais; 190 janelas com momentos indefinidos esperados, preservadas no dataset bruto e inelegíveis para modelos que exigem X finito, sem imputação. [Base M1](statistical_candles/data/predictive/pred05_1_ingestion/20261213T232726Z_f3614e4a/dataset.parquet) e [features M15](statistical_candles/data/predictive/pred05_1_features/20261213T234806Z_d237edf8/dataset.parquet). Aceite operacional, não evidência de previsão. Ver §§3.2.1–3.2.8; protocolo aprovado em §3; 410 folds de calendário por modalidade materializados e aceitos (não previsões); auditoria de suporte aceita (820 folds, 8200 registros, zero vazios).
 
 ## Organização e continuidade
 
-- [Contrato e evidências](PREDICTIVE_PIPELINE.md): §0.5 especificação; §§0.7,0.9 aceites; §0.10 rede publicada; §0.11 síntese científica; [§0.14 relatório do primeiro treino real](PREDICTIVE_PIPELINE.md#014-pred-04r--primeiro-treinamento-real-multihorizonte-relatório-científico-2026-12-13); §3 geometria WFO; §8.4 experimento escalar histórico.
+- [Contrato e evidências](PREDICTIVE_PIPELINE.md): §§0.15–0.16 contrato vigente e aceites; §§0.5–0.14 evidências históricas; [§0.14 relatório do primeiro treino real](PREDICTIVE_PIPELINE.md#014-pred-04r--primeiro-treinamento-real-multihorizonte-relatório-científico-2026-12-13); §3 geometria WFO; §8.4 experimento escalar histórico.
 - [Metodologia](METHODOLOGY.md): dados, features, suporte temporal e validação.
 - [Contexto científico](GOVERNANCE/SCIENTIFIC_CONTEXT.md) e [redirecionamento](GOVERNANCE/STRATEGIC_REDIRECTION.md).
 - [Índice](GOVERNANCE/PROJECT_INDEX.md) e [histórico](GOVERNANCE/CHECKPOINTS/INDEX.md).
