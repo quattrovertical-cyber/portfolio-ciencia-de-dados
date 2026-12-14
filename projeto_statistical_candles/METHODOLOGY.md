@@ -184,7 +184,7 @@ Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
 
 ## 7. Premissas metodológicas
 
-**Validação preditiva obrigatória:** Walk-Forward Analysis (WFA) sobre toda a extensão temporal elegível, após aquecimento inicial, com reestimativa causal por fold, purga de suportes cruzados e métricas OOS. Definição dos novos alvos e regras em [PREDICTIVE_PIPELINE.md §§0,3](PREDICTIVE_PIPELINE.md#3-walk-forward-analysis--optimization-wfawfo--validador-principal-obrigatório). Referência oficial: [Korotky, 2017](https://www.mql5.com/en/articles/3279); modos rolling, anchored e cluster, parâmetros D/W/S/k e cadeia de relatório IS/OOS. Geometria e suporte §3 aceitos; receita revisada candidata §0.16 a aprovar antes da avaliação; não utilizar resultados OOS para ajustar retrospectivamente a receita.
+**Validação preditiva obrigatória:** Walk-Forward Analysis (WFA) sobre toda a extensão temporal elegível, após aquecimento inicial, com reestimativa causal por fold, purga de suportes cruzados e métricas OOS. Definição dos novos alvos e regras em [PREDICTIVE_PIPELINE.md §§0,3](PREDICTIVE_PIPELINE.md#3-walk-forward-analysis--optimization-wfawfo--validador-principal-obrigatório). Referência oficial: [Korotky, 2017](https://www.mql5.com/en/articles/3279); modos rolling, anchored e cluster, parâmetros D/W/S/k e cadeia de relatório IS/OOS. Geometria e suporte §3 aceitos; receita revisada §0.16 aprovada; benchmark e integração de campanha pendentes; não utilizar resultados OOS para ajustar retrospectivamente a receita.
 
 1. Os dados M1 originais são a referência de todas as escalas.
 2. Não são utilizadas agregações intermediárias para calcular as características.
@@ -195,7 +195,7 @@ Cada arquivo possui 11 colunas: cinco metadados e seis métricas.
 7. Janelas não atravessam lacunas de dados.
 8. Janelas sobrepostas geram dependência entre observações.
 9. Resultados descritivos não constituem prova de fractalidade.
-10. O experimento escalar está concluído; a rede probabilística multihorizonte foi publicada e aceita funcionalmente em teste sintético (§0.12); treino real aceito operacionalmente (§0.14); WFA principal pendente. Não confundir implementação, teste funcional e generalização de mercado.
+10. O experimento escalar e PRED-04R são históricos (§§0.12–0.14). O contrato §0.16 possui alvos integrais 2758655×65, leitor causal validado por fixture/metadados, referências PASS 60/60 e FanMLP 50→16→110 PASS 11/11 exclusivamente sintético. Perda CE/pinball igualmente ponderada por tarefa e horizonte, máscaras individuais, escalas IS e máximo cumulativo A/U/V em pontos físicos. Benchmark e integração de emissão/congelamento/associação OOS precedem WFA integral. Não confundir teste funcional e generalização de mercado.
 
 ---
 
