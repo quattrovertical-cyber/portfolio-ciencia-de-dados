@@ -157,3 +157,117 @@ def amplitude_metrics(y,q):
                 quantile_frequency=(u<=0).mean(0).tolist(),
                 quantile_ties=(u==0).sum(0).tolist(),
                 crossings=int((np.diff(q,axis=1)<0).any(1).sum()))
+
+
+# PRED-05.1, approved contract section 0.16. Historical APIs above unchanged.
+HORIZONS = (5, 15, 30, 60, 240)
+LEVELS = {
+    "displacement": (.05,.10,.25,.50,.75,.90,.95),
+    "amplitude": (.10,.50,.90),
+    "upper_excursion": (.50,.80,.90),
+    "lower_excursion": (.50,.80,.90),
+    "efficiency": (.10,.50,.90),
+}
+TASKS = ("direction", *LEVELS)
+BOUNDS = {
+    "displacement": (-np.inf,np.inf),
+    "amplitude": (0.,np.inf),
+    "upper_excursion": (0.,np.inf),
+    "lower_excursion": (0.,np.inf),
+    "efficiency": (0.,1.),
+}
+
+
+def continuous_target(task,y):
+    if task not in LEVELS:
+        raise ValueError("Unknown continuous task")
+    y=np.asarray(y,dtype=np.float64)
+    lo,hi=BOUNDS[task]
+    if y.ndim!=1 or not len(y) or not np.isfinite(y).all() or (y<lo).any() or (y>hi).any():
+        raise ValueError("Invalid target: "+task)
+    return y
+
+
+class QuantileReference:
+    """Empirical or Ridge residual quantiles, fitted solely on admitted IS rows."""
+    def __init__(self,task,ridge=False):
+        if task not in LEVELS:
+            raise ValueError("Unknown task")
+        self.task=task
+        self.ridge=bool(ridge)
+        self.levels=np.asarray(LEVELS[task])
+
+    def fit(self,X,y):
+        X,y=training_arrays(X,y)
+        y=continuous_target(self.task,y)
+        self.n_features_=X.shape[1]
+        self.n_=len(y)
+        self.scale_=1. if self.task=="efficiency" else max(float(np.median(np.abs(y))),1.)
+        self.empirical_=np.quantile(y,self.levels,method="linear")
+        if self.ridge:
+            self.model_=RidgeBaseline(alpha=1.).fit(X,y/self.scale_)
+            self.residual_=np.quantile(y/self.scale_-self.model_.predict(X),self.levels,method="linear")
+        return self
+
+    def predict(self,X):
+        X=matrix(X)
+        if X.shape[1]!=self.n_features_:
+            raise ValueError("Feature dimension mismatch")
+        q=(self.model_.predict(X)[:,None]+self.residual_)*self.scale_ if self.ridge else np.tile(self.empirical_,(len(X),1))
+        q=np.clip(q,*BOUNDS[self.task])
+        if not np.isfinite(q).all() or (np.diff(q,axis=1)<0).any():
+            raise ValueError("Invalid reference quantiles")
+        return q
+
+    def parameters(self):
+        result=dict(task=self.task,kind="ridge_residual" if self.ridge else "empirical",
+                    levels=self.levels.tolist(),scale=self.scale_,n=self.n_,
+                    n_features=self.n_features_,empirical=self.empirical_.tolist())
+        if self.ridge:
+            result.update(ridge=self.model_.parameters(),residual=self.residual_.tolist())
+        return result
+
+
+def quantile_metrics(task,y,q):
+    """Marginal metrics; ties are explicit, inversions are not repaired."""
+    y=continuous_target(task,y)
+    levels=np.asarray(LEVELS[task])
+    q=np.asarray(q,dtype=float)
+    lo,hi=BOUNDS[task]
+    if q.shape!=(len(y),len(levels)) or not np.isfinite(q).all() or (q<lo).any() or (q>hi).any():
+        raise ValueError("Invalid quantile predictions")
+    u=y[:,None]-q
+    pin=np.maximum(levels*u,(levels-1)*u).mean(axis=0)
+    med=list(LEVELS[task]).index(.50)
+    err=q[:,med]-y
+    intervals=[]
+    for lower,upper in ((.25,.75),(.10,.90),(.05,.95)):
+        if lower in LEVELS[task] and upper in LEVELS[task]:
+            l=q[:,list(LEVELS[task]).index(lower)]
+            r=q[:,list(LEVELS[task]).index(upper)]
+            intervals.append(dict(lower=lower,upper=upper,
+                coverage=float(((y>=l)&(y<=r)).mean()),
+                below=float((y<l).mean()),above=float((y>r).mean()),
+                width=float((r-l).mean())))
+    return dict(n=len(y),levels=levels.tolist(),pinball=pin.tolist(),
+                mean_pinball=float(pin.mean()),mae=float(np.abs(err).mean()),
+                rmse=float(np.sqrt(np.mean(err**2))),bias=float(err.mean()),
+                frequency_lt=(u<0).mean(0).tolist(),frequency_le=(u<=0).mean(0).tolist(),
+                ties=(u==0).sum(0).tolist(),crossings=int((np.diff(q,axis=1)<0).any(1).sum()),
+                intervals=intervals)
+
+
+def fit_horizon_references(X,targets):
+    """Exactly one horizon's eligible IS cohort, supplied by the causal reader.
+    No path loading, splitting, horizon intersection or OOS access.
+    """
+    X=matrix(X)
+    if X.shape[1]!=50 or set(targets)!=set(TASKS):
+        raise ValueError("Invalid reference cohort")
+    result={}
+    for kind,conditional in (("unconditional",False),("conditional",True)):
+        models={"direction":DirectionReference(logistic=conditional).fit(X,targets["direction"])}
+        for task in LEVELS:
+            models[task]=QuantileReference(task,ridge=conditional).fit(X,targets[task])
+        result[kind]=models
+    return result
