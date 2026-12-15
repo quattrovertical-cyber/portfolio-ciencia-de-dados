@@ -214,3 +214,84 @@ class ParquetRun:
             if j == len(y):
                 y, j = next(b,None), 0
         require(x is None and y is None, "Final row count mismatch")
+
+
+def publication_fixture():
+    """Directed regression of the original persistence module, no market data."""
+    from tempfile import TemporaryDirectory
+    from datetime import datetime, timezone
+    from uuid import uuid4
+    started=time.perf_counter()
+    root=Path(__file__).resolve().parents[2]/"data"/"predictive"/"pred05_publication_regression"/(
+        datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
+    root.mkdir(parents=True,exist_ok=False)
+    checks=[];status="FAIL";error=""
+    def passed(name):
+        checks.append(dict(check=name,status="PASS"))
+        progress("Regressao de publicacao",len(checks),6,started)
+    def failure(code):
+        exc=PermissionError("simulated sharing violation")
+        exc.winerror=code
+        return exc
+    try:
+        with TemporaryDirectory(dir=root) as tmp:
+            d=Path(tmp);source=d/"source";target=d/"target"
+            source.write_bytes(b"new");target.write_bytes(b"old")
+            calls=[];waits=[]
+            def transient(a,b):
+                calls.append(1)
+                if len(calls)<=2: raise failure(32 if len(calls)==1 else 33)
+                os.replace(a,b)
+            atomic_replace(source,target,replace=transient,sleep=waits.append)
+            require(len(calls)==3 and waits==[.05,.1] and not source.exists()
+                    and target.read_bytes()==b"new","Transient retry")
+            passed("transient_32_33")
+            source.write_bytes(b"next");waits=[]
+            def persistent(a,b): raise failure(32)
+            try: atomic_replace(source,target,replace=persistent,sleep=waits.append)
+            except PermissionError as exc: require(exc.winerror==32,"Persistent error")
+            else: raise ValueError("Persistent lock accepted")
+            require(len(waits)==9 and sum(waits)<=15 and source.read_bytes()==b"next"
+                    and target.read_bytes()==b"new","Bounded failure preserves files")
+            passed("persistent_lock")
+            waits=[]
+            def denied(a,b): raise failure(5)
+            try: atomic_replace(source,target,replace=denied,sleep=waits.append)
+            except PermissionError as exc: require(exc.winerror==5,"Access denial")
+            else: raise ValueError("Access denial swallowed")
+            require(not waits and source.exists(),"Unexpected retry")
+            passed("nontransient_error")
+            table=pa.table({"key":[1,2],"value":[1.,2.]})
+            path=d/"resources.parquet"
+            atomic_table(table,path)
+            require(pq.read_table(path).equals(table,check_metadata=True)
+                    and not path.with_name(path.name+".tmp").exists(),"Atomic readback")
+            passed("atomic_table")
+            updated=pa.table({"key":[3,4],"value":[3.,4.]})
+            atomic_table(updated,path)
+            require(pq.read_table(path).equals(updated,check_metadata=True),"Atomic replacement")
+            passed("existing_destination")
+            run=ParquetRun(d/"checkpoint",["a","b"],table.schema,"publication_fixture")
+            run.write_unit("a",table);run.write_unit("b",updated)
+            final=run.consolidate(cleanup=True)
+            require(pq.read_table(final).equals(pa.concat_tables([table,updated]),check_metadata=True)
+                    and ParquetRun(d/"checkpoint",["a","b"],table.schema,"publication_fixture").complete,
+                    "Consolidation and reentry")
+            passed("consolidation_reentry")
+        status="PASS"
+    except Exception as exc:
+        error=repr(exc);raise
+    finally:
+        if checks: atomic_table(pa.Table.from_pylist(checks),root/"checks.parquet")
+        atomic_table(pa.Table.from_pylist([dict(status=status,error=error,checks=len(checks),
+            platform=os.name,market_fits=0,elapsed_seconds=time.perf_counter()-started,
+            source_sha256=sha256(Path(__file__)))]),root/"report.parquet")
+        print(root,status,flush=True)
+
+
+if __name__=="__main__":
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--publication-test",action="store_true",required=True)
+    parser.parse_args()
+    publication_fixture()
