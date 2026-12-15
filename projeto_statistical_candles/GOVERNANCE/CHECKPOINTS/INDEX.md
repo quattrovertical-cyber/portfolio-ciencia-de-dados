@@ -197,3 +197,11 @@ Revisão transversal autorizada em 2026-12-15: início 92b5a2c4abb23ef7b7d27dbc3
 ## MIG-01 — formalização documental, 15/12/2026
 
 Teste integrado aceito nos limites demonstrados. Cerca de 20 minutos de espera por autorização GitHub informados pelo pesquisador ficam separados do processamento. Início em 26c3f2a86127befbfa48b08eabfa9895a6cc5732. [Política](../PORTFOLIO.md) e [plano com evidências de partida](../MIG_01.md). Revisão administrativa N1 sem migração física ou alteração científica. O mapa preliminar foi substituído pela arquitetura de portfólio reproduzível. Aceite físico ainda necessário.
+
+## Inventário MIG-01
+
+01.1 e 01.2 — 15/12/2026. Base 46aca1091b7a402698c9b03ee9aec1a4d73ba774 após avanço linear pelo pesquisador. HEAD, origin/main e main remota coincidiram, índice limpo. Só 11 documentos no delta. Dois conjuntos não rastreados preservados por contagem e bytes agregados, sem hashes individuais anteriores. Início registrado em 7e3bee6ce352e25e1686a5b4ae0322be235df2aa.
+
+Inventário local statistical_candles/artifacts/governance/MIG_01/20261215T153647Z/inventory.parquet (567955 bytes, SHA-256 60554db0c2502ef8df7929db058e24a34a7fc4100cf159d546e6c2e546d38e5f). Snapshot anterior à própria publicação, 12614 caminhos únicos, 24286224298 bytes. 3491 rastreados (2128525159), 9063 não rastreados (22156761594), 60 ignorados (937545). Dados principais 9765 arquivos e 24162975821 bytes, históricos 2688 e 120976747. Demais 76 fontes por localização, 25 outros documentos/configurações, 45 caches e 15 de ambiente. Classificação por caminho, sem juízo de dispensabilidade. Etapa e rodada conforme hierarquia preditiva, demais origens pelo caminho relativo.
+
+Confronto com listagens Git, SHA-256 individual e estabilidade por caminho, tamanho e mtime antes/depois. Leitura de metadados de 9748 Parquet. Primeira passagem interrompida por rodapé inválido. Segunda registrou três exceções em pred05_1_benchmark/*/recovery/part-b.parquet, todas com PAR1corruption compatível com benchmark_history_ingestion.py linha 193. Preservadas. Igualdade da tabela temporária e final após leitura. Único caminho adicional observado foi o inventário, fora do índice e ainda não ignorado. Não adicionar ao Git. Sem auditoria semântica ou comprovação de backup.
