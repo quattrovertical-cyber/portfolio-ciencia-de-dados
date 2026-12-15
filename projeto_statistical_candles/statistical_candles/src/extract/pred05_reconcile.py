@@ -39,17 +39,17 @@ def expected_index() -> dict[str, str]:
     rows = pq.read_table(MAP).to_pylist()
     result = {}
     for row in rows:
-        if row["path"].startswith("statistical_candles/data/predictive/"):
-            result[row["path"]] = row["sha256"]
-        if row["destination"].startswith(
-            "statistical_candles/artifacts/predictive/"
+        if (
+            row["path"].startswith("statistical_candles/data/predictive/")
+            and f"/{RUN}/" in row["path"]
         ):
+            result[row["path"]] = row["sha256"]
             result[row["destination"]] = row["sha256"]
     return result
 
 
-def scan(root: Path, layer: str, expected: dict[str, str]) -> list[dict]:
-    files = sorted(path for path in root.rglob("*") if path.is_file())
+def scan(files: list[Path], layer: str, expected: dict[str, str]) -> list[dict]:
+    files = sorted(files)
     started = time.monotonic()
     rows = []
     for number, path in enumerate(files, 1):
@@ -77,8 +77,16 @@ def main() -> None:
     if not CANONICAL.is_dir() or not LEGACY.is_dir():
         raise FileNotFoundError("Both PRED-05.1 layers are required")
     expected = expected_index()
-    rows = scan(CANONICAL, "canonical", expected)
-    rows.extend(scan(LEGACY, "legacy", expected))
+    legacy_files = [path for path in LEGACY.rglob("*") if path.is_file()]
+    canonical_files = [
+        PROJECT / relative
+        for relative in expected
+        if relative.startswith("statistical_candles/artifacts/")
+    ]
+    if not all(path.is_file() for path in canonical_files):
+        raise FileNotFoundError("A mapped canonical destination is missing")
+    rows = scan(canonical_files, "canonical", expected)
+    rows.extend(scan(legacy_files, "legacy", expected))
     by_sha = {}
     for row in rows:
         by_sha.setdefault(row["sha256"], []).append(row["layer"])
@@ -104,4 +112,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
 
