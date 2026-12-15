@@ -1,6 +1,7 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
+- DOCUMENTAÇÃO PENDENTE — início da adaptação do núcleo causal e validação de folds distintos; mercado bloqueado.
 
 - **Única unidade ativa — PRED-05.1:** adaptar núcleo causal produtivo ao plano pré-flight aceito, validar com fixtures distintas e contagens auditadas; completar diagnósticos contratuais. Mercado bloqueado: nenhum fit real do contrato §0.16 nem inspeção de valores OOS para definir receita. Em seguida resolver orçamento agregado de CPU e disco integral e obter autorização explícita para campanha. Não repetir engenharia, benchmark de escalabilidade ou testes aceitos, salvo regressão dirigida. Sem novo comando local até publicação e conferência do executor produtivo.
 - Objetivo: estimação probabilística de direção, localização terminal, deslocamento assinado D, amplitude A, excursões U/V e eficiência E do US500, h=5/15/30/60/240 M1, 50 features de janela retrospectiva móvel de 15 M1. Bandas de localização e excursão separadas e empilhadas. Hipótese de organização temporal/persistência aberta; eficiência não é duração, amplitude não é volatilidade, marginais não são distribuição conjunta ou lucro. Sem trading. Contrato aprovado em PREDICTIVE_PIPELINE.md §§0.15–0.16, geometria §3.
