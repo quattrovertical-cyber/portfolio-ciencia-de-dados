@@ -221,3 +221,8 @@ Limites — comparação com referências Git e locais, incluindo metadados Parq
 Base local c9d33e517d03c908929f5dd2f1aa2b15416b3854. Delta até 940d4c7 limitado ao cursor e índice de checkpoints, preservados na versão local. Captura da árvore do projeto, fora de .git e dos demais projetos, em %TEMP%/SC_MIG01_w5d4au6b/snapshot. 12615 arquivos e 24286793776 bytes, incluindo o inventário 01.2. Hashes SHA-256 da leitura de origem e releitura de cada cópia iguais. Conferidos caminhos, tamanhos e estabilidade dos horários de origem. Apenas os dois documentos esperados diferiram do inventário. Manifesto irmão manifest.parquet relido, SHA-256 ff4753821141a91a0dd915eba0430dc1060ac645b0efb5baad54178f0353375b. Restauração em restore/ com 5/5 hashes confirmados (cursor, inventário, CSV histórico, previsões rolling_0000 e dataset de alvos). Não houve restauração sobre originais.
 
 Na etapa 01.12 validar o destino exato no temporário local do usuário original, identidade do manifesto e ausência de conteúdo alheio ou redirecionamentos antes de remover somente o conjunto temporário identificado. Descarte ainda pendente.
+
+
+## MIG-01.5 — auditoria de reprodução do legado
+
+15/12/2026. Início 9628d2e33a1e5a1792988a96af98b0613fcfe688. [Matriz e catálogo](../MIG_01_LEGACY.md). Inspeção estática N2 em c9d33e5 com equivalência do escopo até 7b7f3bb. 37 arquivos classificados e preservação proposta, 11 identidades CP-030 coincidentes, lock e âncora de autorização conferidos. Raiz arquivada incompleta para execução direta. Dez links relativos pendentes e nove códigos sem citação nominal nos quatro documentos. Sem execução, alterações no clone, descarte ou validação científica adicional.
