@@ -230,7 +230,7 @@ def run_integration(root,started):
     return len(checks),len(metrics),len(pred)
 
 
-def execute_planned_fold(reader, expected, root, started, diagnostics=False):
+def execute_planned_fold(reader, expected, root, started, diagnostics=False, exposure_plan=None, exposure_boundaries=(2700304,2710304)):
     """Shared causal kernel candidate; real execution remains prohibited."""
     require(reader.synthetic, "Market gate closed")
     require(all(reader.fold[k]==expected[k] for k in
@@ -250,7 +250,17 @@ def execute_planned_fold(reader, expected, root, started, diagnostics=False):
         receipt=reader.freeze(pred,root/"predictions.parquet")
     finally:
         hidden.rename(reader._targets)
-    metrics=[];support=[];primary_rows=[];coherence_rows=[]
+    metrics=[];support=[];primary_rows=[];coherence_rows=[];exposure_rows=[]
+    def exposure(pp,yy,h,part):
+        if exposure_plan is None: return
+        from preflight_wfa_campaign import exposure_masks
+        from wfa_diagnostics import primary
+        masks=exposure_masks(yy['end_index'].to_numpy(),h,*exposure_boundaries)
+        expected_counts=exposure_plan[(part,h)]
+        for name,m in masks.items():
+            require(int(m.sum())==expected_counts[name], 'Exposure count '+part+'/'+str(h)+'/'+name)
+            for row in primary(pp.filter(pa.array(m)),yy.filter(pa.array(m)),h,part):
+                exposure_rows.append(dict(exposure=name,**row))
     if diagnostics:
         from wfa_diagnostics import primary, coherence
         coherence_rows.extend(coherence(pred,'OOS_emitted'))
@@ -262,11 +272,13 @@ def execute_planned_fold(reader, expected, root, started, diagnostics=False):
         require(all(pp[k].equals(y[k]) for k in KEYS),"IS join")
         metrics.extend(metrics_for(pp,y,h,"IS"))
         if diagnostics: primary_rows.extend(primary(pp,y,h,"IS"))
+        exposure(pp,y,h,"IS")
         pp,y=reader.evaluate(receipt,h)
         require(len(y)==expected[f"oos_eligible_{h}"],"OOS plan support")
         require(all(pp[k].equals(y[k]) for k in KEYS),"OOS join")
         metrics.extend(metrics_for(pp,y,h,"OOS"))
         if diagnostics: primary_rows.extend(primary(pp,y,h,"OOS"))
+        exposure(pp,y,h,"OOS")
         support.append(dict(horizon=h,is_eligible=int(mask[:,j].sum()),
             oos_emitted=len(oos),oos_evaluated=len(y)))
         progress("Avaliacao por horizonte",j+1,5,started)
@@ -292,6 +304,8 @@ def execute_planned_fold(reader, expected, root, started, diagnostics=False):
     if diagnostics:
         atomic_table(pa.Table.from_pylist(primary_rows),root/"primary.parquet")
         atomic_table(pa.Table.from_pylist(coherence_rows),root/"coherence.parquet")
+    if exposure_plan is not None:
+        atomic_table(pa.Table.from_pylist(exposure_rows),root/"exposure.parquet")
     return dict(cpu_seconds=time.process_time()-cpu,origins=len(pred),metric_rows=len(metrics))
 
 
