@@ -8,7 +8,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 from threadpoolctl import threadpool_limits
-from read_wfa_fold import FoldReader, KEYS, select_features, canonical_keys, eligible_targets
+from read_wfa_fold import FoldReader, KEYS, select_features, canonical_keys, eligible_targets, MARKET_AUTHORIZED
 from build_multihorizon_dataset import (DATA, X, META, HORIZONS, geometry,
     frame_targets, atomic_table, require, progress, sha256)
 from neural_multihorizon import FanMLP
@@ -56,7 +56,7 @@ def matrix(table):
 
 
 def fit_fold(reader,started,expected=None):
-    require(reader.synthetic,"Synthetic integration only")
+    require(reader.synthetic or MARKET_AUTHORIZED,"Market gate closed")
     base=select_features(reader.features,reader.fold["is_start"],reader.fold["is_end"])
     keys=base["end_index"].to_numpy()
     if expected is not None: require(len(base)==expected['is_origins'],'IS plan origins')
@@ -232,7 +232,7 @@ def run_integration(root,started):
 
 def execute_planned_fold(reader, expected, root, started, diagnostics=False, exposure_plan=None, exposure_boundaries=(2700304,2710304)):
     """Shared causal kernel candidate; real execution remains prohibited."""
-    require(reader.synthetic, "Market gate closed")
+    require(reader.synthetic or MARKET_AUTHORIZED, "Market gate closed")
     require(all(reader.fold[k]==expected[k] for k in
         ("is_start","is_end","oos_start","oos_end")), "Plan boundaries")
     cpu=time.process_time()
@@ -241,15 +241,18 @@ def execute_planned_fold(reader, expected, root, started, diagnostics=False, exp
     require(len(oos)==expected["oos_origins"],"OOS plan origins")
     # Seal the synthetic target file during emission and freeze.
     # This path is never enabled for market files.
-    hidden=reader._targets.with_suffix(".sealed")
-    require(not hidden.exists(),"Unexpected sealed fixture")
-    reader._targets.rename(hidden)
+    # Real shared inputs must never be renamed by workers. The emission
+    # interface receives only model, references and retrospective features.
+    hidden=reader._targets.with_suffix(".sealed") if reader.synthetic else None
+    if hidden is not None:
+        require(not hidden.exists(),"Unexpected sealed fixture")
+        reader._targets.rename(hidden)
     try:
         pred=emit(model,refs,oos)
         require(len(pred.column_names)==332,"Prediction schema")
         receipt=reader.freeze(pred,root/"predictions.parquet")
     finally:
-        hidden.rename(reader._targets)
+        if hidden is not None: hidden.rename(reader._targets)
     metrics=[];support=[];primary_rows=[];coherence_rows=[];exposure_rows=[]
     def exposure(pp,yy,h,part):
         if exposure_plan is None: return
