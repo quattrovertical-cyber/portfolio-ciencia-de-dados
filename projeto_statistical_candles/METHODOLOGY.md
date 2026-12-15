@@ -1,5 +1,7 @@
 # Metodologia científica
 
+**Política aprovada em 2026-12-15 (migração em andamento):** código, documentação e relatórios compactos por etapa/run_id permanecem versionados; todos os artefatos computacionais integrais terão base oficial local em `statistical_candles/artifacts/`. Extratores versionados em `statistical_candles/src/extract/` produzirão relatórios em `statistical_candles/reports/` (operacional inclusive falhas e retomadas, resultados e proveniência, síntese científica). Ver [AGENTS.md](AGENTS.md) e cursor. Caminhos de dados históricos neste documento referem-se à estrutura anterior; mapa de migração ainda pendente, não executar comandos históricos nem presumir disponibilidade remota. Critérios científicos inalterados.
+
 Metodologia fundacional preservada, atualizada para o contrato preditivo vigente; comandos explicitamente históricos não autorizam execução. Estado vigente: [PROJECT_STATE.md](GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 3–63, 144–258, 341–403, 455–471. Referências numeradas remetem aos documentos do [índice](GOVERNANCE/PROJECT_INDEX.md).
 
 ## 1. Objetivo
