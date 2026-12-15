@@ -407,6 +407,8 @@ def resource_fixture(root,n,started):
     from probabilistic_baselines import HORIZONS
     from benchmark_fan_learning import peak_rss
     from threadpoolctl import threadpool_limits
+    cpu=time.process_time()
+    wall=time.perf_counter()
     rng=np.random.default_rng(SEED)
     total=n+7000+16
     t=np.datetime64("2020-01-01","ns")+np.arange(total)*np.timedelta64(1,"m")
@@ -419,8 +421,6 @@ def resource_fixture(root,n,started):
         scale="M15",segment_id=np.ones(len(ids),dtype=np.int64),window_start=t[ids-14],
         window_end=t[ids],start_index=ids-14,end_index=ids,observations=15))
     f=pd.concat([meta,f],axis=1)[META+X]
-    cpu=time.process_time()
-    wall=time.perf_counter()
     fp=root/"features.parquet";tp=root/"targets.parquet"
     atomic_table(pa.Table.from_pandas(f,preserve_index=False),fp)
     atomic_table(frame_targets(frame,f,0,0,total),tp)
@@ -467,9 +467,9 @@ def readiness_main():
     root=DATA/"pred05_1_readiness"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
     root.mkdir(parents=True,exist_ok=False)
     status="FAIL";error="";records=[]
+    binding=DATA/"pred05_1_production_binding/20261215T002951Z_c48f4693"
     try:
         rows=inspect_plan()
-        binding=DATA/"pred05_1_production_binding/20261215T002951Z_c48f4693"
         require(git_blob(binding/"fold_plan.parquet")==PLAN_BLOB,"Bound plan identity")
         require(git_blob(binding/"support_plan.parquet")=="02f46b7ad8e9b56821e480032635ead6a7dde513","Support identity")
         support=pq.read_table(binding/"support_plan.parquet").to_pylist()
@@ -488,14 +488,16 @@ def readiness_main():
         # Two full-epoch fixtures bracket the accepted actual IS sizes.
         candidates=(sizes[0],sizes[-1])
         require(candidates[0]>240 and candidates[1]>candidates[0],"Fixture sizes")
+        require(shutil.disk_usage(root).free>=2*1024**3,"Resource fixture disk")
         for n in candidates:
             d=root/f"size_{n}";d.mkdir()
             records.append(resource_fixture(d,n,started))
             atomic_table(pa.Table.from_pylist(records),root/"measurements.parquet")
             progress("Amostras de recursos",len(records),2,started)
         a,b=records
-        # Linear sizing proxy, not a measured full campaign. Fixed overhead
-        # retained by taking max of endpoint ratios and interpolation.
+        # Endpoint rate envelope; not a measured full campaign or upper bound.
+        # Includes synthetic generation, fit, evaluation, and per-fold persistence;
+        # excludes full coordinator/consolidation CPU and real dataset scan cost.
         rate=max(x["cpu_s"]/x["n_is"] for x in records)
         cpu_proxy=sum(f["is_origins"]*rate for f in rows)
         per_origin=max(x["prediction_bytes"]/x["n_oos"] for x in records)
@@ -509,13 +511,19 @@ def readiness_main():
             cpu_proxy_pass=cpu_proxy<=86400,peak_rss_bytes=rss,rss_limit_bytes=4*1024**3,
             rss_observed_pass=rss<=4*1024**3,disk_proxy_bytes=disk,free_disk_bytes=free,
             disk_proxy_pass=free>=disk,market_fits=0,campaign_authorized=False,
-            scope="synthetic_proxy_not_actual_campaign")]),root/"projection.parquet")
+            scope="synthetic_proxy_not_actual_campaign",
+            coordinator_cpu_included=False,real_scan_cpu_included=False,
+            consolidation_cpu_included=False)]),root/"projection.parquet")
         status="PASS"
     except Exception as exc:
         error=repr(exc);raise
     finally:
         ids,_=run_identity()
-        atomic_table(ids,root/"identity.parquet")
+        src=Path(__file__).resolve().parent
+        extra=pa.Table.from_pylist([dict(file=f,sha256=sha256(src/f)) for f in
+            ("wfa_diagnostics.py","preflight_wfa_campaign.py")]+[
+            dict(file="bound_support",sha256=sha256(binding/"support_plan.parquet"))])
+        atomic_table(pa.concat_tables([ids,extra]),root/"identity.parquet")
         atomic_table(pa.Table.from_pylist([dict(status=status,error=error,fixtures=len(records),
             market_fits=0,campaign_authorized=False,elapsed_seconds=time.perf_counter()-started)]),root/"report.parquet")
         print(root,status,flush=True)
