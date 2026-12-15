@@ -529,12 +529,285 @@ def readiness_main():
         print(root,status,flush=True)
 
 
+# Productive coordinator. Market entry remains disabled by the versioned reader gate.
+CPU_BUDGET=129600.0
+RSS_LIMIT=4*1024**3
+DISK_PROXY=22868737746
+CPU_RATE=66.859375/23661
+PRODUCTION_FILES=("predictions","receipt","metrics","support","parameters","loss_history",
+                  "primary","coherence","exposure","resources")
+PRODUCTION_OUTPUTS=tuple(f for f in PRODUCTION_FILES if f!="receipt")
+
+
+def production_plan():
+    from preflight_wfa_campaign import EXPOSURES
+    from probabilistic_baselines import HORIZONS
+    binding=DATA/"pred05_1_production_binding/20261215T002951Z_c48f4693"
+    rows=inspect_plan()
+    require(git_blob(binding/"fold_plan.parquet")==PLAN_BLOB,"Bound plan identity")
+    require(git_blob(binding/"support_plan.parquet")=="02f46b7ad8e9b56821e480032635ead6a7dde513","Bound support identity")
+    audit=pq.read_table(binding/"support_plan.parquet").to_pylist()
+    lookup={(r["fold_id"],r["partition"],r["h"]):r for r in audit}
+    require(len(audit)==len(lookup)==8200,"Bound support geometry")
+    out=[]
+    for f in rows:
+        counts={}
+        for part in ("is","oos"):
+            for h in HORIZONS:
+                r=lookup.pop((f["fold_id"],part,h))
+                require(r["eligible"]==f[f"{part}_eligible_{h}"] and
+                    r["prediction_candidates"]==f[part+"_origins"],"Support mismatch")
+                v={s:r["exposure_"+s] for s in EXPOSURES}
+                require(sum(v.values())==r["eligible"] and min(v.values())>=0,"Exposure mismatch")
+                counts[(part.upper(),h)]=v
+        out.append((f,counts))
+    require(not lookup,"Audit coverage")
+    return out
+
+
+def production_identity():
+    from build_multihorizon_dataset import SOURCE, FEATURES, CALENDAR, AUDIT, FULL_INPUTS
+    from read_wfa_fold import TARGETS,TARGET_HASH
+    ids,_=run_identity()
+    src=Path(__file__).resolve().parent
+    extra=[dict(file=f,sha256=sha256(src/f)) for f in
+           ("wfa_diagnostics.py","preflight_wfa_campaign.py")]
+    for path,expected in {**{p:FULL_INPUTS[p] for p in (SOURCE,FEATURES,CALENDAR,AUDIT)},TARGETS:TARGET_HASH}.items():
+        actual=sha256(path)
+        require(actual==expected,"Production input identity "+str(path))
+        extra.append(dict(file=str(path.relative_to(DATA)),sha256=actual))
+    extra.extend([dict(file="support_plan",sha256=sha256(DATA/
+        "pred05_1_production_binding/20261215T002951Z_c48f4693/support_plan.parquet")),
+        dict(file="cpu_budget_seconds",sha256=str(CPU_BUDGET)),
+        dict(file="rss_limit_bytes",sha256=str(RSS_LIMIT))])
+    ids=pa.concat_tables([ids,pa.Table.from_pylist(extra)])
+    return ids,hashlib.sha256(repr(ids.to_pylist()).encode()).hexdigest()
+
+
+def production_worker(args):
+    from read_wfa_fold import FoldReader,FEATURES,TARGETS,MARKET_AUTHORIZED
+    from integrate_wfa_fold import execute_planned_fold
+    from benchmark_fan_learning import peak_rss
+    from threadpoolctl import threadpool_limits
+    from contextlib import redirect_stdout
+    require(MARKET_AUTHORIZED,"Market gate closed")
+    stage,f,counts=args
+    u=f["fold_id"];root=Path(stage)/u;root.mkdir()
+    cpu=time.process_time();wall=time.perf_counter()
+    with open(os.devnull,"w",encoding="utf-8") as sink,redirect_stdout(sink),threadpool_limits(limits=1):
+        result=execute_planned_fold(FoldReader(FEATURES,TARGETS,f),f,root,wall,
+                     diagnostics=True,exposure_plan=counts)
+    require(result["metric_rows"]==7320 and pq.ParquetFile(root/"primary.parquet").metadata.num_rows==540
+        and pq.ParquetFile(root/"coherence.parquet").metadata.num_rows==750
+        and pq.ParquetFile(root/"exposure.parquet").metadata.num_rows==2160,"Fold diagnostic geometry")
+    rss=peak_rss()
+    atomic_table(pa.Table.from_pylist([dict(cpu_seconds=time.process_time()-cpu,
+        wall_seconds=time.perf_counter()-wall,peak_rss_bytes=rss,origins=result["origins"])]),
+        root/"resources.parquet")
+    require(rss<=RSS_LIMIT,"RSS limit exceeded; fold not confirmed")
+    return u
+
+
+def production_inventory(root,u):
+    from orchestrate_wfa_folds import SCHEMA
+    return pa.Table.from_pylist([dict(fold=u,file=f,
+        sha256=sha256(root/u/(f+".parquet")),rows=pq.ParquetFile(root/u/(f+".parquet")).metadata.num_rows,
+        bytes=(root/u/(f+".parquet")).stat().st_size) for f in PRODUCTION_FILES],schema=SCHEMA)
+
+
+def budget_allows(spent,batch,free,limit=CPU_BUDGET):
+    # Admission proxy includes margin; not a hard bound on running workers.
+    reserve=sum(f["is_origins"]*CPU_RATE*1.25 for f in batch)
+    return spent+reserve<=limit and free>=DISK_PROXY
+
+
+def production_report(root,plan,digest):
+    from parquet_run import ParquetRun
+    from wfa_diagnostics import aggregate,paired
+    from read_wfa_fold import FoldReader,FEATURES,TARGETS
+    from probabilistic_baselines import HORIZONS
+    units=tuple(f["fold_id"] for f,_ in plan)
+    final=root/"consolidated";final.mkdir(exist_ok=True)
+    manifest=[]
+    def persist(name,table):
+        path=final/(name+".parquet")
+        if path.exists(): require(pq.read_table(path).equals(table),"Report identity")
+        else: atomic_table(table,path)
+        manifest.append(dict(file=name,sha256=sha256(path),rows=len(table)))
+    for name in PRODUCTION_OUTPUTS:
+        first=pq.read_table(root/units[0]/(name+".parquet"))
+        schema=first.append_column("fold_id",pa.array([units[0]]*len(first))).schema
+        run=ParquetRun(final/name,units,schema,digest+"|"+name)
+        while run.next_unit is not None:
+            u=run.next_unit
+            t=pq.read_table(root/u/(name+".parquet"))
+            run.write_unit(u,t.append_column("fold_id",pa.array([u]*len(t))))
+        path=run.consolidate(cleanup=True)
+        manifest.append(dict(file=name,sha256=sha256(path),rows=pq.ParquetFile(path).metadata.num_rows))
+    # Reduce additive losses and counts one fold at a time; no prediction
+    # concat in RAM. Keep per-fold outputs for distributional diagnostics.
+    groups={}
+    for f,_ in plan:
+        for file in ("primary","exposure"):
+            for r in pq.read_table(root/f["fold_id"]/(file+".parquet")).to_pylist():
+                key=(f["mode"],r.get("exposure","all_exposure"),r["partition"],r["horizon"],
+                     r["stratum"],r["task"],r["model"])
+                v=groups.setdefault(key,[0,0.]);v[0]+=r["n"];v[1]+=r["loss_sum"]
+    result=[]
+    for mode,exposure in sorted({key[:2] for key in groups}):
+        cohort=[dict(zip(("partition","horizon","stratum","task","model"),k[2:]),
+                     n=v[0],loss_sum=v[1]) for k,v in groups.items() if k[:2]==(mode,exposure)]
+        result.extend(dict(mode=mode,exposure=exposure,**r) for r in aggregate(cohort))
+    persist("aggregate",pa.Table.from_pylist(result))
+    by_k={}
+    for f,_ in plan: by_k.setdefault(f["k"],{})[f["mode"]]=f
+    pair_rows=[]
+    for k,cohort in sorted(by_k.items()):
+        require(set(cohort)=={"rolling","anchored_cyclic"},"Pair plan")
+        data=[]
+        for mode in ("rolling","anchored_cyclic"):
+            f=cohort[mode];d=root/f["fold_id"]
+            rec=pq.read_table(d/"receipt.parquet").to_pylist()[0]
+            data.append((FoldReader(FEATURES,TARGETS,f),(d/"predictions.parquet",rec["sha256"])))
+        require(all(data[0][0].fold[x]==data[1][0].fold[x] for x in ("oos_start","oos_end")),"Pair OOS boundary")
+        for h in HORIZONS:
+            p,y=data[0][0].evaluate(data[0][1],h)
+            q,z=data[1][0].evaluate(data[1][1],h)
+            rr=paired(p,y,q,z,h)
+            require(all(r["n"]==len(y)==len(z) for r in rr),"Common OOS support")
+            pair_rows.extend(dict(k=k,**r) for r in rr)
+    persist("paired",pa.Table.from_pylist(pair_rows))
+    totals={}
+    for r in pair_rows:
+        key=(r["horizon"],r["task"],r["model"])
+        v=totals.setdefault(key,[0,0,0,0.,0.,0.])
+        for i,k in enumerate(("n_left","n_right","n","left_sum","right_sum","delta_sum")): v[i]+=r[k]
+    persist("paired_aggregate",pa.Table.from_pylist([dict(horizon=h,task=t,model=m,
+        n_left=v[0],n_right=v[1],n=v[2],left_sum=v[3],right_sum=v[4],delta_sum=v[5],
+        mean_delta=v[5]/v[2] if v[2] else None) for (h,t,m),v in sorted(totals.items())]))
+    table=pa.Table.from_pylist(manifest);path=final/"manifest.parquet"
+    if path.exists(): require(pq.read_table(path).equals(table),"Final manifest")
+    else: atomic_table(table,path)
+
+
+def production_phase(root,create):
+    from read_wfa_fold import MARKET_AUTHORIZED
+    from parquet_run import ParquetRun
+    from orchestrate_wfa_folds import SCHEMA
+    require(MARKET_AUTHORIZED,"Market gate closed")
+    if create: root.mkdir(parents=True,exist_ok=False)
+    else: require(root.is_dir(),"Unknown campaign")
+    with coordinator_lock(root):
+        started=time.perf_counter();cpu=time.process_time()
+        attempt=root/("attempt_"+uuid4().hex);attempt.mkdir()
+        status="FAIL";error="";confirmed=0;worker_cpu=0.
+        try:
+            plan=production_plan();ids,digest=production_identity()
+            units=tuple(f["fold_id"] for f,_ in plan)
+            plan_table=pa.Table.from_pylist([f for f,_ in plan])
+            for name,table in (("identity",ids),("plan",plan_table)):
+                path=root/(name+".parquet")
+                if create: atomic_table(table,path)
+                else: require(pq.read_table(path).equals(table),"Campaign identity")
+            # Fail closed after an interrupted attempt without a resource report:
+            # unaccounted CPU cannot silently be reset on resume.
+            prior=[]
+            for d in root.glob("attempt_*"):
+                if d==attempt: continue
+                require((d/"report.parquet").is_file(),"Unaccounted interrupted attempt; reconcile before resume")
+                prior.append(pq.read_table(d/"report.parquet").to_pylist()[0])
+            require(all(r["status"] in ("PASS","PARTIAL","BUDGET_STOP") for r in prior),
+                    "Failed attempt requires explicit reconciliation")
+            spent=sum(r["cpu_seconds"] for r in prior)
+            data=root/"folds";data.mkdir(exist_ok=True)
+            run=ParquetRun(data/"checkpoint",units,SCHEMA,digest)
+            for rec in run.records:
+                u=rec["unit"]
+                require(pq.read_table(run.fragment(u)).equals(production_inventory(data,u)),"Confirmed fold identity")
+            confirmed=len(run.records)
+            stage=attempt/"staging";stage.mkdir()
+            with ProcessPoolExecutor(max_workers=WORKERS,mp_context=get_context("spawn")) as pool:
+                while confirmed<len(plan):
+                    batch=plan[confirmed:confirmed+WORKERS]
+                    if not budget_allows(spent+worker_cpu+time.process_time()-cpu,
+                            [f for f,_ in batch],shutil.disk_usage(root).free):
+                        status="BUDGET_STOP";break
+                    futures=[pool.submit(production_worker,(str(stage),f,v)) for f,v in batch]
+                    for (f,_),future in zip(batch,futures):
+                        u=f["fold_id"];require(future.result()==u,"Worker identity")
+                        worker_cpu+=pq.read_table(stage/u/"resources.parquet").to_pylist()[0]["cpu_seconds"]
+                        inv=production_inventory(stage,u)
+                        require(not (data/u).exists(),"Unconfirmed canonical fold requires reconciliation")
+                        (stage/u).rename(data/u)
+                        require(inv.equals(production_inventory(data,u)),"Promotion identity")
+                        run.write_unit(u,inv);confirmed+=1
+                        progress("Folds produtivos confirmados",confirmed,len(plan),started)
+            if confirmed==len(plan):
+                if spent+worker_cpu+time.process_time()-cpu>=CPU_BUDGET:
+                    status="BUDGET_STOP"
+                else:
+                    production_report(data,plan,digest);status="PASS"
+        except Exception as exc:
+            error=repr(exc);raise
+        finally:
+            atomic_table(pa.Table.from_pylist([dict(status=status,error=error,confirmed=confirmed,
+                cpu_seconds=worker_cpu+time.process_time()-cpu,elapsed_seconds=time.perf_counter()-started)]),
+                attempt/"report.parquet")
+            print(root,status,confirmed,flush=True)
+
+
+def production_gate_test():
+    from read_wfa_fold import FoldReader,FEATURES,TARGETS,MARKET_AUTHORIZED
+    from integrate_wfa_fold import fit_fold
+    from preflight_wfa_campaign import exposure_masks
+    import numpy as np
+    started=time.perf_counter()
+    root=DATA/"pred05_1_production_gate"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
+    root.mkdir(parents=True,exist_ok=False)
+    status="FAIL";error="";checks=[]
+    try:
+        require(not MARKET_AUTHORIZED,"Test requires closed gate")
+        plan=production_plan()
+        ids,digest=production_identity()
+        atomic_table(ids,root/"identity.parquet")
+        checks.append(dict(check="production_plan_and_inputs",status="PASS"))
+        f,_=plan[0];reader=FoldReader(FEATURES,TARGETS,f)
+        for name,fn in (("training",lambda:reader.training(5)),
+                        ("fit",lambda:fit_fold(reader,started)),
+                        ("evaluation",lambda:reader.evaluate((root/"absent.parquet",""),5)),
+                        ("worker",lambda:production_worker((str(root),f,{}))),
+                        ("coordinator",lambda:production_phase(root/"forbidden",True))):
+            try: fn()
+            except ValueError: checks.append(dict(check=name+"_blocked",status="PASS"))
+            else: raise ValueError("Market gate bypass "+name)
+        require(not (root/"forbidden").exists(),"Forbidden run created")
+        require(budget_allows(0.,[f],DISK_PROXY) and not budget_allows(CPU_BUDGET,[f],DISK_PROXY)
+            and not budget_allows(0.,[f],DISK_PROXY-1),"Budget admission fixture")
+        checks.append(dict(check="budget_admission",status="PASS"))
+        # Check production aggregation math against the already accepted
+        # integrated diagnostics without reopening market values.
+        from wfa_diagnostics import directed
+        directed();checks.append(dict(check="aggregate_math",status="PASS"))
+        atomic_table(pa.Table.from_pylist(checks),root/"checks.parquet")
+        status="PASS"
+    except Exception as exc:
+        error=repr(exc);raise
+    finally:
+        atomic_table(pa.Table.from_pylist([dict(status=status,error=error,checks=len(checks),
+            market_fits=0,campaign_authorized=False,cpu_budget_s=CPU_BUDGET,
+            elapsed_seconds=time.perf_counter()-started)]),root/"report.parquet")
+        print(root,status,flush=True)
+
+
 def main():
     parser=argparse.ArgumentParser()
     group=parser.add_mutually_exclusive_group()
     group.add_argument("--start")
     group.add_argument("--resume")
     group.add_argument("--market",action="store_true")
+    group.add_argument("--production-gate",action="store_true")
+    group.add_argument("--production-start")
+    group.add_argument("--production-resume")
     group.add_argument("--integrated",action="store_true")
     group.add_argument("--readiness",action="store_true")
     group.add_argument("--integrated-start")
@@ -544,7 +817,12 @@ def main():
     require(not args.market,"Market campaign explicitly disabled pending authorization")
     require(args.limit is None or ((args.start or args.resume) and 1<=args.limit<=len(UNITS)),
             "Invalid phase limit")
-    if args.readiness: readiness_main()
+    if args.production_gate: production_gate_test()
+    elif args.production_start or args.production_resume:
+        rid=args.production_start or args.production_resume
+        require(rid and all(c.isalnum() or c in "-_" for c in rid),"Invalid run ID")
+        production_phase(DATA/"pred05_1_market_campaign"/rid,bool(args.production_start))
+    elif args.readiness: readiness_main()
     elif args.integrated: integrated_test()
     elif args.integrated_start or args.integrated_resume:
         rid=args.integrated_start or args.integrated_resume
