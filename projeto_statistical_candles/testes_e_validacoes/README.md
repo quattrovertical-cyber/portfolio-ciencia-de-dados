@@ -1,5 +1,7 @@
 # Testes e validações — arquivo histórico
 
+**Política aprovada em 2026-12-15 (migração em andamento):** código, documentação e relatórios compactos por etapa/run_id permanecem versionados; todos os artefatos computacionais integrais terão base oficial local em `statistical_candles/artifacts/`. Extratores versionados em `statistical_candles/src/extract/` produzirão relatórios em `statistical_candles/reports/` (operacional inclusive falhas e retomadas, resultados e proveniência, síntese científica). Ver [AGENTS.md](../AGENTS.md) e cursor. Caminhos de dados históricos neste documento referem-se à estrutura anterior; mapa de migração ainda pendente, não executar comandos históricos nem presumir disponibilidade remota. Critérios científicos inalterados.
+
 Esta pasta reúne a etapa exploratória encerrada, incluindo estatística descritiva, escalonamento, modelos nulos, auditorias de dados e fronteiras, testes sintéticos, benchmarks e reprodução independente SC-013. Não é dependência de execução do pipeline preditivo.
 
 Movimentação autorizada em 2026-12-13, commit a8de174bd8216aedab8d6f794478681354296175. Foram movidos 2729 arquivos, todos com o mesmo blob Git; inventários antes/depois não truncados, 2785 arquivos no projeto em ambos, nenhuma perda ou alteração de conteúdo nessa movimentação. Os dados brutos/processados, features, dataset integrado e executores de ingestão/extração/integração reutilizáveis permanecem no diretório principal statistical_candles/.
