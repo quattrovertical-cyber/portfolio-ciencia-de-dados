@@ -1,5 +1,7 @@
 # Statistical Candles
 
+[Reprodução e acervo](GOVERNANCE/PORTFOLIO.md) · [Plano de reorganização](GOVERNANCE/MIG_01.md) · [Estado vigente](GOVERNANCE/PROJECT_STATE.md)
+
 **Política aprovada em 2026-12-15 (migração em andamento):** código, documentação e relatórios compactos por etapa/run_id permanecem versionados; todos os artefatos computacionais integrais terão base oficial local em `statistical_candles/artifacts/`. Extratores versionados em `statistical_candles/src/extract/` produzirão relatórios em `statistical_candles/reports/` (operacional inclusive falhas e retomadas, resultados e proveniência, síntese científica). Ver [AGENTS.md](AGENTS.md) e cursor. Caminhos de dados históricos neste documento referem-se à estrutura anterior; mapa de migração ainda pendente, não executar comandos históricos nem presumir disponibilidade remota. Critérios científicos inalterados.
 
 Pipeline de ciência de dados para estimação probabilística multihorizonte do comportamento futuro do US500: localização terminal, deslocamento assinado, amplitude total, excursões superior/inferior e eficiência direcional em 5, 15, 30, 60 e 240 barras M1, com aprendizagem neural e backpropagation explícito.

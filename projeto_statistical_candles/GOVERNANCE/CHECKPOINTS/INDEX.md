@@ -192,3 +192,8 @@ Registros canônicos de evidência em [PREDICTIVE_PIPELINE.md §0.16](../../PRED
 | Retomada externa 2/4/0 | 20261215T000042Z_9d727a3e; [8636b63](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/commit/8636b6311457dc254d1a646b76da1f4d9a3d675e) |
 
 Revisão transversal autorizada em 2026-12-15: início 92b5a2c4abb23ef7b7d27dbc3fd564044ac2824c; atualização de apresentação, contexto, metodologia, direção, índices e cursor, sem alteração de código, dados ou critérios. AGENTS permanece aplicável. Estado vigente exclusivamente em PROJECT_STATE.md.
+
+
+## MIG-01 — formalização documental, 15/12/2026
+
+Teste integrado aceito nos limites demonstrados. Cerca de 20 minutos de espera por autorização GitHub informados pelo pesquisador ficam separados do processamento. Início em 26c3f2a86127befbfa48b08eabfa9895a6cc5732. [Política](../PORTFOLIO.md) e [plano com evidências de partida](../MIG_01.md). Revisão administrativa N1 sem migração física ou alteração científica. O mapa preliminar foi substituído pela arquitetura de portfólio reproduzível. Aceite físico ainda necessário.
