@@ -284,3 +284,7 @@ Após a reconciliação corrigida, o extrator pred05_catalog.py foi executado so
 ## PRED-05.1-REPORT-01 — tabela compacta descritiva
 
 O extrator pred05_descriptive.py foi executado sobre nove consolidados validados: aggregate, coherence, exposure, metrics, paired, paired_aggregate, primary, resources e support. A saída local descriptive_summary.parquet foi relida com 38 registros. O resumo cobre cardinalidade e exemplos de valores para partição, exposição, horizonte, estrato, tarefa, modelo, métrica, níveis e elegibilidade. Não calcula ranking, significância, seleção de modelo ou interpretação. A primeira tentativa do código falhou na seleção nominal de resources, antes de escrever qualquer saída, e foi corrigida; nenhum artefato dessa tentativa foi mantido. Próxima unidade é relatório compacto descritivo, com limitações explícitas e sem inferência científica.
+
+## PRED-05.1-REVIEW-01 — relatório compacto publicado
+
+O relatório descritivo de PRED05_WFA_20261215_02 foi publicado com descriptive_summary.parquet. O relatório cobre os 12 consolidados físicos, enquanto a tabela compacta resume 38 registros de dimensão em nove consolidados selecionados. Total catalogado: 11.058.270.516 bytes. A publicação não interpreta valores, não ranqueia modelos, não estima significância e não constitui reprodução independente. A revisão seguinte deve separar descrição estrutural, limites de cobertura e qualquer interpretação científica, preservando a distinção entre execução relatada, inspeção local e reprodução independente.
