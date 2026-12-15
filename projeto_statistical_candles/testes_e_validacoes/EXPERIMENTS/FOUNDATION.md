@@ -1,6 +1,6 @@
 # Fundação e análise exploratória
 
-Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 259–340, 472–735. Referências numeradas remetem aos documentos do [índice](../GOVERNANCE/PROJECT_INDEX.md).
+Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 259–340, 472–735. Referências numeradas remetem aos documentos do [índice](../../GOVERNANCE/PROJECT_INDEX.md).
 
 ## 6. Resultados e auditorias
 
@@ -93,7 +93,7 @@ Consolidar Distribution, Amplitude, Trajectory e Dynamics em uma única base, ma
 ### 11.2 Construção
 
 Scripts:
-- [build_multiscale_dataset.py](../statistical_candles/src/analysis/build_multiscale_dataset.py)
+- [build_multiscale_dataset.py](../../statistical_candles/src/analysis/build_multiscale_dataset.py)
 - [validate_multiscale_dataset.py](../statistical_candles/src/analysis/validate_multiscale_dataset.py)
 
 Arquivo gerado: `statistical_candles/data/analysis/multiscale_features.parquet`

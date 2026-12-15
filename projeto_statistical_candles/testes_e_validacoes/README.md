@@ -1,5 +1,7 @@
 # Testes e validações — arquivo histórico
 
+[Conclusões e limites da exploração](SCIENTIFIC_CONCLUSIONS.md) e [guia de reprodução](REPRODUCTION.md) — MIG-01.6. Para a continuidade atual, consultar o [cursor](../GOVERNANCE/PROJECT_STATE.md).
+
 **Política aprovada em 2026-12-15 (migração em andamento):** código, documentação e relatórios compactos por etapa/run_id permanecem versionados; todos os artefatos computacionais integrais terão base oficial local em `statistical_candles/artifacts/`. Extratores versionados em `statistical_candles/src/extract/` produzirão relatórios em `statistical_candles/reports/` (operacional inclusive falhas e retomadas, resultados e proveniência, síntese científica). Ver [AGENTS.md](../AGENTS.md) e cursor. Caminhos de dados históricos neste documento referem-se à estrutura anterior; mapa de migração ainda pendente, não executar comandos históricos nem presumir disponibilidade remota. Critérios científicos inalterados.
 
 Esta pasta reúne a etapa exploratória encerrada, incluindo estatística descritiva, escalonamento, modelos nulos, auditorias de dados e fronteiras, testes sintéticos, benchmarks e reprodução independente SC-013. Não é dependência de execução do pipeline preditivo.

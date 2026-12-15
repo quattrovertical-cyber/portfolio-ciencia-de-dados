@@ -226,3 +226,7 @@ Na etapa 01.12 validar o destino exato no temporário local do usuário original
 ## MIG-01.5 — auditoria de reprodução do legado
 
 15/12/2026. Início 9628d2e33a1e5a1792988a96af98b0613fcfe688. [Matriz e catálogo](../MIG_01_LEGACY.md). Inspeção estática N2 em c9d33e5 com equivalência do escopo até 7b7f3bb. 37 arquivos classificados e preservação proposta, 11 identidades CP-030 coincidentes, lock e âncora de autorização conferidos. Raiz arquivada incompleta para execução direta. Dez links relativos pendentes e nove códigos sem citação nominal nos quatro documentos. Sem execução, alterações no clone, descarte ou validação científica adicional.
+
+## MIG-01.6 — suficiência documental do legado
+
+15/12/2026. Início 54ed8f8c481dcd8a154e47bb64e4ac27d945f311. N3 para o encerramento exploratório. [Síntese](../../testes_e_validacoes/SCIENTIFIC_CONCLUSIONS.md) e [reprodução](../../testes_e_validacoes/REPRODUCTION.md). Comparação estática de 2.725 blobs arquivados, nove códigos contextualizados, dez links corrigidos em 59 referências relativas simples dos quatro documentos. Sem validação de âncoras ou URLs externas. Persistem limites SC-009/010 e ausência de registros individuais de validação. Sem reexecução, movimentação ou descarte. Próxima unidade 01.7.

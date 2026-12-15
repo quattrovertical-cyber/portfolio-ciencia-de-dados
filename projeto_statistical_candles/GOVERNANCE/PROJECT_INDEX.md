@@ -2,6 +2,8 @@
 
 [Matriz de reprodução do legado e catálogo de 37 arquivos](MIG_01_LEGACY.md) — MIG-01.5.
 
+[Conclusões e limites da exploração](../testes_e_validacoes/SCIENTIFIC_CONCLUSIONS.md) e [guia de reprodução](../testes_e_validacoes/REPRODUCTION.md) — MIG-01.6.
+
 [Reprodução e acervo](PORTFOLIO.md) · [Plano de reorganização](MIG_01.md) · [Estado vigente](PROJECT_STATE.md)
 
 **Política aprovada em 2026-12-15 (migração em andamento):** código, documentação e relatórios compactos por etapa/run_id permanecem versionados; todos os artefatos computacionais integrais terão base oficial local em `statistical_candles/artifacts/`. Extratores versionados em `statistical_candles/src/extract/` produzirão relatórios em `statistical_candles/reports/` (operacional inclusive falhas e retomadas, resultados e proveniência, síntese científica). Ver [AGENTS.md](../AGENTS.md) e cursor. Caminhos de dados históricos neste documento referem-se à estrutura anterior; mapa de migração ainda pendente, não executar comandos históricos nem presumir disponibilidade remota. Critérios científicos inalterados.

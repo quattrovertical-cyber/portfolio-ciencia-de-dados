@@ -1,6 +1,6 @@
 # Protocolo de reprodução independente
 
-Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 1322–1366. Referências numeradas remetem aos documentos do [índice](../GOVERNANCE/PROJECT_INDEX.md).
+Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 1322–1366. Referências numeradas remetem aos documentos do [índice](../../GOVERNANCE/PROJECT_INDEX.md).
 
 **Nota de vigência (HC-002):** §§14.12.12–15 registram a especificação e §14.12.16 preserva a sequência cronológica de implementação e evidências. Declarações antigas de ambiente pendente, G0 não executado, 50 lotes e comandos anteriores à sincronização integral do workspace não são instruções atuais. A revisão autorizada de §14.12.16 estabelece 100 lotes de dez réplicas, ambiente principal congelado e execução via `uv run --locked --all-packages` na raiz do repositório. Benchmark, auditoria e retomada controlada foram aceitos no escopo documentado; o driver e o aceite integral de G0 ainda são pré-condições de produção. O cursor canônico determina a próxima ação. Não repetir etapas aceitas nem interpretar evidências de teste como confirmações de produção.
 
@@ -53,7 +53,7 @@ Aceite de equivalência: mesmas chaves, contagens, máscaras, metadados, hashes 
 
 ### 14.12.16 — SC-013.G0: evidências de preparação e implementação
 
-Registro incremental em 2026-12-13, sem alteração dos critérios congelados nas §§14.12.12–15. A finalidade é reproduzir a auditoria do modelo C, não reinterpretar seus contrastes antes da reprodução. O [histórico operacional por intervalos](../GOVERNANCE/CHECKPOINTS/INDEX.md) preserva as intervenções, inclusive resultados negativos e ressalvas.
+Registro incremental em 2026-12-13, sem alteração dos critérios congelados nas §§14.12.12–15. A finalidade é reproduzir a auditoria do modelo C, não reinterpretar seus contrastes antes da reprodução. O [histórico operacional por intervalos](../../GOVERNANCE/CHECKPOINTS/INDEX.md) preserva as intervenções, inclusive resultados negativos e ressalvas.
 
 **Ambiente e entradas.** O pesquisador executou o preflight no ambiente principal uv autorizado (Windows 11 AMD64, CPython 3.13.18, NumPy 2.5.5, pandas 3.1.2, PyArrow 26.0.1). Evidência primária: [relatório JSON](../statistical_candles/data/analysis/independent_reproduction/preflight/20261213T155812954281Z_12e262512c1741cd9df9e2deb1d682ab.json), blob d4da5f9226d317172bd654b456c86e2bb91bc3ed, 2724 bytes, inspecionado na main; PASS, duração 1,686984 s. Lock SHA256 1cd5064383180178e680d2fee0eca32587a18b842c42f1749534082199f7c9e6; hash do código informado pelo artefato, não recalculado independentemente: 8b4c0513cce7a04a094617bb02e5b4d5f68ad42e26a2e9184f4b91ed08d1f683. PCG64 confirmado por relato anterior do pesquisador, não pelo JSON. A identidade canônica do manifesto CP-030 foi confirmada na execução: sete Parquet exatos e quatro textos após CRLF→LF em memória (core.autocrlf=true relatado); não há identidade binária direta dos quatro. Nenhuma substituição de insumos ou mudança de configuração.
 
