@@ -19,7 +19,7 @@ TARGETS = DATA / "pred05_1_targets/20261214T175006Z_44159240/dataset.parquet"
 TARGET_HASH = "313b451fd48a0ef73282d877cd98de40f36a3ba3f4b38f5e6cec3dd288ae0224"
 KEYS = ["window_id", "end_index"]
 # Change only in a versioned publication following explicit campaign approval.
-MARKET_AUTHORIZED = False
+MARKET_AUTHORIZED = True
 OUT = DATA / "pred05_1_reader_validation"
 VALUES = ("direction", *FLOATS, "zero_path")
 
