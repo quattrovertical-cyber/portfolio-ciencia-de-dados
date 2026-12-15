@@ -397,6 +397,130 @@ def integrated_test():
     print(root,"PASS",flush=True)
 
 
+def resource_fixture(root,n,started):
+    """Full causal fold on artificial bars at a representative IS size."""
+    import numpy as np
+    import pandas as pd
+    from integrate_wfa_fold import execute_planned_fold,SEED
+    from build_multihorizon_dataset import X,META,frame_targets
+    from read_wfa_fold import FoldReader
+    from probabilistic_baselines import HORIZONS
+    from benchmark_fan_learning import peak_rss
+    from threadpoolctl import threadpool_limits
+    rng=np.random.default_rng(SEED)
+    total=n+7000+16
+    t=np.datetime64("2020-01-01","ns")+np.arange(total)*np.timedelta64(1,"m")
+    c=10000+np.cumsum(rng.choice([-1.,0.,1.],total))
+    c[n+300:n+340]=c[n+299]
+    frame=pd.DataFrame(dict(datetime=t,open=c,high=c+1,low=c-1,close=c))
+    ids=np.arange(14,total,dtype=np.int64)
+    f=pd.DataFrame(rng.normal(size=(len(ids),50)),columns=X)
+    meta=pd.DataFrame(dict(window_id=[f"M15_{i-14:09d}" for i in ids],
+        scale="M15",segment_id=np.ones(len(ids),dtype=np.int64),window_start=t[ids-14],
+        window_end=t[ids],start_index=ids-14,end_index=ids,observations=15))
+    f=pd.concat([meta,f],axis=1)[META+X]
+    cpu=time.process_time()
+    wall=time.perf_counter()
+    fp=root/"features.parquet";tp=root/"targets.parquet"
+    atomic_table(pa.Table.from_pandas(f,preserve_index=False),fp)
+    atomic_table(frame_targets(frame,f,0,0,total),tp)
+    split=n+15
+    fold=dict(is_start=t[0],is_end=t[split],oos_start=t[split],
+              oos_end=t[-1]+np.timedelta64(1,"m"))
+    expected=dict(fold)
+    boundaries=(n//2,n+3500)
+    exposure={}
+    for part,lo,hi in (("IS",0,split),("OOS",split,total)):
+        candidate=ids[(ids-14>=lo)&(ids+1<hi)]
+        expected[part.lower()+"_origins"]=len(candidate)
+        for h in HORIZONS:
+            eligible=candidate[candidate+h<hi]
+            expected[f"{part.lower()}_eligible_{h}"]=len(eligible)
+            counts=dict(prior=0,development=0,legacy_remaining=0,cross=0)
+            for i in eligible:
+                a,b=boundaries
+                name=("prior" if i+h<a else "development" if i-14>=a and i+h<b
+                      else "legacy_remaining" if i-14>=b else "cross")
+                counts[name]+=1
+            exposure[(part,h)]=counts
+    with threadpool_limits(limits=1):
+        result=execute_planned_fold(FoldReader(fp,tp,fold,synthetic=True),expected,root,started,
+            diagnostics=True,exposure_plan=exposure,exposure_boundaries=boundaries)
+    require(pq.ParquetFile(root/"exposure.parquet").metadata.num_rows==2160,"Exposure metric geometry")
+    require(result["metric_rows"]==7320,"Metric geometry")
+    records=[]
+    for path in sorted(root.glob("*.parquet")):
+        records.append(dict(file=path.stem,bytes=path.stat().st_size,
+            rows=pq.ParquetFile(path).metadata.num_rows,sha256=sha256(path)))
+    atomic_table(pa.Table.from_pylist(records),root/"inventory.parquet")
+    return dict(n_is=expected["is_origins"],n_oos=expected["oos_origins"],
+        cpu_s=time.process_time()-cpu,wall_s=time.perf_counter()-wall,
+        peak_rss_bytes=peak_rss(),output_bytes=sum(x["bytes"] for x in records
+            if x["file"] not in ("features","targets")),
+        prediction_bytes=next(x["bytes"] for x in records if x["file"]=="predictions"))
+
+
+def readiness_main():
+    from preflight_wfa_campaign import EXPOSURES
+    import numpy as np
+    started=time.perf_counter()
+    root=DATA/"pred05_1_readiness"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
+    root.mkdir(parents=True,exist_ok=False)
+    status="FAIL";error="";records=[]
+    try:
+        rows=inspect_plan()
+        binding=DATA/"pred05_1_production_binding/20261215T002951Z_c48f4693"
+        require(git_blob(binding/"fold_plan.parquet")==PLAN_BLOB,"Bound plan identity")
+        require(git_blob(binding/"support_plan.parquet")=="02f46b7ad8e9b56821e480032635ead6a7dde513","Support identity")
+        support=pq.read_table(binding/"support_plan.parquet").to_pylist()
+        lookup={(r["fold_id"],r["partition"],r["h"]):r for r in support}
+        require(len(lookup)==len(support)==8200,"Support geometry")
+        from probabilistic_baselines import HORIZONS
+        for f in rows:
+            for part in ("is","oos"):
+                for h in HORIZONS:
+                    r=lookup.pop((f["fold_id"],part,h))
+                    require(r["eligible"]==f[f"{part}_eligible_{h}"] and
+                        r["prediction_candidates"]==f[part+"_origins"] and
+                        sum(r["exposure_"+s] for s in EXPOSURES)==r["eligible"],"Bound support")
+        require(not lookup,"Unconsumed support")
+        sizes=sorted(set(int(x["is_origins"]) for x in rows))
+        # Two full-epoch fixtures bracket the accepted actual IS sizes.
+        candidates=(sizes[0],sizes[-1])
+        require(candidates[0]>240 and candidates[1]>candidates[0],"Fixture sizes")
+        for n in candidates:
+            d=root/f"size_{n}";d.mkdir()
+            records.append(resource_fixture(d,n,started))
+            atomic_table(pa.Table.from_pylist(records),root/"measurements.parquet")
+            progress("Amostras de recursos",len(records),2,started)
+        a,b=records
+        # Linear sizing proxy, not a measured full campaign. Fixed overhead
+        # retained by taking max of endpoint ratios and interpolation.
+        rate=max(x["cpu_s"]/x["n_is"] for x in records)
+        cpu_proxy=sum(f["is_origins"]*rate for f in rows)
+        per_origin=max(x["prediction_bytes"]/x["n_oos"] for x in records)
+        pred=sum(f["oos_origins"]*per_origin for f in rows)
+        fixed=max(x["output_bytes"]-x["prediction_bytes"] for x in records)
+        # Fold copies plus consolidated output, checkpoint allowance and margin.
+        disk=int(2*(pred+820*fixed)+820*1024**2+64*1024**2)
+        rss=max(x["peak_rss_bytes"] for x in records)
+        free=shutil.disk_usage(root).free
+        atomic_table(pa.Table.from_pylist([dict(cpu_proxy_s=cpu_proxy,cpu_limit_s=86400,
+            cpu_proxy_pass=cpu_proxy<=86400,peak_rss_bytes=rss,rss_limit_bytes=4*1024**3,
+            rss_observed_pass=rss<=4*1024**3,disk_proxy_bytes=disk,free_disk_bytes=free,
+            disk_proxy_pass=free>=disk,market_fits=0,campaign_authorized=False,
+            scope="synthetic_proxy_not_actual_campaign")]),root/"projection.parquet")
+        status="PASS"
+    except Exception as exc:
+        error=repr(exc);raise
+    finally:
+        ids,_=run_identity()
+        atomic_table(ids,root/"identity.parquet")
+        atomic_table(pa.Table.from_pylist([dict(status=status,error=error,fixtures=len(records),
+            market_fits=0,campaign_authorized=False,elapsed_seconds=time.perf_counter()-started)]),root/"report.parquet")
+        print(root,status,flush=True)
+
+
 def main():
     parser=argparse.ArgumentParser()
     group=parser.add_mutually_exclusive_group()
@@ -404,6 +528,7 @@ def main():
     group.add_argument("--resume")
     group.add_argument("--market",action="store_true")
     group.add_argument("--integrated",action="store_true")
+    group.add_argument("--readiness",action="store_true")
     group.add_argument("--integrated-start")
     group.add_argument("--integrated-resume")
     parser.add_argument("--limit",type=int)
@@ -411,7 +536,8 @@ def main():
     require(not args.market,"Market campaign explicitly disabled pending authorization")
     require(args.limit is None or ((args.start or args.resume) and 1<=args.limit<=len(UNITS)),
             "Invalid phase limit")
-    if args.integrated: integrated_test()
+    if args.readiness: readiness_main()
+    elif args.integrated: integrated_test()
     elif args.integrated_start or args.integrated_resume:
         rid=args.integrated_start or args.integrated_resume
         require(rid and all(c.isalnum() or c in "-_" for c in rid),"Invalid run ID")
