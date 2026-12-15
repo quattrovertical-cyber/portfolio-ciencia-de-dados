@@ -239,8 +239,17 @@ def execute_planned_fold(reader, expected, root, started):
     model,refs,base,mask=fit_fold(reader,started,expected)
     oos=reader.prediction_features()
     require(len(oos)==expected["oos_origins"],"OOS plan origins")
-    pred=emit(model,refs,oos)
-    receipt=reader.freeze(pred,root/"predictions.parquet")
+    # Seal the synthetic target file during emission and freeze.
+    # This path is never enabled for market files.
+    hidden=reader._targets.with_suffix(".sealed")
+    require(not hidden.exists(),"Unexpected sealed fixture")
+    reader._targets.rename(hidden)
+    try:
+        pred=emit(model,refs,oos)
+        require(len(pred.column_names)==332,"Prediction schema")
+        receipt=reader.freeze(pred,root/"predictions.parquet")
+    finally:
+        hidden.rename(reader._targets)
     metrics=[];support=[]
     is_pred=emit(model,refs,base)
     for j,h in enumerate(HORIZONS):
@@ -314,7 +323,15 @@ def planned_main():
                 atomic_table(pa.Table.from_pylist([{k:(pd.Timestamp(v) if isinstance(v,np.datetime64) else v)
                     for k,v in expected.items()}]),directory/"plan.parquet")
                 result=execute_planned_fold(reader,expected,directory,started)
-                records.append(dict(variant=variant,**result))
+                support=pq.read_table(directory/"support.parquet").to_pylist()
+                require(len(support)==5 and all(
+                    row["horizon"]==h and row["is_eligible"]==expected[f"is_eligible_{h}"]
+                    and row["oos_evaluated"]==expected[f"oos_eligible_{h}"]
+                    and row["oos_emitted"]==expected["oos_origins"]
+                    for h,row in zip(HORIZONS,support)),"Persisted plan reconciliation")
+                require(result["metric_rows"]==7320,"Metric geometry")
+                records.append(dict(variant=variant,reconciled_counts=10,
+                    negative_checks=2,**result))
                 progress("Fixtures distintas",variant+1,2,started)
         require(records[0]["origins"]!=records[1]["origins"],"Distinct fold geometry")
         atomic_table(pa.Table.from_pylist(records),root/"measurements.parquet")
@@ -324,7 +341,9 @@ def planned_main():
         raise
     finally:
         atomic_table(pa.Table.from_pylist([dict(status=status,error=error,market_fits=0,
-            fixtures=len(records),elapsed_seconds=time.perf_counter()-started)]),root/"report.parquet")
+            fixtures=len(records),reconciled_counts=sum(r["reconciled_counts"] for r in records),
+            negative_checks=sum(r["negative_checks"] for r in records),
+            elapsed_seconds=time.perf_counter()-started)]),root/"report.parquet")
         src=Path(__file__).resolve().parent
         atomic_table(pa.Table.from_pylist([dict(file=f,sha256=sha256(src/f)) for f in
             ("integrate_wfa_fold.py","read_wfa_fold.py","campaign_executor.py",
