@@ -238,3 +238,11 @@ Na etapa 01.12 validar o destino exato no temporário local do usuário original
 ## MIG-01.8 — aceite físico e início 01.9
 
 15/12/2026. Pesquisador aprovou explicitamente o [mapa v1](../MIG_01_MAP.md) apresentado em 880a2b8. SHA-256 do mapa, referências e manifesto temporário reconferidos. Início da proteção e revisão LFS. Aceite restrito ao conjunto aprovado. Reconciliar alterações materiais antes de avançar.
+
+## MIG-01.9 — proteção remota e ensaio isolado
+
+15/12/2026. Início 45cd271959c5e33e7b7a30fdf87a2dfed689e1e3. Clone c9d33e5, 12.615 caminhos e tamanhos da captura coincidentes, 3.491 caminhos rastreados iguais ao mapa, sem alteração rastreada. Três LFS hidratados com SHA-256 e tamanho iguais aos ponteiros HEAD. .gitattributes local e remoto 7ec57e0ecc740e91b21c44347ed200a41f61d85b. Sem recálculo integral dos demais bytes.
+
+Nova regra ancorada no .gitignore do projeto. Git com árvore temporária e índice do clone, check-ignore --no-index. Primeira comparação inválida por CR no transporte, repetida com bytes LF. Exatamente 12.454 positivos (12.453 destinos e inventário), 170 negativos preservados, incluindo publicações, código, controles e Parquet. check-attr sem filtro nos 12.624 casos. Simulação da retirada das três regras em cópia temporária mudou os três filtros de lfs para unspecified. Para evitar expor bytes hidratados ao Git comum com ponteiros ainda rastreados, retirar regras e entradas correspondentes juntas em 01.11, sem expurgo.
+
+Terminal HTTPS SEC_E_NO_CREDENTIALS. Delta local até origin/main 1a7bb33 inclui CSV de outro projeto. Delta do Statistical Candles até 880a2b8 apenas documental, incluindo o próprio mapa posterior à captura. Sem alteração no clone. Reconciliar via ambiente autorizado do pesquisador, repetir verificação no clone e preservar controles antes da transferência. Sem mudança científica.
