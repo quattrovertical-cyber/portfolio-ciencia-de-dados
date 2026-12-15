@@ -250,3 +250,9 @@ Terminal HTTPS SEC_E_NO_CREDENTIALS. Delta local até origin/main 1a7bb33 inclui
 ## MIG-01.9 — proteção confirmada e início 01.10
 
 Base main e clone d8d4f43. 12.620 caminhos antes dos controles, índice conferido em 3.496 caminhos. Delta de 14 caminhos desde c9d33e5 restrito a Markdown e .gitignore no projeto. Git real com 12.454 positivos e 170 negativos exatos, sem filtros nos destinos testados. Três LFS conferidos por tamanho e SHA-256. Manifesto temporário conferido por hash e snapshot por caminhos e tamanhos. Mapa e referências preservados e reconferidos no acervo ignorado. Início da cópia sem sobrescrita. Apenas governança remota avança durante a transferência.
+
+## MIG-01.10 — cópia confirmada
+
+Início de2847b422eef791a2c77744f1172bfde59ade85. Clone d8d4f43. Sob statistical_candles/artifacts/governance/MIG_01/map_v1/transfer_01_10/ ficaram 30 registros Parquet de lotes, até 500 arquivos por lote. SHA-256 de linhas UTF-8 em ordem de nome (nome, espaço, SHA-256 hexadecimal minúsculo do arquivo, LF) 069eac3a4a81ea6393e6aa802177b113610a1bbeffa035b0afadf4d8b73e5585.
+
+12.453 cópias, 24.283.952.568 bytes, criação exclusiva. Hash do fluxo de origem igual ao mapa e à releitura do destino em cada arquivo. Metadados de linhas e colunas confrontados para 9.748 Parquet, 2.702 verificações binárias e três fixtures de corrupção previamente conhecidas preservadas. Sem validação semântica ou reprodução científica. Registros relidos e correspondência integral de origem, destino, bytes e SHA-256 com o mapa. Origens presentes, tamanhos reconferidos, destinos e registros ignorados pelo Git, 3.496 caminhos ainda rastreados sem alterações rastreadas no projeto. Livres 116.451.827.712 bytes. Proteção temporária mantida. Próxima unidade 01.11. Não aplicar remoção remota seguida de pull que apague originais locais.
