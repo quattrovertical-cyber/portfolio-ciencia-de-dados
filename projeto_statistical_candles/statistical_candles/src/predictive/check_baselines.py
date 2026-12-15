@@ -21,7 +21,7 @@ def check(condition, message):
 
 def main():
     started = time.perf_counter()
-    run = ROOT / "data/predictive/pred03" / (
+    run = ROOT / "artifacts/predictive/pred03" / (
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + uuid4().hex[:8])
     run.mkdir(parents=True, exist_ok=False)
     report = {"unit": "PRED-03", "schema": 1, "status": "FAIL",

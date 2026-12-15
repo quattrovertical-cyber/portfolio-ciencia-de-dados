@@ -23,13 +23,13 @@ from benchmark_history_ingestion import peak_rss
 from ingest_history import git_blob
 
 ROOT = HERE.parents[1]
-SOURCE = ROOT/"data/predictive/pred05_1_ingestion/20261213T232726Z_f3614e4a/dataset.parquet"
+SOURCE = ROOT/"artifacts/predictive/pred05_1_ingestion/20261213T232726Z_f3614e4a/dataset.parquet"
 SOURCE_SHA = "eb050afeb2b8577399ee97937f01f44e8ebeed581b70b0de1dd8318d46386e25"
-LEGACY = ROOT/"data/analysis/multiscale_features.parquet"
+LEGACY = ROOT/"artifacts/analysis/multiscale_features.parquet"
 LEGACY_BLOB = "95eb4ec3d7d1bdfeb81f7b06839d56a063713b52"
-OLD = ROOT/"data/processed/m1.parquet"
+OLD = ROOT/"artifacts/processed/m1.parquet"
 OLD_BLOB = "9fd32720f1780fc8654d37c51212a9ee995277f1"
-OUT = ROOT/"data/predictive/pred05_1_features_validation"
+OUT = ROOT/"artifacts/predictive/pred05_1_features_validation"
 BATCH = 5000
 INTS = {"positive_moves","negative_moves","zero_moves","alternations",
         "max_positive_run","max_negative_run"}

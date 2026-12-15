@@ -76,7 +76,7 @@ def portable(x,p):
 
 def main():
     started = time.perf_counter()
-    run = ROOT/"data/predictive/pred04r"/(
+    run = ROOT/"artifacts/predictive/pred04r"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
     run.mkdir(parents=True,exist_ok=False)
     report = dict(unit="PRED-04R",schema=1,status="FAIL",market_rows_used=0,

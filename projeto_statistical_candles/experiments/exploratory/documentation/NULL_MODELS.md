@@ -1,6 +1,6 @@
 # Modelos nulos
 
-Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 736–994. Referências numeradas remetem aos documentos do [índice](../../GOVERNANCE/PROJECT_INDEX.md).
+Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../../../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 736–994. Referências numeradas remetem aos documentos do [índice](../../../GOVERNANCE/PROJECT_INDEX.md).
 
 ## 14. Modelos nulos de trajetória
 
@@ -29,7 +29,7 @@ Os scripts calculam médias e medianas das métricas por escala e réplica. Os p
 ### 14.2 Modelo nulo global — embaralhamento dos incrementos
 
 Script:
-- [test_shuffle_null_model.py](../statistical_candles/src/analysis/test_shuffle_null_model.py)
+- [test_shuffle_null_model.py](../src/analysis/test_shuffle_null_model.py)
 
 Entradas:
 - `data/processed/m1.parquet`
@@ -37,8 +37,8 @@ Entradas:
 - `data/analysis/multiscale_features.parquet`
 
 Saídas:
-- [trajectory_shuffle_replicates.csv](../statistical_candles/data/analysis/null_models/trajectory_shuffle_replicates.csv)
-- [trajectory_shuffle_comparison.csv](../statistical_candles/data/analysis/null_models/trajectory_shuffle_comparison.csv)
+- [trajectory_shuffle_replicates.csv](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/null_models/trajectory_shuffle_replicates.csv)
+- [trajectory_shuffle_comparison.csv](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/null_models/trajectory_shuffle_comparison.csv)
 
 Configuração executada:
 - 30 simulações;
@@ -75,11 +75,11 @@ A taxa de movimentos nulos ficou abaixo do q05 em todas as escalas. A taxa de al
 ### 14.3 Experimentos condicionais A e B
 
 Script:
-- [test_conditional_shuffle_null_models.py](../statistical_candles/src/analysis/test_conditional_shuffle_null_models.py)
+- [test_conditional_shuffle_null_models.py](../src/analysis/test_conditional_shuffle_null_models.py)
 
 Saídas:
-- [conditional_shuffle_replicates.csv](../statistical_candles/data/analysis/null_models/conditional_shuffle_replicates.csv)
-- [conditional_shuffle_comparison.csv](../statistical_candles/data/analysis/null_models/conditional_shuffle_comparison.csv)
+- [conditional_shuffle_replicates.csv](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/null_models/conditional_shuffle_replicates.csv)
+- [conditional_shuffle_comparison.csv](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/null_models/conditional_shuffle_comparison.csv)
 
 Configuração executada:
 - 200 simulações por modelo;
@@ -165,13 +165,13 @@ A próxima etapa deverá desenhar um experimento que preserve explicitamente o p
 **Objetivo:** preservar cada incremento M1 completo (sinal e magnitude associados) e a ordem interna de blocos consecutivos, alterando a ordem dos blocos dentro de cada segmento temporal contínuo.
 
 Script:
-- [test_block_shuffle_null_model.py](../statistical_candles/src/analysis/test_block_shuffle_null_model.py)
+- [test_block_shuffle_null_model.py](../src/analysis/test_block_shuffle_null_model.py)
 
 Entradas: `data/processed/m1.parquet`, `data/processed/window_index/` e `data/analysis/multiscale_features.parquet`.
 
 Saídas:
-- [block_shuffle_replicates.csv](../statistical_candles/data/analysis/null_models/block_shuffle_replicates.csv)
-- [block_shuffle_comparison.csv](../statistical_candles/data/analysis/null_models/block_shuffle_comparison.csv)
+- [block_shuffle_replicates.csv](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/null_models/block_shuffle_replicates.csv)
+- [block_shuffle_comparison.csv](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/null_models/block_shuffle_comparison.csv)
 
 Configuração:
 - Blocos de 5, 15, 30, 60 e 120 incrementos M1.

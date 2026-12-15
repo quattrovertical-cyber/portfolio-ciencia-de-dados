@@ -15,7 +15,7 @@ from neural_model import NeuralRegressor
 from build_supervised_dataset import X, hashes, progress, require
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "data/predictive/pred02/20261213T195014Z_5b355a4f/supervised.parquet"
+DATA = ROOT / "artifacts/predictive/pred02/20261213T195014Z_5b355a4f/supervised.parquet"
 EXPECTED = {"git_blob": "25f5f8cbbd1dd995cc03edc7e40dfff55f9606c0",
             "sha256": "109cafab14d0694723e849bfa7482f25a7e5da7b441da1daebf33e42599d08b9"}
 CONFIG = dict(hidden=16, learning_rate=0.01, epochs=100, batch_size=128,
@@ -81,7 +81,7 @@ def write_json(path, value):
 
 def main():
     started = time.perf_counter()
-    run = ROOT / "data/predictive/pred04_market" / (
+    run = ROOT / "artifacts/predictive/pred04_market" / (
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
     run.mkdir(parents=True, exist_ok=False)
     report = {"unit":"PRED-04","schema":1,"status":"FAIL","scope":"market_development_only",

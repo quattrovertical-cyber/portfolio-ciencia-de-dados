@@ -1,11 +1,11 @@
 # Auditoria de fronteiras
 
-Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 995–1321. Referências numeradas remetem aos documentos do [índice](../../GOVERNANCE/PROJECT_INDEX.md).
+Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../../../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 995–1321. Referências numeradas remetem aos documentos do [índice](../../../GOVERNANCE/PROJECT_INDEX.md).
 
 ### 14.12 Auditoria de contaminação por fronteiras artificiais
 
 Script:
-- [audit_block_boundary_contamination.py](../statistical_candles/src/analysis/audit_block_boundary_contamination.py)
+- [audit_block_boundary_contamination.py](../src/analysis/audit_block_boundary_contamination.py)
 
 A auditoria reconstrói as permutações do modelo C com a mesma seed (`20261215`) e a mesma ordem de execução, recuperando as posições exatas das junções artificiais. A reconstrução é validada contra os metadados de cada réplica em `block_shuffle_replicates.csv`; divergências interrompem a execução.
 
@@ -19,7 +19,7 @@ Saídas versionadas:
 
 ### 14.12.1 Cobertura limpa — verificação dos resultados versionados
 
-Fonte: [CSV de cobertura](../statistical_candles/data/analysis/null_models/block_boundary_contamination_coverage.csv), blob `8170d976e9e444325d9bb9729e7e31ff1c7508f0`. Agregação direta das 6.000 linhas, sem reexecutar o modelo: média aritmética de clean_fraction × 100 nas 200 réplicas de cada combinação. Todos os denominadores são 91.313; nenhuma inconsistência em clean_windows + contaminated_windows = window_count ou clean_fraction = clean_windows/window_count (tolerância de conferência 1e-9).
+Fonte: [CSV de cobertura](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/null_models/block_boundary_contamination_coverage.csv), blob `8170d976e9e444325d9bb9729e7e31ff1c7508f0`. Agregação direta das 6.000 linhas, sem reexecutar o modelo: média aritmética de clean_fraction × 100 nas 200 réplicas de cada combinação. Todos os denominadores são 91.313; nenhuma inconsistência em clean_windows + contaminated_windows = window_count ou clean_fraction = clean_windows/window_count (tolerância de conferência 1e-9).
 
 | Bloco | M5 (%) | M15 (%) | M30 (%) | M60 (%) | M120 (%) | ALL_SCALES (%) |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -35,7 +35,7 @@ A cobertura cai com a escala e cresce com o tamanho de bloco nesta amostra. Mesm
 
 ### 14.12.2 Eficiência direcional — diferenças pareadas (SC-011.4)
 
-Fonte: [CSV de métricas](../statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv), blob `79cc9787f207d5ae1d56a34a5ac393289b58b8d5`. Agregação direta de mean_difference (sintético menos original) por bloco, escala e grupo, com peso igual por réplica não vazia. Conferência contra CSV de cobertura blob `8170d976e9e444325d9bb9729e7e31ff1c7508f0`: 10.000 registros, 1.345 vazios excluídos, nenhuma chave duplicada, nenhuma divergência de contagem ou diferença de médias (tolerância 1e-9). Contagens válidas iguais ao tamanho do grupo não vazio.
+Fonte: [CSV de métricas](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/null_models/block_boundary_contamination_metrics.csv), blob `79cc9787f207d5ae1d56a34a5ac393289b58b8d5`. Agregação direta de mean_difference (sintético menos original) por bloco, escala e grupo, com peso igual por réplica não vazia. Conferência contra CSV de cobertura blob `8170d976e9e444325d9bb9729e7e31ff1c7508f0`: 10.000 registros, 1.345 vazios excluídos, nenhuma chave duplicada, nenhuma divergência de contagem ou diferença de médias (tolerância 1e-9). Contagens válidas iguais ao tamanho do grupo não vazio.
 
 | Bloco | Escala | Limpo: média | n limpo | Contaminado: média | n positivo contaminado (de 200) |
 |---:|---|---:|---:|---:|---:|
@@ -107,7 +107,7 @@ O padrão por escala é compatível com o contraste descritivo de §14.8, mas n�
 
 ### 14.12.4 Semântica das diferenças pareadas (SC-011.6.1)
 
-Inspeção de `summarize_group` no [script de auditoria](../statistical_candles/src/analysis/audit_block_boundary_contamination.py), blob `1141a7483a44f87b0f66392ee0dbef08994542b1`: para cada bloco, réplica, escala, grupo e métrica, acumula `simulated - observed` nas mesmas janelas e calcula `median_difference` com `safe_median(values["difference"])`. Portanto, a coluna representa a mediana das diferenças sintético menos original, não a diferença das medianas marginais. `safe_median` usa `np.nanmedian` quando existe valor finito e retorna NaN caso contrário. A discrepância de 8.561/8.655 registros em §14.12.2 não demonstra erro. Esta confirmação é semântica, não reprodução numérica independente.
+Inspeção de `summarize_group` no [script de auditoria](../src/analysis/audit_block_boundary_contamination.py), blob `1141a7483a44f87b0f66392ee0dbef08994542b1`: para cada bloco, réplica, escala, grupo e métrica, acumula `simulated - observed` nas mesmas janelas e calcula `median_difference` com `safe_median(values["difference"])`. Portanto, a coluna representa a mediana das diferenças sintético menos original, não a diferença das medianas marginais. `safe_median` usa `np.nanmedian` quando existe valor finito e retorna NaN caso contrário. A discrepância de 8.561/8.655 registros em §14.12.2 não demonstra erro. Esta confirmação é semântica, não reprodução numérica independente.
 
 Para `alternation_rate`, janelas com menos de dois incrementos não nulos recebem NaN; as médias marginais podem ter conjuntos válidos diferentes, de modo que sua subtração não é necessariamente a média pareada. A verificação independente deverá respeitar a população pareada válida. As seis métricas restantes serão resumidas individualmente; nenhuma nova execução do modelo C nesta unidade.
 

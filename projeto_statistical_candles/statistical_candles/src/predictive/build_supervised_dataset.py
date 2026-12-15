@@ -12,9 +12,9 @@ import pandas as pd
 import pyarrow
 
 ROOT = Path(__file__).resolve().parents[2]
-M1 = ROOT / "data/processed/m1.parquet"
-FEATURES = ROOT / "data/analysis/multiscale_features.parquet"
-OUT = ROOT / "data/predictive/pred02"
+M1 = ROOT / "artifacts/processed/m1.parquet"
+FEATURES = ROOT / "artifacts/analysis/multiscale_features.parquet"
+OUT = ROOT / "artifacts/predictive/pred02"
 META = ["window_id", "scale", "segment_id", "window_start", "window_end",
         "start_index", "end_index", "observations"]
 X = [f"{p}_{s}" for p in ("close", "delta") for s in

@@ -19,7 +19,7 @@ import pyarrow.parquet as pq
 from load_data import ROOT_DIR, normalize_market_data
 from parquet_run import ParquetRun, atomic_table, sha256, require, progress
 
-SOURCE = ROOT_DIR / "data/raw/US500_M1_201901020100_202612112357.csv"
+SOURCE = ROOT_DIR / "artifacts/raw/US500_M1_201901020100_202612112357.csv"
 EXPECTED_SHA = "8dfcba3e24309730739c22782df53b6f9437817984453cd1efc7f167c96c02f4"
 EXPECTED_SIZE = 168028853
 MONTHS = ["2019-01", "2022-06", "2026-11"]
@@ -216,7 +216,7 @@ def main():
         root,name,codec,level,batch = args.worker
         candidate(Path(root),name,codec,None if level=="none" else int(level),int(batch))
         return
-    root = ROOT_DIR / "data/predictive/pred05_1_benchmark" / (
+    root = ROOT_DIR / "artifacts/predictive/pred05_1_benchmark" / (
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
     root.mkdir(parents=True,exist_ok=False)
     rows = []

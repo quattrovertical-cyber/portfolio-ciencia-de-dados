@@ -7,8 +7,8 @@ import pandas as pd
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
 # Arquivos de entrada e saída
-RAW_FILE = ROOT_DIR / "data" / "raw" / "US500_M1.csv"
-OUTPUT_FILE = ROOT_DIR / "data" / "processed" / "m1.parquet"
+RAW_FILE = ROOT_DIR / "artifacts" / "raw" / "US500_M1.csv"
+OUTPUT_FILE = ROOT_DIR / "artifacts" / "processed" / "m1.parquet"
 
 
 def load_market_data(file_path: Path) -> pd.DataFrame:

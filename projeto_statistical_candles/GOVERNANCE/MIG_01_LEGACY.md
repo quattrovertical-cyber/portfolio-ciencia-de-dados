@@ -6,7 +6,7 @@ Auditoria estática N2 de 15/12/2026. Referência [7b7f3bb](https://github.com/q
 
 ## Matriz de reprodução
 
-As letras de fonte indicam os documentos [F — Fundação](../testes_e_validacoes/EXPERIMENTS/FOUNDATION.md), [N — Nulos](../testes_e_validacoes/EXPERIMENTS/NULL_MODELS.md), [B — Fronteiras](../testes_e_validacoes/EXPERIMENTS/BOUNDARY_AUDIT.md) e [I — Reprodução](../testes_e_validacoes/EXPERIMENTS/INDEPENDENT_REPRODUCTION.md). Os números abaixo remetem ao catálogo. A ordem é um roteiro para reconstrução futura em ambiente isolado, sem autorização de execução. Cada linha herda as dependências dos módulos indicados.
+As letras de fonte indicam os documentos [F — Fundação](../experiments/exploratory/documentation/FOUNDATION.md), [N — Nulos](../experiments/exploratory/documentation/NULL_MODELS.md), [B — Fronteiras](../experiments/exploratory/documentation/BOUNDARY_AUDIT.md) e [I — Reprodução](../experiments/exploratory/documentation/INDEPENDENT_REPRODUCTION.md). Os números abaixo remetem ao catálogo. A ordem é um roteiro para reconstrução futura em ambiente isolado, sem autorização de execução. Cada linha herda as dependências dos módulos indicados.
 
 | Grupo e evidência | Fonte | Código | Entrada e ordem de verificação | Limite |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ As letras de fonte indicam os documentos [F — Fundação](../testes_e_validaco
 
 ## Catálogo e interfaces
 
-Caminhos relativos a testes_e_validacoes/statistical_candles/src/. Todos ficam no GitHub por ora. Entrada indica guarda de execução principal. Direto indica processamento ao importar. Módulos devem ser examinados através dos consumidores. Os imports diretos externos à biblioteca padrão aparecem pelo nome ou pelo número do arquivo local. A leitura de Parquet via pandas também exige um mecanismo compatível. A coluna Citação identifica menção literal do nome do arquivo nos quatro documentos, sem presumir execução. Prefixos de blob referem-se à revisão fixada acima.
+Caminhos relativos a experiments/exploratory/src/. Todos ficam no GitHub por ora. Entrada indica guarda de execução principal. Direto indica processamento ao importar. Módulos devem ser examinados através dos consumidores. Os imports diretos externos à biblioteca padrão aparecem pelo nome ou pelo número do arquivo local. A leitura de Parquet via pandas também exige um mecanismo compatível. A coluna Citação identifica menção literal do nome do arquivo nos quatro documentos, sem presumir execução. Prefixos de blob referem-se à revisão fixada acima.
 
 | ID | Arquivo | Grupo | Função | Interface | Imports diretos | Citação | Blob |
 |---:|---|---|---|---|---|---|---|
@@ -68,7 +68,7 @@ Convenção histórica de invocação para entradas simples em uma cópia recons
 
 ## Pendências registradas em 01.5 (histórico)
 
-Tratamento em 01.6 — [Conclusões e limites da exploração](../testes_e_validacoes/SCIENTIFIC_CONCLUSIONS.md) e [guia de reprodução](../testes_e_validacoes/REPRODUCTION.md). Links corrigidos nos quatro documentos. Lacunas de proveniência permanecem explícitas. Revalidar localizadores no mapa.
+Tratamento em 01.6 — [Conclusões e limites da exploração](../experiments/exploratory/SCIENTIFIC_CONCLUSIONS.md) e [guia de reprodução](../experiments/exploratory/REPRODUCTION.md). Links corrigidos nos quatro documentos. Lacunas de proveniência permanecem explícitas. Revalidar localizadores no mapa.
 
 1. Os 11 blobs do manifesto de 31 conferem com HEAD. A raiz histórica esperada está dividida. No pipeline principal statistical_candles/ estão data/processed/m1.parquet, os cinco índices M5/M15/M30/M60/M120 em data/processed/window_index/ e data/analysis/multiscale_features.parquet. No legado estão os três CSVs em data/analysis/null_models/ (block_shuffle_replicates, block_boundary_contamination_coverage e block_boundary_contamination_metrics) e src/analysis/audit_block_boundary_contamination.py. Documentar a reconstrução em árvore separada, sem misturar com a série ampliada PRED-05. Para D incluir também data/processed/windows/ e data/features/ do principal.
 2. O módulo 8 resolve uv.lock e .venv via ROOT.parents[1]. A partir da raiz arquivada isso aponta para projeto_statistical_candles/, enquanto os recursos estão na raiz do portfólio. O SHA-256 do uv.lock na raiz confere com LOCK_SHA256 do módulo 8. Reconstruir a hierarquia original e conferir a versão congelada do lock antes de qualquer teste autorizado. Preservar módulos vizinhos, hashes, identificadores e controles históricos.

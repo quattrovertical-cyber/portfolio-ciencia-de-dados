@@ -1,6 +1,6 @@
 # Metodologia científica
 
-**Política aprovada em 2026-12-15 (migração em andamento):** código, documentação e relatórios compactos por etapa/run_id permanecem versionados; todos os artefatos computacionais integrais terão base oficial local em `statistical_candles/artifacts/`. Extratores versionados em `statistical_candles/src/extract/` produzirão relatórios em `statistical_candles/reports/` (operacional inclusive falhas e retomadas, resultados e proveniência, síntese científica). Ver [AGENTS.md](AGENTS.md) e cursor. Caminhos de dados históricos neste documento referem-se à estrutura anterior; mapa de migração ainda pendente, não executar comandos históricos nem presumir disponibilidade remota. Critérios científicos inalterados.
+**Política aprovada em 2026-12-15 (migração em andamento):** código, documentação e relatórios compactos por etapa/run_id permanecem versionados; todos os artefatos computacionais integrais têm base oficial local em `statistical_candles/artifacts/`. Extratores versionados em `statistical_candles/src/extract/` produzirão relatórios em `statistical_candles/reports/` (operacional inclusive falhas e retomadas, resultados e proveniência, síntese científica). Ver [AGENTS.md](AGENTS.md) e cursor. Caminhos de dados históricos neste documento referem-se à estrutura anterior; mapa físico v1 aplicado, não executar comandos históricos nem presumir disponibilidade remota. Critérios científicos inalterados.
 
 Metodologia fundacional preservada, atualizada para o contrato preditivo vigente; comandos explicitamente históricos não autorizam execução. Estado vigente: [PROJECT_STATE.md](GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 3–63, 144–258, 341–403, 455–471. Referências numeradas remetem aos documentos do [índice](GOVERNANCE/PROJECT_INDEX.md).
 
@@ -83,15 +83,15 @@ Importa os dados M1, normaliza os campos, valida os registros e gera o arquivo P
 
 - [multiscale_windows.py](statistical_candles/src/features/multiscale_windows.py)
 - [build_window_index.py](statistical_candles/src/features/build_window_index.py)
-- [validate_windows.py](testes_e_validacoes/statistical_candles/src/dataset/validate_windows.py)
-- [validate_window_index.py](testes_e_validacoes/statistical_candles/src/dataset/validate_window_index.py)
+- [validate_windows.py](experiments/exploratory/src/dataset/validate_windows.py)
+- [validate_window_index.py](experiments/exploratory/src/dataset/validate_window_index.py)
 
 Gera as janelas multiescala e seus índices sobre a série M1 original. As validações verificam quantidades, continuidade temporal, dimensões e integridade dos índices.
 
 ### 5.3 Distribuição
 
 - [compute_distribution.py](statistical_candles/src/features/compute_distribution.py)
-- [validate_distribution.py](testes_e_validacoes/statistical_candles/src/dataset/validate_distribution.py)
+- [validate_distribution.py](experiments/exploratory/src/dataset/validate_distribution.py)
 
 Calcula estatísticas dos preços de fechamento e das variações sucessivas:
 - Média e mediana.
@@ -108,7 +108,7 @@ Cada arquivo possui 30 colunas. As estimativas de assimetria e curtose do M5 sã
 ### 5.4 Amplitude
 
 - [compute_amplitude.py](statistical_candles/src/features/compute_amplitude.py)
-- [validate_amplitude.py](testes_e_validacoes/statistical_candles/src/dataset/validate_amplitude.py)
+- [validate_amplitude.py](experiments/exploratory/src/dataset/validate_amplitude.py)
 
 Calcula características geométricas das janelas a partir de OHLC M1:
 - Amplitude total.
@@ -125,7 +125,7 @@ Cada arquivo possui 14 colunas.
 ### 5.5 Trajetória
 
 - [compute_trajectory.py](statistical_candles/src/features/compute_trajectory.py)
-- [validate_trajectory.py](testes_e_validacoes/statistical_candles/src/dataset/validate_trajectory.py)
+- [validate_trajectory.py](experiments/exploratory/src/dataset/validate_trajectory.py)
 
 Reconstrói o caminho do preço a partir dos fechamentos M1:
 - Deslocamento líquido.
@@ -143,7 +143,7 @@ Cada arquivo possui 16 colunas.
 ### 5.6 Dinâmica
 
 - [compute_dynamics.py](statistical_candles/src/features/compute_dynamics.py)
-- [validate_dynamics.py](testes_e_validacoes/statistical_candles/src/dataset/validate_dynamics.py)
+- [validate_dynamics.py](experiments/exploratory/src/dataset/validate_dynamics.py)
 
 Investiga mudanças nos deslocamentos e na intensidade dos movimentos, utilizando exclusivamente os fechamentos M1.
 
@@ -215,7 +215,7 @@ Dependências declaradas em `statistical_candles/pyproject.toml`:
 
 ### Ambiente histórico de SC-013
 
-Na raiz do repositório portfolio-ciencia-de-dados, utilizar o workspace uv principal (.venv), Windows 11 AMD64, CPython 3.13.18, NumPy 2.5.5, pandas 3.1.2 e PyArrow 26.0.1, conforme CP-032 revisado e §14.12.16 do [relatório](testes_e_validacoes/EXPERIMENTS/INDEPENDENT_REPRODUCTION.md). O lock congelado tem SHA256 1cd5064383180178e680d2fee0eca32587a18b842c42f1749534082199f7c9e6. A sincronização integral instala as dependências já declaradas dos membros, inclusive threadpoolctl 3.8.0, sem alterar o lock. Não adicionar dependências nem executar ML nesta fase.
+Na raiz do repositório portfolio-ciencia-de-dados, utilizar o workspace uv principal (.venv), Windows 11 AMD64, CPython 3.13.18, NumPy 2.5.5, pandas 3.1.2 e PyArrow 26.0.1, conforme CP-032 revisado e §14.12.16 do [relatório](experiments/exploratory/documentation/INDEPENDENT_REPRODUCTION.md). O lock congelado tem SHA256 1cd5064383180178e680d2fee0eca32587a18b842c42f1749534082199f7c9e6. A sincronização integral instala as dependências já declaradas dos membros, inclusive threadpoolctl 3.8.0, sem alterar o lock. Não adicionar dependências nem executar ML nesta fase.
 
 ```powershell
 uv sync --locked --all-packages
@@ -230,7 +230,7 @@ A forma vigente para executar um script autorizado é `uv run --locked --all-pac
 
 ### Comandos históricos das etapas fundacionais
 
-Os exemplos abaixo são históricos, válidos na estrutura anterior ao arquivamento (snapshot b897204801d259d3d16cac4473513c81dd5d4b9a), não instruções de execução corrente. Os validadores foram movidos para testes_e_validacoes/.
+Os exemplos abaixo são históricos, válidos na estrutura anterior ao arquivamento (snapshot b897204801d259d3d16cac4473513c81dd5d4b9a), não instruções de execução corrente. Os validadores foram movidos para experiments/exploratory/.
 
 ```powershell
 uv run python src/ingestion/load_data.py

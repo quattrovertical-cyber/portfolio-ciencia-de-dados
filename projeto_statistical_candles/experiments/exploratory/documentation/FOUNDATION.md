@@ -1,6 +1,6 @@
 # Fundação e análise exploratória
 
-Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 259–340, 472–735. Referências numeradas remetem aos documentos do [índice](../../GOVERNANCE/PROJECT_INDEX.md).
+Seções originais preservadas; indicações de retomada no texto são históricas. Estado vigente: [PROJECT_STATE.md](../../../GOVERNANCE/PROJECT_STATE.md). Origem: README no commit c7df9020b2c0e4225cf81d89d7b48a79df5d7e70, linhas 259–340, 472–735. Referências numeradas remetem aos documentos do [índice](../../../GOVERNANCE/PROJECT_INDEX.md).
 
 ## 6. Resultados e auditorias
 
@@ -93,8 +93,8 @@ Consolidar Distribution, Amplitude, Trajectory e Dynamics em uma única base, ma
 ### 11.2 Construção
 
 Scripts:
-- [build_multiscale_dataset.py](../../statistical_candles/src/analysis/build_multiscale_dataset.py)
-- [validate_multiscale_dataset.py](../statistical_candles/src/analysis/validate_multiscale_dataset.py)
+- [build_multiscale_dataset.py](../../../statistical_candles/src/analysis/build_multiscale_dataset.py)
+- [validate_multiscale_dataset.py](../src/analysis/validate_multiscale_dataset.py)
 
 Arquivo gerado: `statistical_candles/data/analysis/multiscale_features.parquet`
 
@@ -149,13 +149,13 @@ A próxima etapa deverá primeiro caracterizar a distribuição das métricas po
 Caracterizar a distribuição das 50 métricas integradas em cada uma das cinco escalas, antes de iniciar análises relacionais ou inferenciais.
 
 Script:
-- [compute_multiscale_descriptive.py](../statistical_candles/src/analysis/compute_multiscale_descriptive.py)
+- [compute_multiscale_descriptive.py](../src/analysis/compute_multiscale_descriptive.py)
 
 Entrada: `statistical_candles/data/analysis/multiscale_features.parquet`.
 
 Saídas:
-- [multiscale_descriptive.csv](../statistical_candles/data/analysis/descriptive/multiscale_descriptive.csv)
-- [multiscale_descriptive.parquet](../statistical_candles/data/analysis/descriptive/multiscale_descriptive.parquet)
+- [multiscale_descriptive.csv](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/descriptive/multiscale_descriptive.csv)
+- [multiscale_descriptive.parquet](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/descriptive/multiscale_descriptive.parquet)
 
 Execução, a partir de `statistical_candles/`:
 
@@ -230,7 +230,7 @@ A análise descritiva foi concluída. O primeiro diagnóstico de invariância e 
 Investigar como as 50 métricas originais se comportam nas cinco escalas e acrescentar sete métricas normalizadas para separar, parcialmente, o crescimento absoluto do crescimento por observação.
 
 Script:
-- [analyze_multiscale_scaling.py](../statistical_candles/src/analysis/analyze_multiscale_scaling.py)
+- [analyze_multiscale_scaling.py](../src/analysis/analyze_multiscale_scaling.py)
 
 Entrada:
 - `statistical_candles/data/analysis/multiscale_features.parquet`
@@ -247,10 +247,10 @@ Métricas adicionais:
 - `max_negative_run_ratio`
 
 Saídas:
-- [multiscale_scaling_summary.csv](../statistical_candles/data/analysis/scaling/multiscale_scaling_summary.csv)
-- [multiscale_scaling_summary.parquet](../statistical_candles/data/analysis/scaling/multiscale_scaling_summary.parquet)
-- [multiscale_scaling_diagnostics.csv](../statistical_candles/data/analysis/scaling/multiscale_scaling_diagnostics.csv)
-- [multiscale_scaling_diagnostics.parquet](../statistical_candles/data/analysis/scaling/multiscale_scaling_diagnostics.parquet)
+- [multiscale_scaling_summary.csv](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/scaling/multiscale_scaling_summary.csv)
+- [multiscale_scaling_summary.parquet](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/scaling/multiscale_scaling_summary.parquet)
+- [multiscale_scaling_diagnostics.csv](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/scaling/multiscale_scaling_diagnostics.csv)
+- [multiscale_scaling_diagnostics.parquet](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/blob/9c35f5e8a9efb314758776d3e1eb8ca52b22f397/projeto_statistical_candles/testes_e_validacoes/statistical_candles/data/analysis/scaling/multiscale_scaling_diagnostics.parquet)
 
 Execução, a partir de `statistical_candles/`:
 

@@ -18,8 +18,8 @@ from validate_monthly_m15 import (
     peak_rss, git_blob
 )
 
-BASE = ROOT/"data/predictive/pred05_1_features"
-SAMPLE = ROOT/"data/predictive/pred05_1_features_validation/20261213T233821Z_71ca9c9c/sample.parquet"
+BASE = ROOT/"artifacts/predictive/pred05_1_features"
+SAMPLE = ROOT/"artifacts/predictive/pred05_1_features_validation/20261213T233821Z_71ca9c9c/sample.parquet"
 SAMPLE_BLOB = "90c6809693bde88b92f59c87bd1e2f6d2981ecc9"
 IDENTITY_FILE = SAMPLE.parent/"code_identity.parquet"
 IDENTITY_BLOB = "c80b8cad6c89fa5f77c1e788af8fd54e27da333d"

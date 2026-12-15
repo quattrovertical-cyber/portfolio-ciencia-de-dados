@@ -15,7 +15,7 @@ from probabilistic_baselines import DirectionReference, AmplitudeReference, dire
 from check_neural_multihorizon import portable
 from check_probabilistic_baselines import portable_direction, portable_amplitude
 
-DATA = ROOT/"data/predictive/pred02r/20261213T205614Z_9b1512f9/supervised_multihorizon.parquet"
+DATA = ROOT/"artifacts/predictive/pred02r/20261213T205614Z_9b1512f9/supervised_multihorizon.parquet"
 EXPECTED = dict(git_blob="765c33d04d496b9027c8567f80f27d603c21656f",
                 sha256="f52124ee28971dfb3a38d10d4008632d2c0af98d6ba0efff8d6696408621dd32")
 CONFIG = dict(hidden=16,learning_rate=.01,epochs=100,batch_size=128,
@@ -82,7 +82,7 @@ def load_partitions():
 
 def main():
     started = time.perf_counter()
-    run = ROOT/"data/predictive/pred04r_market"/(
+    run = ROOT/"artifacts/predictive/pred04r_market"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
     run.mkdir(parents=True,exist_ok=False)
     report = dict(unit="PRED-04R",schema=1,status="FAIL",scope="market_development_only",

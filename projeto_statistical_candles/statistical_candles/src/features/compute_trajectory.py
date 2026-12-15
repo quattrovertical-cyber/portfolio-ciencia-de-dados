@@ -7,9 +7,9 @@ import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
-M1_FILE = ROOT_DIR / "data" / "processed" / "m1.parquet"
-INDEX_DIR = ROOT_DIR / "data" / "processed" / "window_index"
-OUTPUT_DIR = ROOT_DIR / "data" / "features" / "trajectory"
+M1_FILE = ROOT_DIR / "artifacts" / "processed" / "m1.parquet"
+INDEX_DIR = ROOT_DIR / "artifacts" / "processed" / "window_index"
+OUTPUT_DIR = ROOT_DIR / "artifacts" / "features" / "trajectory"
 
 SCALES = {
     "m5": 5,

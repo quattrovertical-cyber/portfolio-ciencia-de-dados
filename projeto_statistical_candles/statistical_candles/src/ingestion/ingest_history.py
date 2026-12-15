@@ -19,9 +19,9 @@ from benchmark_history_ingestion import (
     SOURCE, EXPECTED_SHA, EXPECTED_SIZE, COLUMNS, SCHEMA, peak_rss
 )
 
-OLD = ROOT_DIR / "data/processed/m1.parquet"
+OLD = ROOT_DIR / "artifacts/processed/m1.parquet"
 OLD_BLOB = "9fd32720f1780fc8654d37c51212a9ee995277f1"
-BASE = ROOT_DIR / "data/predictive/pred05_1_ingestion"
+BASE = ROOT_DIR / "artifacts/predictive/pred05_1_ingestion"
 MONTHS = [f"{y:04d}-{m:02d}" for y in range(2019, 2027) for m in range(1,13)]
 EXPECTED_ROWS = 2800304
 EXPECTED_GAPS = 3155

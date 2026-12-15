@@ -222,7 +222,7 @@ def publication_fixture():
     from datetime import datetime, timezone
     from uuid import uuid4
     started=time.perf_counter()
-    root=Path(__file__).resolve().parents[2]/"data"/"predictive"/"pred05_publication_regression"/(
+    root=Path(__file__).resolve().parents[2]/"artifacts"/"predictive"/"pred05_publication_regression"/(
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
     root.mkdir(parents=True,exist_ok=False)
     checks=[];status="FAIL";error=""

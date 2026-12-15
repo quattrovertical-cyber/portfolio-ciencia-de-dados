@@ -80,7 +80,7 @@ def main():
     from parquet_run import atomic_table,sha256
     from uuid import uuid4
     from datetime import timezone
-    root=Path(__file__).resolve().parents[2]/"data/predictive/pred05_1_calendar"
+    root=Path(__file__).resolve().parents[2]/"artifacts/predictive/pred05_1_calendar"
     root=root/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
     root.mkdir(parents=True,exist_ok=False)
     start=time.perf_counter()

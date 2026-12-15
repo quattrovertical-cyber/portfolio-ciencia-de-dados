@@ -18,7 +18,7 @@ def require(condition, message):
 
 def main():
     started = time.perf_counter()
-    run = ROOT / "data/predictive/pred04" / (
+    run = ROOT / "artifacts/predictive/pred04" / (
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
     run.mkdir(parents=True, exist_ok=False)
     report = {"unit":"PRED-04","schema":1,"status":"FAIL","scope":"synthetic_only",

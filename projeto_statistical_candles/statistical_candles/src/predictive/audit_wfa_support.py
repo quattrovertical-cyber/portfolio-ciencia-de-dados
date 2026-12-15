@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/"src/ingestion"))
 from parquet_run import ParquetRun, atomic_table, require, sha256, progress
 
-DATA = ROOT/"data/predictive"
+DATA = ROOT/"artifacts/predictive"
 M1 = DATA/"pred05_1_ingestion/20261213T232726Z_f3614e4a/dataset.parquet"
 FEATURES = DATA/"pred05_1_features/20261213T234806Z_d237edf8/dataset.parquet"
 CALENDAR = DATA/"pred05_1_calendar/20261214T114059Z_9a35cbf4/folds.parquet"
