@@ -1,6 +1,7 @@
 # Statistical Candles — estado operacional
 
 ## CURSOR CANÔNICO — leitura inicial obrigatória
+- DOCUMENTAÇÃO PENDENTE — início dos diagnósticos contratuais complementares; somente fixtures e artefatos sintéticos aceitos.
 - **Último aceite limitado:** núcleo causal vinculado ao plano, rodada 20261215T000834Z_f85cc19b, commit 51e09fb0104286f2075703c7ffa2827754a16731, report 50766f61832a189551071852b74ae6ac1adeb2c1 PASS, 2 fixtures, 20 contagens, 4 rejeições, zero fits reais, 5,6358 s; measurements 5d578fd9b2d784cda2e13f6a794c3f09346348ea: 720/670 origens, 7320 métricas cada, CPU 2,03125/2,328125 s. Recibo fixture 0 idêntico ao anterior; evidência por inventário/páginas escalares/estatísticas, sem reprodução independente. Núcleo sintético aceito, conexão produtiva ainda pendente.
 
 - **Única unidade ativa — PRED-05.1:** completar diagnósticos contratuais §0.16 (skill, zero_path, coerência sinal/quantil e inter-horizonte, agregação ponderada/pareada), validar em casos sintéticos dirigidos; integrar núcleo ao coordenador posteriormente. Mercado bloqueado: nenhum fit real do contrato §0.16 nem inspeção de valores OOS para definir receita. Em seguida resolver orçamento agregado de CPU e disco integral e obter autorização explícita para campanha. Não repetir engenharia, benchmark de escalabilidade ou testes aceitos, salvo regressão dirigida. Próxima ação autorizada: implementar e validar diagnósticos complementares, sem mercado.
