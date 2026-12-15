@@ -21,13 +21,14 @@ KINDS=("neural","unconditional","conditional")
 SEED=20261213
 
 
-def make_fixture(root):
-    rng=np.random.default_rng(SEED)
+def make_fixture(root,variant=0):
+    rng=np.random.default_rng(SEED+variant)
     n=1500
     t=np.datetime64("2020-01-01T00:00","ns")+np.arange(n)*np.timedelta64(1,"m")
     t[1100:]+=np.timedelta64(10,"m")
     c=100+np.cumsum(rng.choice([-1.,0.,1.],n))
     c[400:430]=c[399]
+    if variant: c[900:950]=c[899]
     frame=pd.DataFrame(dict(datetime=t,open=c,high=c+1,low=c-1,close=c))
     _,seg,_,_,_=geometry(frame)
     ids=np.arange(14,n)
@@ -54,10 +55,11 @@ def matrix(table):
     return np.column_stack([table[k].to_numpy() for k in X])
 
 
-def fit_fold(reader,started):
+def fit_fold(reader,started,expected=None):
     require(reader.synthetic,"Synthetic integration only")
     base=select_features(reader.features,reader.fold["is_start"],reader.fold["is_end"])
     keys=base["end_index"].to_numpy()
+    if expected is not None: require(len(base)==expected['is_origins'],'IS plan origins')
     mask=np.zeros((len(base),5),dtype=bool)
     d=np.full(mask.shape,np.nan)
     ys={k:np.full(mask.shape,np.nan) for k in LEVELS}
@@ -68,6 +70,7 @@ def fit_fold(reader,started):
         require(len(idx)>0 and np.all(idx<len(keys)) and
                 np.array_equal(keys[idx],x["end_index"].to_numpy()),"IS keys")
         require(x["end_index"].equals(y["end_index"]),"IS alignment")
+        if expected is not None: require(len(y)==expected[f'is_eligible_{h}'],'IS plan support')
         target={k:y[f"{k}_{h}"].to_numpy().astype(float) for k in TASKS}
         mask[idx,j]=True
         d[idx,j]=target["direction"]
@@ -227,6 +230,108 @@ def run_integration(root,started):
     return len(checks),len(metrics),len(pred)
 
 
+def execute_planned_fold(reader, expected, root, started):
+    """Shared causal kernel candidate; real execution remains prohibited."""
+    require(reader.synthetic, "Market gate closed")
+    require(all(reader.fold[k]==expected[k] for k in
+        ("is_start","is_end","oos_start","oos_end")), "Plan boundaries")
+    cpu=time.process_time()
+    model,refs,base,mask=fit_fold(reader,started,expected)
+    oos=reader.prediction_features()
+    require(len(oos)==expected["oos_origins"],"OOS plan origins")
+    pred=emit(model,refs,oos)
+    receipt=reader.freeze(pred,root/"predictions.parquet")
+    metrics=[];support=[]
+    is_pred=emit(model,refs,base)
+    for j,h in enumerate(HORIZONS):
+        _,y=reader.training(h)
+        pp=is_pred.filter(pa.array(mask[:,j]))
+        require(all(pp[k].equals(y[k]) for k in KEYS),"IS join")
+        metrics.extend(metrics_for(pp,y,h,"IS"))
+        pp,y=reader.evaluate(receipt,h)
+        require(len(y)==expected[f"oos_eligible_{h}"],"OOS plan support")
+        require(all(pp[k].equals(y[k]) for k in KEYS),"OOS join")
+        metrics.extend(metrics_for(pp,y,h,"OOS"))
+        support.append(dict(horizon=h,is_eligible=int(mask[:,j].sum()),
+            oos_emitted=len(oos),oos_evaluated=len(y)))
+        progress("Avaliacao por horizonte",j+1,5,started)
+    require(sha256(receipt[0])==receipt[1],"Frozen identity")
+    atomic_table(pa.Table.from_pylist(metrics),root/"metrics.parquet")
+    atomic_table(pa.Table.from_pylist(support),root/"support.parquet")
+    atomic_table(pa.table({"epoch":np.arange(1,101),"loss":model.loss_history_}),root/"loss_history.parquet")
+    atomic_table(pa.Table.from_pylist([dict(file=receipt[0].name,sha256=receipt[1],rows=len(pred),
+        columns=len(pred.column_names))]),root/"receipt.parquet")
+    records=[]
+    def flatten(prefix,v):
+        if isinstance(v,dict):
+            for k,a in sorted(v.items()): flatten(prefix+"/"+str(k),a)
+        elif isinstance(v,(list,tuple)):
+            for i,a in enumerate(v): flatten(prefix+"/"+str(i),a)
+        else: records.append(dict(key=prefix,value_type=type(v).__name__,value=str(v)))
+    flatten("neural",model.parameters())
+    for j,h in enumerate(HORIZONS):
+        for kind,group in refs[j].items():
+            for task,ref in group.items(): flatten(f"{h}/{kind}/{task}",ref.parameters())
+    require(len({r["key"] for r in records})==len(records),"Unique parameters")
+    atomic_table(pa.Table.from_pylist(records),root/"parameters.parquet")
+    return dict(cpu_seconds=time.process_time()-cpu,origins=len(pred),metric_rows=len(metrics))
+
+
+def planned_fixture(root,variant):
+    fp,tp,fold,t,seg,ids=make_fixture(root,variant)
+    if variant: fold.update(is_end=t[800],oos_start=t[800])
+    expected=dict(fold)
+    for part in ("is","oos"):
+        a,b=fold[part+"_start"],fold[part+"_end"]
+        origins=[int(i) for i in ids if t[i-14]>=a and
+            t[i]+np.timedelta64(1,"m")<b and i not in (100,850)]
+        expected[part+"_origins"]=len(origins)
+        for h in HORIZONS:
+            expected[f"{part}_eligible_{h}"]=sum(i+h<len(t) and seg[i+h]==seg[i]
+                and t[i+h]+np.timedelta64(1,"m")<=b for i in origins)
+    return FoldReader(fp,tp,fold,synthetic=True),expected
+
+
+def planned_main():
+    started=time.perf_counter()
+    root=DATA/"pred05_1_planned_fold"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
+    root.mkdir(parents=True,exist_ok=False)
+    status="FAIL";error="";records=[]
+    try:
+        from campaign_executor import inspect_plan
+        real=inspect_plan()
+        require(len(real)==820,"Real plan identity")
+        with threadpool_limits(limits=1):
+            for variant in (0,1):
+                directory=root/f"fixture_{variant}"
+                directory.mkdir()
+                reader,expected=planned_fixture(directory,variant)
+                # Fail on an intentionally wrong audited count before training.
+                bad=dict(expected,is_origins=expected["is_origins"]+1)
+                reject(lambda:execute_planned_fold(reader,bad,directory,started),"plan mismatch")
+                reject(lambda:execute_planned_fold(FoldReader(reader.features,reader._targets,reader.fold),
+                    expected,directory,started),"market gate")
+                atomic_table(pa.Table.from_pylist([{k:(pd.Timestamp(v) if isinstance(v,np.datetime64) else v)
+                    for k,v in expected.items()}]),directory/"plan.parquet")
+                result=execute_planned_fold(reader,expected,directory,started)
+                records.append(dict(variant=variant,**result))
+                progress("Fixtures distintas",variant+1,2,started)
+        require(records[0]["origins"]!=records[1]["origins"],"Distinct fold geometry")
+        atomic_table(pa.Table.from_pylist(records),root/"measurements.parquet")
+        status="PASS"
+    except Exception as exc:
+        error=repr(exc)
+        raise
+    finally:
+        atomic_table(pa.Table.from_pylist([dict(status=status,error=error,market_fits=0,
+            fixtures=len(records),elapsed_seconds=time.perf_counter()-started)]),root/"report.parquet")
+        src=Path(__file__).resolve().parent
+        atomic_table(pa.Table.from_pylist([dict(file=f,sha256=sha256(src/f)) for f in
+            ("integrate_wfa_fold.py","read_wfa_fold.py","campaign_executor.py",
+             "neural_multihorizon.py","probabilistic_baselines.py","benchmark_fan_learning.py")]),root/"identity.parquet")
+        print(root,status,flush=True)
+
+
 def main():
     started=time.perf_counter()
     root=OUT/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_"+uuid4().hex[:8])
@@ -253,4 +358,9 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--planned",action="store_true")
+    args=parser.parse_args()
+    if args.planned: planned_main()
+    else: main()
