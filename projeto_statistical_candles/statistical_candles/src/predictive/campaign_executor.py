@@ -621,11 +621,13 @@ def budget_allows(spent,batch,free,limit=CPU_BUDGET):
     return spent+reserve<=limit and free>=DISK_PROXY
 
 
-def production_report(root,plan,digest):
+def production_report(root,plan,digest,reader_factory=None,budget_check=None):
     from parquet_run import ParquetRun
     from wfa_diagnostics import aggregate,paired
     from read_wfa_fold import FoldReader,FEATURES,TARGETS
     from probabilistic_baselines import HORIZONS
+    report_started=time.perf_counter()
+    if reader_factory is None: reader_factory=lambda f: FoldReader(FEATURES,TARGETS,f)
     units=tuple(f["fold_id"] for f,_ in plan)
     final=root/"consolidated";final.mkdir(exist_ok=True)
     manifest=[]
@@ -635,10 +637,12 @@ def production_report(root,plan,digest):
         else: atomic_table(table,path)
         manifest.append(dict(file=name,sha256=sha256(path),rows=len(table)))
     for name in PRODUCTION_OUTPUTS:
+        if budget_check is not None: budget_check()
         first=pq.read_table(root/units[0]/(name+".parquet"))
         schema=first.append_column("fold_id",pa.array([units[0]]*len(first))).schema
         run=ParquetRun(final/name,units,schema,digest+"|"+name)
         while run.next_unit is not None:
+            if budget_check is not None: budget_check()
             u=run.next_unit
             t=pq.read_table(root/u/(name+".parquet"))
             run.write_unit(u,t.append_column("fold_id",pa.array([u]*len(t))))
@@ -648,6 +652,7 @@ def production_report(root,plan,digest):
     # concat in RAM. Keep per-fold outputs for distributional diagnostics.
     groups={}
     for f,_ in plan:
+        if budget_check is not None: budget_check()
         for file in ("primary","exposure"):
             for r in pq.read_table(root/f["fold_id"]/(file+".parquet")).to_pylist():
                 key=(f["mode"],r.get("exposure","all_exposure"),r["partition"],r["horizon"],
@@ -663,12 +668,13 @@ def production_report(root,plan,digest):
     for f,_ in plan: by_k.setdefault(f["k"],{})[f["mode"]]=f
     pair_rows=[]
     for k,cohort in sorted(by_k.items()):
+        if budget_check is not None: budget_check()
         require(set(cohort)=={"rolling","anchored_cyclic"},"Pair plan")
         data=[]
         for mode in ("rolling","anchored_cyclic"):
             f=cohort[mode];d=root/f["fold_id"]
             rec=pq.read_table(d/"receipt.parquet").to_pylist()[0]
-            data.append((FoldReader(FEATURES,TARGETS,f),(d/"predictions.parquet",rec["sha256"])))
+            data.append((reader_factory(f),(d/"predictions.parquet",rec["sha256"])))
         require(all(data[0][0].fold[x]==data[1][0].fold[x] for x in ("oos_start","oos_end")),"Pair OOS boundary")
         for h in HORIZONS:
             p,y=data[0][0].evaluate(data[0][1],h)
@@ -676,6 +682,7 @@ def production_report(root,plan,digest):
             rr=paired(p,y,q,z,h)
             require(all(r["n"]==len(y)==len(z) for r in rr),"Common OOS support")
             pair_rows.extend(dict(k=k,**r) for r in rr)
+        progress("Comparacoes pareadas",len(pair_rows)//90,len(by_k),report_started)
     persist("paired",pa.Table.from_pylist(pair_rows))
     totals={}
     for r in pair_rows:
@@ -688,6 +695,10 @@ def production_report(root,plan,digest):
     table=pa.Table.from_pylist(manifest);path=final/"manifest.parquet"
     if path.exists(): require(pq.read_table(path).equals(table),"Final manifest")
     else: atomic_table(table,path)
+
+
+class BudgetStop(Exception):
+    pass
 
 
 def production_phase(root,create):
@@ -746,7 +757,13 @@ def production_phase(root,create):
                 if spent+worker_cpu+time.process_time()-cpu>=CPU_BUDGET:
                     status="BUDGET_STOP"
                 else:
-                    production_report(data,plan,digest);status="PASS"
+                    def check_report_budget():
+                        if spent+worker_cpu+time.process_time()-cpu>=CPU_BUDGET:
+                            raise BudgetStop("CPU budget reached during reporting")
+                    production_report(data,plan,digest,budget_check=check_report_budget)
+                    status="PASS" if spent+worker_cpu+time.process_time()-cpu<=CPU_BUDGET else "BUDGET_STOP"
+        except BudgetStop as exc:
+            status="BUDGET_STOP";error=str(exc)
         except Exception as exc:
             error=repr(exc);raise
         finally:
@@ -788,6 +805,50 @@ def production_gate_test():
         # integrated diagnostics without reopening market values.
         from wfa_diagnostics import directed
         directed();checks.append(dict(check="aggregate_math",status="PASS"))
+        from preflight_wfa_campaign import exposure_masks
+        from wfa_diagnostics import primary
+        from probabilistic_baselines import HORIZONS
+        # Exercise the actual production report and its restart behavior
+        # using previously accepted synthetic predictions; no new fits.
+        fixture=DATA/"pred05_1_integrated_campaign/20261215T002142Z_f1a862e1/folds"
+        replay=root/"report_fixture";replay.mkdir()
+        replay_plan=[]
+        def synthetic_reader(f):
+            d=fixture/f["fold_id"]
+            return FoldReader(d/"features.parquet",d/"targets.parquet",f,synthetic=True)
+        for u in INTEGRATED_UNITS:
+            source=fixture/u;dest=replay/u;dest.mkdir()
+            f=pq.read_table(source/"plan.parquet").to_pylist()[0]
+            mode,k=u.rsplit("_",1);f.update(fold_id=u,mode=mode,k=int(k))
+            replay_plan.append((f,{}))
+            for name in PRODUCTION_FILES:
+                if name not in ("exposure","resources"):
+                    shutil.copyfile(source/(name+".parquet"),dest/(name+".parquet"))
+            # Resource schema is the production schema; fixture timings are
+            # irrelevant to the aggregation regression.
+            atomic_table(pa.Table.from_pylist([dict(cpu_seconds=0.,wall_seconds=0.,
+                peak_rss_bytes=0,origins=f["oos_origins"])]),dest/"resources.parquet")
+            reader=synthetic_reader(f)
+            rec=pq.read_table(dest/"receipt.parquet").to_pylist()[0]
+            # The earlier fixture did not persist IS predictions; use its
+            # accepted primary IS rows only for the all-exposure aggregate.
+            # Exposure regression here covers OOS, already validated IS/OOS
+            # exposure in readiness.
+            exp=[]
+            for h in HORIZONS:
+                pp,yy=reader.evaluate((dest/"predictions.parquet",rec["sha256"]),h)
+                for name,m in exposure_masks(yy["end_index"].to_numpy(),h,800,1050).items():
+                    exp.extend(dict(exposure=name,**r) for r in primary(
+                        pp.filter(pa.array(m)),yy.filter(pa.array(m)),h,"OOS"))
+            atomic_table(pa.Table.from_pylist(exp),dest/"exposure.parquet")
+        production_report(replay,replay_plan,digest+"|fixture",reader_factory=synthetic_reader)
+        final=replay/"consolidated"
+        manifest=sha256(final/"manifest.parquet")
+        require(pq.ParquetFile(final/"paired.parquet").metadata.num_rows==180,"Pair geometry")
+        require(pq.ParquetFile(final/"aggregate.parquet").metadata.num_rows==3240,"Aggregate geometry")
+        production_report(replay,replay_plan,digest+"|fixture",reader_factory=synthetic_reader)
+        require(sha256(final/"manifest.parquet")==manifest,"Report reentry identity")
+        checks.append(dict(check="production_report_reentry",status="PASS"))
         atomic_table(pa.Table.from_pylist(checks),root/"checks.parquet")
         status="PASS"
     except Exception as exc:
