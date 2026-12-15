@@ -288,3 +288,10 @@ O extrator pred05_descriptive.py foi executado sobre nove consolidados validados
 ## PRED-05.1-REVIEW-01 — relatório compacto publicado
 
 O relatório descritivo de PRED05_WFA_20261215_02 foi publicado com descriptive_summary.parquet. O relatório cobre os 12 consolidados físicos, enquanto a tabela compacta resume 38 registros de dimensão em nove consolidados selecionados. Total catalogado: 11.058.270.516 bytes. A publicação não interpreta valores, não ranqueia modelos, não estima significância e não constitui reprodução independente. A revisão seguinte deve separar descrição estrutural, limites de cobertura e qualquer interpretação científica, preservando a distinção entre execução relatada, inspeção local e reprodução independente.
+
+
+## PRED-05.1-REVIEW-01 — revisão científica delimitada
+
+Na sessão de continuidade com a árvore local sincronizada em 445436c, foram conferidos AGENTS.md, o cursor canônico, o contrato PREDICTIVE_PIPELINE §§0.15–0.16 e 3, o relatório compacto, o catálogo, o inventário corrigido e os Parquet integrais locais. A revisão registrada em `statistical_candles/reports/pred05_1/PRED05_WFA_20261215_02/scientific_review.md` separa evidência de cobertura, leitura metodológica e limites de interpretação.
+
+Foram confirmados estruturalmente 820 folds, cinco horizontes, as modalidades rolling e anchored_cyclic, partições IS/OOS, três referências/modelos, estratos all/moving/zero_path, tabelas de suporte e recursos, além da reconciliação integral contra o mapa MIG-01. A revisão não ranqueia modelos, não declara generalização, causalidade ou utilidade operacional e não equivale a reprodução independente. A unidade PRED-05.1-REVIEW-01 está documentalmente concluída. Próxima unidade: PRED-05.1-INTERPRET-01, condicionada ao aceite do pesquisador para congelar unidade comparativa, denominadores, partições, estratos, métricas e tratamento da sobreposição temporal. Nenhum experimento ou treinamento foi executado.
