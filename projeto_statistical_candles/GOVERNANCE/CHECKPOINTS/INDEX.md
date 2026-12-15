@@ -260,3 +260,9 @@ Início de2847b422eef791a2c77744f1172bfde59ade85. Clone d8d4f43. Sob statistical
 ## MIG-01.11 — publicação e início 01.12
 
 731afb19a6682466b394bb1a2dabaada4995b954 confirmado em HEAD, origin/main e GitHub. Executor local após correção de acesso ao manifesto via cópia de controle, backup reconferido. Comparação completa contra 9c35f5e e mapa v1. 3.390 retiradas, 44 renomeações e 62 publicações (528.995 bytes locais) com blobs exatos, somente três filtros específicos retirados. 168 arquivos no índice do projeto, 12.493 originais não rastreados esperados, pares presentes com tamanhos confirmados. Sem expurgo. Início 01.12. Descarte pendente.
+
+## MIG-01.12 — fechamento e abertura PRED-05.1-RECON-01
+
+Após a publicação b9670b9 e a proteção ebc660d, o clone local e a main remota convergiram em ebc660d. Foram validados caminhos, imports, links, relatórios e o localizador do mapa. O backup temporário SC_MIG01_w5d4au6b e diretórios auxiliares foram removidos após autorização, incluindo o manifesto temporário de controle. Mapa, referências, registros de transferência e acervo definitivo permanecem. Nenhuma execução científica ocorreu.
+
+Leitura inicial somente leitura da rodada PRED05_WFA_20261215_02: camada canônica em statistical_candles/artifacts/predictive com 8.647 arquivos e 22.155.743.346 bytes; camada histórica preservada em statistical_candles/data/predictive com 9.059 arquivos e 22.156.754.640 bytes. Ambas contêm budget_extension, identity e plan. A diferença ainda não é explicada por equivalência semântica. Foram identificados 71 manifestos no acervo canônico e 8.646 Parquet na rodada. Próxima operação: inventário por manifesto e comparação de identidade, sem remoção, treino ou interpretação.
