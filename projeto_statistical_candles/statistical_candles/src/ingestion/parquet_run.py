@@ -33,6 +33,25 @@ def sync_file(path):
         os.fsync(stream.fileno())
 
 
+def atomic_replace(source, destination, *, replace=None, sleep=None):
+    """Retry only transient Windows sharing/lock violations, bounded to 15 s.
+
+    Never delete the destination or bypass readback. Other errors propagate.
+    Injectable functions support directed regression without external locks.
+    """
+    replace = os.replace if replace is None else replace
+    sleep = time.sleep if sleep is None else sleep
+    delays = (0.05, 0.1, 0.2, 0.4, 0.8, 1.0, 2.0, 3.0, 7.0)
+    for attempt in range(len(delays)+1):
+        try:
+            replace(source, destination)
+            return
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) not in (32, 33) or attempt == len(delays):
+                raise
+            sleep(delays[attempt])
+
+
 def atomic_table(table, path, codec="zstd", level=3, batch=65536):
     path = Path(path)
     temp = path.with_name(path.name + ".tmp")
@@ -43,9 +62,11 @@ def atomic_table(table, path, codec="zstd", level=3, batch=65536):
             f'Insufficient disk space: {path}')
     pq.write_table(table, temp, **options)
     sync_file(temp)
-    restored = pq.read_table(temp)
-    require(table.equals(restored, check_metadata=True), f"Readback: {path}")
-    os.replace(temp, path)
+    # Explicit file ownership avoids relying on Arrow dataset handle lifetime.
+    with temp.open("rb") as stream:
+        restored = pq.read_table(stream, memory_map=False)
+        require(table.equals(restored, check_metadata=True), f"Readback: {path}")
+    atomic_replace(temp, path)
 
 
 MANIFEST_SCHEMA = pa.schema([
@@ -161,7 +182,7 @@ class ParquetRun:
             sync_file(temp)
             # Compare exact values, independent of physical row-group boundaries.
             self.compare_final(temp)
-            os.replace(temp, self.final)
+            atomic_replace(temp, self.final)
             self.record("__final__", self.final, sum(r["rows"] for r in self.records))
         self.verify_file(self.final, self.records[-1])
         require(pq.read_table(self.manifest).to_pylist() == self.records,
