@@ -18,6 +18,8 @@ from audit_wfa_support import counts, nanos, MINUTE
 TARGETS = DATA / "pred05_1_targets/20261214T175006Z_44159240/dataset.parquet"
 TARGET_HASH = "313b451fd48a0ef73282d877cd98de40f36a3ba3f4b38f5e6cec3dd288ae0224"
 KEYS = ["window_id", "end_index"]
+# Change only in a versioned publication following explicit campaign approval.
+MARKET_AUTHORIZED = False
 OUT = DATA / "pred05_1_reader_validation"
 VALUES = ("direction", *FLOATS, "zero_path")
 
@@ -100,6 +102,7 @@ class FoldReader:
                 "Invalid fold boundaries")
 
     def training(self, h):
+        require(self.synthetic or MARKET_AUTHORIZED, "Market training not authorized")
         a,b = self.fold["is_start"],self.fold["is_end"]
         x = select_features(self.features,a,b)
         y = eligible_targets(self._targets,x,h,a,b)
@@ -110,7 +113,7 @@ class FoldReader:
         return select_features(self.features,self.fold["oos_start"],self.fold["oos_end"])
 
     def freeze(self, predictions, path):
-        require(self.synthetic, "Market prediction persistence not authorized")
+        require(self.synthetic or MARKET_AUTHORIZED, "Market prediction persistence not authorized")
         x = self.prediction_features()
         require(all(k in predictions.column_names for k in KEYS)
                 and all(predictions[k].equals(x[k]) for k in KEYS),
@@ -128,7 +131,7 @@ class FoldReader:
         return (path,sha256(path))
 
     def evaluate(self, receipt, h):
-        require(self.synthetic, "Market evaluation not authorized")
+        require(self.synthetic or MARKET_AUTHORIZED, "Market evaluation not authorized")
         path,digest = receipt
         require(sha256(path)==digest, "Frozen prediction identity")
         predictions=pq.read_table(path)
