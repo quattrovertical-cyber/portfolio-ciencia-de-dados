@@ -230,3 +230,7 @@ Na etapa 01.12 validar o destino exato no temporário local do usuário original
 ## MIG-01.6 — suficiência documental do legado
 
 15/12/2026. Início 54ed8f8c481dcd8a154e47bb64e4ac27d945f311. N3 para o encerramento exploratório. [Síntese](../../testes_e_validacoes/SCIENTIFIC_CONCLUSIONS.md) e [reprodução](../../testes_e_validacoes/REPRODUCTION.md). Comparação estática de 2.725 blobs arquivados, nove códigos contextualizados, dez links corrigidos em 59 referências relativas simples dos quatro documentos. Sem validação de âncoras ou URLs externas. Persistem limites SC-009/010 e ausência de registros individuais de validação. Sem reexecução, movimentação ou descarte. Próxima unidade 01.7.
+
+## MIG-01.7 — mapa físico v1
+
+15/12/2026. Início 16c7cad88bfe7222d28dfbc4a7a5ab138bfbe287. [Mapa, exceções e retorno](../MIG_01_MAP.md). 12.615 arquivos locais e três documentos adicionais da main. Dois controles Parquet temporários relidos fora do clone. Revisão N2 administrativa, sem alteração científica, transferência ou mudança do índice. Publicação remota e clone ainda por reconciliar. Aceite 01.8 pendente.
