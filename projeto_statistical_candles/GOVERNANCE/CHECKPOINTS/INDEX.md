@@ -234,3 +234,7 @@ Na etapa 01.12 validar o destino exato no temporário local do usuário original
 ## MIG-01.7 — mapa físico v1
 
 15/12/2026. Início 16c7cad88bfe7222d28dfbc4a7a5ab138bfbe287. [Mapa, exceções e retorno](../MIG_01_MAP.md). 12.615 arquivos locais e três documentos adicionais da main. Dois controles Parquet temporários relidos fora do clone. Revisão N2 administrativa, sem alteração científica, transferência ou mudança do índice. Publicação remota e clone ainda por reconciliar. Aceite 01.8 pendente.
+
+## MIG-01.8 — aceite físico e início 01.9
+
+15/12/2026. Pesquisador aprovou explicitamente o [mapa v1](../MIG_01_MAP.md) apresentado em 880a2b8. SHA-256 do mapa, referências e manifesto temporário reconferidos. Início da proteção e revisão LFS. Aceite restrito ao conjunto aprovado. Reconciliar alterações materiais antes de avançar.
