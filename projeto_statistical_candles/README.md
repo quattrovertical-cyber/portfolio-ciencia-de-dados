@@ -30,12 +30,17 @@ Ver [contrato científico ilustrado — §0.15](PREDICTIVE_PIPELINE.md#015-contr
 | PRED-05.1 — leitor causal | Fixture e metadados PASS; integração de campanha pendente |
 | PRED-05.1 — referências | PASS 60/60, sintético |
 | PRED-05.1 — rede 50→16→110 | PASS 11/11, sintético; 2686 parâmetros |
-| PRED-05.1 — benchmark de aprendizagem | Próxima unidade; sem mercado |
+| PRED-05.1 — benchmark de aprendizagem | Serial/paralelo aceitos no escopo sintético; seis workers BLAS 1 |
+| PRED-05.1 — integração e recuperação | PASS 8/8 e 6/6; retomada externa 2/4/0, referência serial equivalente |
+| PRED-05.1 — pré-flight da campanha | 820 folds, PASS por metadados; projeção de parede 8,48 h |
+| PRED-05.1 — núcleo produtivo e diagnósticos | Pendente; treinamento de mercado bloqueado |
 | PRED-05 — WFA/WFO | Pendente |
 
 A rede anterior previa probabilidades de baixa/neutro/alta e quantis Q10/Q50/Q90 por horizonte. Treino real PRED-04R aceito operacionalmente por relatório e identidades (§0.14): loss 0,685081→0,450338, 46499 previsões janela/h. Diagnóstico: neural acurácia h240 59,21%, mas log loss inferior às referências em qualidade em todos h; amplitude pinball melhor que empírico 5/5, Ridge menor MAE 5/5. Calibração insuficiente e 517 inversões inter-horizonte. Evidência preliminar, sem generalização, persistência ou causalidade demonstradas. Validação principal futura: rolling e anchored cíclico inicialmente, cluster posterior conforme adaptação de Korotky, com métricas probabilísticas e calibração IS/OOS. Eventual refinamento de sinal separado; não há estratégia financeira nem alegação de rentabilidade.
 
 WFA aprovada: rolling fixo mensal/semanal e incremental cíclico até três meses com reinício, motivados por hipótese de assimilação de informação econômica, CPU padrão e GPU opcional selecionável. Fonte ampliada 2019–2026 aceita: 2.800.304 barras M1 e 2.758.655 janelas M15×58, 50 features originais; 190 janelas com momentos indefinidos esperados, preservadas no dataset bruto e inelegíveis para modelos que exigem X finito, sem imputação. [Base M1](statistical_candles/data/predictive/pred05_1_ingestion/20261213T232726Z_f3614e4a/dataset.parquet) e [features M15](statistical_candles/data/predictive/pred05_1_features/20261213T234806Z_d237edf8/dataset.parquet). Aceite operacional, não evidência de previsão. Ver §§3.2.1–3.2.8; protocolo aprovado em §3; 410 folds de calendário por modalidade materializados e aceitos (não previsões); auditoria de suporte aceita (820 folds, 8200 registros, zero vazios).
+
+A campanha planejada contém 820 ajustes neurais de 100 épocas (410 por modalidade), 33.129.938 participações IS na união dos horizontes e 5.457.232 emissões OOS acumuladas entre modalidades. Pré-flight: projeção serial 26,88 h, seis workers 8,48 h, previsões estimadas 10,62 GB; 456 folds fora da faixa do benchmark, CPU agregada e orçamento total de disco ainda não verificados. Os testes de integração e recuperação utilizaram fixtures, não resultados de mercado; recuperação externa controlada não comprova resistência a perda de energia. O treinamento real do contrato atual não foi iniciado. Próxima ação exclusivamente no cursor.
 
 ## Organização e continuidade
 
