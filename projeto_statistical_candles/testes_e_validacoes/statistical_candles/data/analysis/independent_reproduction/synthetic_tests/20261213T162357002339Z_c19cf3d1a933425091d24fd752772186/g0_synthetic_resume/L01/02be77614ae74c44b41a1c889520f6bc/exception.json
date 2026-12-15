@@ -1,7 +1,0 @@
-{
-  "error": "simulated interruption",
-  "error_type": "RuntimeError",
-  "finished_utc": "2026-12-13T16:23:57.118021+00:00",
-  "status": "FAIL",
-  "traceback": "Traceback (most recent call last):\n  File \"c:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_persistence.py\", line 166, in run_next\n    results = [evaluate(plan, rep) for rep, plan in plans]\n               ~~~~~~~~^^^^^^^^^^^\n  File \"c:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_synthetic_tests.py\", line 193, in interrupted\n    raise RuntimeError(\"simulated interruption\")\nRuntimeError: simulated interruption\n"
-}

@@ -1,7 +1,0 @@
-{
-  "error": "Resource precheck: RAM/commit headroom",
-  "error_type": "ValueError",
-  "finished_utc": "2026-12-13T18:40:01.658557+00:00",
-  "status": "FAIL",
-  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_production_ledger.py\", line 145, in run_next\n    result=compare(lot,[evaluate(plan,rep) for rep,plan in plans],record)\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_final_driver.py\", line 87, in compare\n    require(ok,f\"Resource precheck: {reason}\")\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_benchmark_inputs.py\", line 25, in require\n    raise ValueError(message)\nValueError: Resource precheck: RAM/commit headroom\n"
-}

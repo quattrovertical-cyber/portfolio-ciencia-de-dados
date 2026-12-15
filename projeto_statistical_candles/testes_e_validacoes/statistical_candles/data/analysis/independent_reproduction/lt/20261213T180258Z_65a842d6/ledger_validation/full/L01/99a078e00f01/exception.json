@@ -1,7 +1,0 @@
-{
-  "error": "Controlled fixture interruption",
-  "error_type": "ValueError",
-  "finished_utc": "2026-12-13T18:02:58.883198+00:00",
-  "status": "FAIL",
-  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_production_ledger.py\", line 143, in run_next\n    result=compare(lot,[evaluate(plan,rep) for rep,plan in plans],record)\n  File \"C:\\Users\\mathe\\Documents\\facul-ciencia-de-dados\\portfolio-ciencia-de-dados\\projeto_statistical_candles\\statistical_candles\\src\\analysis\\sc013_validate_ledger.py\", line 69, in interrupted\n    raise ValueError(\"Controlled fixture interruption\")\nValueError: Controlled fixture interruption\n"
-}
