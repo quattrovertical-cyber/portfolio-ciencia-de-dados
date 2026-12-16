@@ -1,7 +1,5 @@
 # Projeto ML Regimes
 
-# Projeto ML Regimes
-
 > Investigação reproduzível da capacidade preditiva multihorizonte do US500, com validação cronológica e comparação probabilística entre modelos de referência e uma FanMLP.
 
 ## Objetivo do projeto
