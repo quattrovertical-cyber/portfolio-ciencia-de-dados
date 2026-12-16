@@ -2,6 +2,12 @@
 
 > Reconstrução objetiva e reproduzível de um problema preditivo multihorizonte para US500, com validação cronológica e comparação probabilística entre modelos de referência e uma FanMLP.
 
+## Objetivo
+
+Construir e avaliar um sistema de machine learning que, a partir do comportamento recente do índice americano S&P 500, estime **como o mercado poderá se comportar nos próximos minutos ou horas**. Em termos práticos, o projeto verifica se informações de preço, horário e atividade de negociação ajudam a antecipar direção, magnitude e variação futura do ativo — sempre em dados ainda não vistos pelo modelo.
+
+O foco é a qualidade e a confiabilidade da previsão, não a criação de recomendações de compra e venda.
+
 ## Estado do projeto
 
 **Em especificação — nenhuma implementação do pipeline foi iniciada.**
