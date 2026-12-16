@@ -16,6 +16,7 @@ from pathlib import Path
 import sys
 
 from ml_regimes.bootstrap import BootstrapError, initialize_investigation_run
+from ml_regimes.ingestion import InputContractError, ingest_mt5_csv
 
 
 def main() -> int:
@@ -24,11 +25,14 @@ def main() -> int:
     subcommands = parser.add_subparsers(dest="command", required=True)
     run_parser = subcommands.add_parser("run", help="initialize one investigation run")
     run_parser.add_argument("--config", required=True, type=Path, help="path to investigation TOML")
+    ingest_parser = subcommands.add_parser("ingest", help="validate one MT5-compatible local input")
+    ingest_parser.add_argument("--input", required=True, type=Path, help="path to local MT5 CSV")
+    ingest_parser.add_argument("--origin", required=True, help="human-readable local input origin")
     arguments = parser.parse_args()
 
     try:
-        result = initialize_investigation_run(arguments.config)
-    except BootstrapError as error:
+        result = initialize_investigation_run(arguments.config) if arguments.command == "run" else ingest_mt5_csv(arguments.input, arguments.origin)
+    except (BootstrapError, InputContractError) as error:
         print(json.dumps({"status": "rejected", "reason": str(error)}), file=sys.stderr)
         return 2
 
