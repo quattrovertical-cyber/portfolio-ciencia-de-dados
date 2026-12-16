@@ -19,7 +19,7 @@ Em vez de responder apenas se o preço vai subir ou cair, o projeto investiga se
 
 Para responder a essa pergunta, o projeto utiliza informações de preço, contexto temporal e *tick volume*, comparando modelos de referência empíricos e estatísticos, um modelo de gradient boosting e uma rede neural FanMLP.
 
-A avaliação é realizada em períodos posteriores aos utilizados no treinamento, por meio da **Walk-Forward Analysis (WFA)**, respeitando a ordem cronológica dos dados.
+A avaliação é realizada em períodos posteriores aos utilizados no treinamento, por meio da [**Walk-Forward Analysis (WFA)**](https://medium.com/devtrader/o-guia-definitivo-do-walk-forward-analysis-wfa-e755c2c33542), respeitando a ordem cronológica dos dados.
 
 O objetivo é determinar **quais características do mercado apresentam capacidade preditiva, em quais horizontes, com qual grau de incerteza e se modelos mais complexos oferecem ganhos sobre referências mais simples**.
 
