@@ -11,6 +11,10 @@ import tomllib
 from typing import Any
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+LOCAL_ARTIFACT_ROOT = PROJECT_ROOT / "artifacts"
+
+
 class BootstrapError(ValueError):
     """Raised when a bootstrap configuration cannot declare a valid run."""
 
@@ -78,8 +82,8 @@ def _read_config(config_path: Path) -> RunConfig:
         raise BootstrapError("Run name must contain only letters, digits, hyphens and underscores")
 
     resolved_artifact_root = (resolved_config_path.parent / artifact_root).resolve()
-    if resolved_artifact_root.name != "artifacts":
-        raise BootstrapError("artifact_root must name a local artifacts directory")
+    if resolved_artifact_root != LOCAL_ARTIFACT_ROOT:
+        raise BootstrapError(f"artifact_root must be the local ignored directory: {LOCAL_ARTIFACT_ROOT}")
 
     return RunConfig(
         name=name,

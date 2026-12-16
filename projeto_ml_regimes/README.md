@@ -29,9 +29,9 @@ O projeto não produz recomendações de compra e venda, não executa operaçõe
 
 ## Estado do projeto
 
-**Em especificação — nenhuma implementação do pipeline foi iniciada.**
+**Bootstrap concluído; a vertical preditiva ainda está em especificação.**
 
-A primeira entrega é a [Spec A1](specs/A1-vertical-slice.md), publicada como [GitHub Issue #1](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/issues/1). Ela define uma vertical pequena, funcional e verificável de ponta a ponta. Resultados de mercado, previsões, pesos e conclusões preditivas ainda não existem neste repositório.
+A primeira entrega é a [Spec A1](specs/A1-vertical-slice.md), publicada como [GitHub Issue #1](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/issues/1). O bootstrap de uma investigation run já é executável; ingestão de mercado, geração de dataset, treino, WFA e relatório ainda não foram implementados. Resultados de mercado, previsões, pesos e conclusões preditivas não existem neste repositório.
 
 ## O problema
 
