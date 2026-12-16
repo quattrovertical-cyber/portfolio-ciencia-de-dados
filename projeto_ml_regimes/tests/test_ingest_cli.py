@@ -27,9 +27,11 @@ class IngestCliTests(unittest.TestCase):
             result = json.loads(completed.stdout)
             self.assertEqual(result["status"], "accepted")
             self.assertEqual(result["market_data"]["timestamp_timezone"], "UTC")
-            self.assertEqual(result["market_data"]["gap_count"], 1)
+            self.assertEqual(len(result["market_data"]["gaps"]), 1)
+            self.assertEqual(result["market_data"]["bars"][0]["timestamp"], "2026-01-04T22:00:00+00:00")
+            self.assertEqual(result["market_data"]["bars"][0]["tick_volume"], 10)
             self.assertEqual(result["input_identity"]["row_count"], 2)
-            self.assertEqual(result["input_identity"]["adapter"], "mt5-csv")
+            self.assertEqual(result["input_identity"]["adapter"], "tickmill-mt5-csv")
 
     def test_ingest_rejects_unordered_bars(self) -> None:
         """Bars out of chronological order are rejected at the contract seam."""
