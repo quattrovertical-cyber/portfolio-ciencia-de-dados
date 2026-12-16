@@ -2,7 +2,9 @@
 name = "projeto-ml-regimes"
 version = "0.1.0"
 requires-python = ">=3.12.13"
-dependencies = []
+dependencies = [
+    "scikit-learn>=1.10.0",
+]
 
 [project.scripts]
 projeto-ml-regimes = "ml_regimes.cli:main"
