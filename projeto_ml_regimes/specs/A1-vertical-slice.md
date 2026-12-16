@@ -101,4 +101,4 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 - Esta spec respeita os ADRs 0001 a 0008 e o vocabulário do glossário do projeto.
 - A primeira amostra real MT5 pode ser usada localmente como demonstração manual, mas não integra a fixture versionada nem serve como comparação histórica.
 - Ao encerrar A1, aplica-se o marco de continuidade: correções técnicas podem repetir A1; qualquer expansão metodológica exige nova spec numerada com hipótese e critério de encerramento.
-- A publicação em issue tracker com o rótulo `ready-for-agent` está pendente de configuração do rastreador e do vocabulário de triagem.
+- A spec está publicada como GitHub Issue #1 com o rótulo `ready-for-agent`.
