@@ -24,7 +24,8 @@ class RunConfig:
     """The minimal, versioned declaration needed to start an investigation run."""
 
     name: str
-    fixture_path: Path
+    input_path: Path
+    origin: str
     artifact_root: Path
     config_path: Path
 
@@ -33,23 +34,21 @@ def initialize_investigation_run(config_path: Path) -> dict[str, Any]:
     """Read one TOML declaration and persist its observable local run record."""
     config = _read_config(config_path)
     config_bytes = config.config_path.read_bytes()
-    fixture_bytes = _read_fixture(config.fixture_path)
-    fixture_sha256 = _sha256(fixture_bytes)
-    input_identity = _read_fixture_identity(config.fixture_path, fixture_bytes)
-    input_identity["sha256"] = fixture_sha256
-    run_id = _run_id(config.name, config_bytes, fixture_bytes)
+    from ml_regimes.ingestion import ingest_mt5_csv
+    input_record = ingest_mt5_csv(config.input_path, config.origin)
+    run_id = _run_id(config.name, config_bytes, input_record["input_identity"]["sha256"].encode())
     record_path = config.artifact_root / run_id / "run.json"
 
     result: dict[str, Any] = {
         "status": "initialized",
         "run_id": run_id,
         "run_name": config.name,
-        "fixture_sha256": fixture_sha256,
-        "input_identity": input_identity,
+        "input_identity": input_record["input_identity"],
+        "market_data": input_record["market_data"],
         "artifact": {
             "record_path": str(record_path),
             "config_sha256": _sha256(config_bytes),
-            "fixture_sha256": fixture_sha256,
+            "input_record_path": input_record["artifact"]["record_path"],
         },
     }
     record_path.parent.mkdir(parents=True, exist_ok=True)
@@ -70,13 +69,14 @@ def _read_config(config_path: Path) -> RunConfig:
         content = tomllib.loads(resolved_config_path.read_text(encoding="utf-8"))
         run = content["run"]
         name = run["name"]
-        fixture_path = run["fixture_path"]
+        input_path = run["input_path"]
+        origin = run["origin"]
         artifact_root = run["artifact_root"]
     except (KeyError, TypeError, tomllib.TOMLDecodeError) as error:
-        raise BootstrapError("Configuration must declare [run] name, fixture_path and artifact_root") from error
+        raise BootstrapError("Configuration must declare [run] name, input_path, origin and artifact_root") from error
 
-    if not all(isinstance(value, str) and value for value in (name, fixture_path, artifact_root)):
-        raise BootstrapError("Run name, fixture_path and artifact_root must be non-empty strings")
+    if not all(isinstance(value, str) and value for value in (name, input_path, origin, artifact_root)):
+        raise BootstrapError("Run name, input_path, origin and artifact_root must be non-empty strings")
 
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name):
         raise BootstrapError("Run name must contain only letters, digits, hyphens and underscores")
@@ -87,34 +87,13 @@ def _read_config(config_path: Path) -> RunConfig:
 
     return RunConfig(
         name=name,
-        fixture_path=(resolved_config_path.parent / fixture_path).resolve(),
+        input_path=(resolved_config_path.parent / input_path).resolve(),
+        origin=origin,
         artifact_root=resolved_artifact_root,
         config_path=resolved_config_path,
     )
 
 
-def _read_fixture(fixture_path: Path) -> bytes:
-    """Confirm that the declared synthetic fixture exists before recording the run."""
-    if not fixture_path.is_file():
-        raise BootstrapError(f"Fixture file does not exist: {fixture_path}")
-    return fixture_path.read_bytes()
-
-
-def _read_fixture_identity(fixture_path: Path, fixture_bytes: bytes) -> dict[str, Any]:
-    """Read the minimal input identity that accompanies the synthetic fixture."""
-    try:
-        identity = json.loads(fixture_bytes)["input_identity"]
-    except (json.JSONDecodeError, KeyError, TypeError) as error:
-        raise BootstrapError(f"Fixture must declare input_identity: {fixture_path}") from error
-
-    required_text_fields = ("origin", "adapter", "interval", "schema")
-    if not isinstance(identity, dict) or any(
-        not isinstance(identity.get(field), str) or not identity[field] for field in required_text_fields
-    ):
-        raise BootstrapError("Fixture input_identity requires non-empty origin, adapter, interval and schema")
-    if not isinstance(identity.get("row_count"), int) or isinstance(identity["row_count"], bool):
-        raise BootstrapError("Fixture input_identity requires an integer row_count")
-    return dict(identity)
 
 
 def _run_id(name: str, config_bytes: bytes, fixture_bytes: bytes) -> str:

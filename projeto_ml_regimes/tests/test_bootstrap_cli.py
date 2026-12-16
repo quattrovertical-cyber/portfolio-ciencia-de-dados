@@ -36,9 +36,9 @@ class BootstrapCliTests(unittest.TestCase):
         result = json.loads(completed.stdout)
         self.assertEqual(result["status"], "initialized")
         self.assertEqual(result["run_name"], "synthetic-bootstrap")
-        self.assertEqual(result["fixture_sha256"], result["artifact"]["fixture_sha256"])
-        self.assertEqual(result["input_identity"]["row_count"], 0)
-        self.assertEqual(result["input_identity"]["sha256"], result["fixture_sha256"])
+        self.assertEqual(result["input_identity"]["row_count"], 2)
+        self.assertEqual(result["input_identity"]["adapter"], "tickmill-mt5-csv")
+        self.assertEqual(len(result["market_data"]["bars"]), 2)
 
         record_path = Path(result["artifact"]["record_path"])
         self.assertTrue(record_path.is_file())
