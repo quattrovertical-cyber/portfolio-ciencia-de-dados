@@ -28,10 +28,11 @@ def ingest_mt5_csv(input_path: Path, origin: str, time_policy: str = "tickmill-m
         raise InputContractError("input must be a file and origin must be non-empty")
     raw_bytes = resolved_path.read_bytes()
     try:
-        rows = list(csv.DictReader(raw_bytes.decode("utf-8-sig").splitlines()))
+        reader = csv.DictReader(raw_bytes.decode("utf-8-sig").splitlines(), restkey="__extra__")
+        rows = list(reader)
     except UnicodeDecodeError as error:
         raise InputContractError("input must be UTF-8 CSV") from error
-    if not rows or tuple(rows[0]) != REQUIRED_COLUMNS:
+    if not rows or tuple(reader.fieldnames or ()) != REQUIRED_COLUMNS or any(row.get("__extra__") for row in rows):
         raise InputContractError("input must use the MT5 CSV schema with required OHLC and metadata columns")
 
     bars = [_validate_row(row, index, time_policy) for index, row in enumerate(rows, start=2)]

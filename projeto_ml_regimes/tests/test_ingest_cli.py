@@ -42,6 +42,14 @@ class IngestCliTests(unittest.TestCase):
             self.assertEqual(completed.returncode, 2)
             self.assertIn("strictly ordered", json.loads(completed.stderr)["reason"])
 
+    def test_ingest_uses_tickmill_dst_offset_after_march_transition(self) -> None:
+        """Tickmill server time uses GMT+3 after the documented March transition."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "dst.csv"
+            self._write_rows(path, [("2026.03.09", "00:00", "100", "102", "99", "101", "10", "0", "2")])
+            result = json.loads(self._ingest(path).stdout)
+            self.assertEqual(result["market_data"]["bars"][0]["timestamp"], "2026-03-08T21:00:00+00:00")
+
     def _ingest(self, path: Path) -> subprocess.CompletedProcess[str]:
         return subprocess.run(["uv", "run", "projeto-ml-regimes", "ingest", "--input", str(path), "--origin", "test fixture"], cwd=PROJECT_ROOT, check=False, capture_output=True, text=True)
 
