@@ -1,7 +1,7 @@
 # Spec A1 — Vertical slice preditivo verificável
 
-**Versão:** 0.2.2  
-**Commit de referência:** `7f625bd`  
+**Versão:** 0.2.3  
+**Commit de referência:** `f2ec24a`  
 **Estado:** Aberta  
 **Revisão:** a versão e o commit de referência serão atualizados somente quando uma tarefa aceita entrar em commit Git.
 
