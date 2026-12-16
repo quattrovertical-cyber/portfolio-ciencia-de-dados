@@ -49,6 +49,9 @@ class WfaCliTests(unittest.TestCase):
             self.assertTrue(all(prediction["origin"] == fold["cutoff"] and prediction["status"] == "frozen" for prediction in fold["predictions"]))
             linear_predictions = [prediction for prediction in fold["predictions"] if prediction["model"] == "linear"]
             self.assertTrue(all(prediction["calibration_latest_target_end"] <= fold["cutoff"] for prediction in linear_predictions))
+            self.assertEqual({association["horizon"] for association in fold["target_associations"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})
+            self.assertTrue(all(association["status"] == "realized_after_freeze" for association in fold["target_associations"]))
+            self.assertEqual(fold["rejections"], [])
 
     def test_anchored_cycle_uses_observed_21_42_and_63_date_windows(self) -> None:
         """Anchored WFA grows only through its declared observed-date cycle."""
@@ -75,11 +78,39 @@ class WfaCliTests(unittest.TestCase):
             self.assertEqual([fold["is"]["trading_date_count"] for fold in result["folds"]], [21, 42, 63])
             self.assertTrue(all(fold["oos"]["trading_date_count"] == 5 for fold in result["folds"]))
 
-    def _write_synthetic_market(self, path: Path, trading_dates: int) -> None:
+    def test_wfa_exposes_missing_w1_support_as_a_rejection(self) -> None:
+        """A gap inside an OOS target path is visible instead of silently omitted."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            csv_path = root / "synthetic-market.csv"
+            self._write_synthetic_market(csv_path, trading_dates=31, skipped_minutes={21 * 24 * 60 + 12 * 60})
+            config_path = root / "wfa.toml"
+            config_path.write_text(
+                f'''[run]\ninput_path = "{csv_path.as_posix()}"\norigin = "synthetic WFA fixture"\n\n[wfa]\ngeometry = "rolling"\n''',
+                encoding="utf-8",
+            )
+            completed = subprocess.run(
+                ["uv", "run", "projeto-ml-regimes", "wfa", "--config", str(config_path)],
+                cwd=PROJECT_ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            first_fold = json.loads(completed.stdout)["folds"][0]
+            rejected = {item["horizon"]: item["reason"] for item in first_fold["rejections"]}
+            self.assertEqual(rejected["D1"], "missing_or_gap_support")
+            self.assertEqual(rejected["W1"], "missing_or_gap_support")
+
+    def _write_synthetic_market(self, path: Path, trading_dates: int, skipped_minutes: set[int] | None = None) -> None:
         """Write continuous M1 prices with changing directions for WFA-only tests."""
         start = datetime(2026, 4, 6, 3, 0)
         rows = []
+        skipped_minutes = skipped_minutes or set()
         for minute in range(trading_dates * 24 * 60):
+            if minute in skipped_minutes:
+                continue
             point = start + timedelta(minutes=minute)
             phase = minute % 60
             close = 100 + (phase if phase <= 30 else 60 - phase)

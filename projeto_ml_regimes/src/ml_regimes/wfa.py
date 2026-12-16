@@ -112,17 +112,34 @@ def _run_fold(bars: list[dict[str, Any]], dates: list[date], fold: dict[str, lis
     last_by_date = {_bar_date(bar): bar for bar in bars}
     training = {name: _training_samples(bars, by_time, positions, last_by_date, dates, fold["is"], cutoff, name) for name in HORIZON_NAMES}
     predictions: list[dict[str, Any]] = []
+    supported_endpoints: dict[str, datetime] = {}
+    rejections: list[dict[str, str]] = []
     for horizon, samples in training.items():
         if not samples:
+            rejections.append({"horizon": horizon, "reason": "no_realized_is_targets"})
             continue
-        target = _target_from_origin(cutoff, cutoff_bar["close"], bars, by_time, positions, last_by_date, dates, horizon)
-        if target is None:
+        endpoint = _supported_endpoint(cutoff, by_time, positions, last_by_date, dates, horizon)
+        if endpoint is None:
+            rejections.append({"horizon": horizon, "reason": "missing_or_gap_support"})
             continue
-        target["feature"] = cutoff_bar["close"]
-        predictions.extend(_frozen_predictions(horizon, cutoff, samples, target))
+        if endpoint.date() > fold["oos"][-1]:
+            rejections.append({"horizon": horizon, "reason": "outside_oos"})
+            continue
+        supported_endpoints[horizon] = endpoint
+        predictions.extend(_frozen_predictions(horizon, cutoff, samples, endpoint, cutoff_bar["close"]))
 
     if not predictions:
         raise WfaError("fold has no supported horizon with realized IS targets and OOS support")
+    associations = _associate_realized_targets(
+        cutoff,
+        cutoff_bar["close"],
+        bars,
+        by_time,
+        positions,
+        last_by_date,
+        dates,
+        supported_endpoints,
+    )
     latest_target_end = max(sample["target_end"] for samples in training.values() for sample in samples)
     return {
         "cutoff": cutoff.isoformat(),
@@ -130,6 +147,8 @@ def _run_fold(bars: list[dict[str, Any]], dates: list[date], fold: dict[str, lis
         "oos": {"start": fold["oos"][0].isoformat(), "end": fold["oos"][-1].isoformat(), "trading_date_count": len(fold["oos"])},
         "training": {"latest_target_end": latest_target_end, "sample_count_by_horizon": {name: len(samples) for name, samples in training.items()}},
         "predictions": predictions,
+        "target_associations": associations,
+        "rejections": rejections,
     }
 
 
@@ -166,38 +185,44 @@ def _target_from_origin(
     horizon: str,
 ) -> dict[str, Any] | None:
     """Build one supported signed-displacement and direction target without crossing a gap."""
-    end = _target_end(origin, by_time, last_by_date, dates, horizon)
+    end = _supported_endpoint(origin, by_time, positions, last_by_date, dates, horizon)
     if end is None:
         return None
     origin_index = positions[origin.isoformat()]
     end_index = positions[end.isoformat()]
-    expected_minutes = int((end - origin).total_seconds() / 60)
-    if end_index - origin_index != expected_minutes:
-        return None
     displacement = bars[end_index]["close"] - base
     return {"target_end": end.isoformat(), "direction": (displacement > 0) - (displacement < 0), "signed_displacement": displacement}
 
 
-def _target_end(
+def _supported_endpoint(
     origin: datetime,
     by_time: dict[str, dict[str, Any]],
+    positions: dict[str, int],
     last_by_date: dict[date, dict[str, Any]],
     dates: list[date],
     horizon: str,
 ) -> datetime | None:
-    """Resolve an intraday or observed-trading-date endpoint from one origin."""
+    """Resolve endpoint support without reading the future target value."""
     if horizon in HORIZONS:
         candidate = origin + HORIZONS[horizon]
-        return candidate if candidate.isoformat() in by_time else None
-    future_dates = [observed for observed in dates if observed > origin.date()]
-    position = 0 if horizon == "D1" else 4
-    if len(future_dates) <= position:
+        end = candidate if candidate.isoformat() in by_time else None
+    else:
+        future_dates = [observed for observed in dates if observed > origin.date()]
+        position = 0 if horizon == "D1" else 4
+        end = datetime.fromisoformat(last_by_date[future_dates[position]]["timestamp"]) if len(future_dates) > position else None
+    if end is None:
         return None
-    selected = future_dates[position]
-    return datetime.fromisoformat(last_by_date[selected]["timestamp"])
+    expected_minutes = int((end - origin).total_seconds() / 60)
+    return end if positions[end.isoformat()] - positions[origin.isoformat()] == expected_minutes else None
 
 
-def _frozen_predictions(horizon: str, cutoff: datetime, samples: list[dict[str, Any]], target: dict[str, Any]) -> list[dict[str, Any]]:
+def _frozen_predictions(
+    horizon: str,
+    cutoff: datetime,
+    samples: list[dict[str, Any]],
+    endpoint: datetime,
+    feature: float,
+) -> list[dict[str, Any]]:
     """Fit empirical and regularized-linear references on IS-only samples, then freeze forecasts."""
     split = max(1, int(len(samples) * 0.8))
     fit_samples = samples[:split]
@@ -206,11 +231,38 @@ def _frozen_predictions(horizon: str, cutoff: datetime, samples: list[dict[str, 
     linear = _linear_prediction(
         fit_samples,
         calibration_samples,
-        target["feature"],
+        feature,
     )
-    base = {"origin": cutoff.isoformat(), "horizon": horizon, "status": "frozen", "target_end": target["target_end"]}
+    base = {"origin": cutoff.isoformat(), "horizon": horizon, "status": "frozen", "target_end": endpoint.isoformat()}
     calibration_end = calibration_samples[-1]["target_end"] if calibration_samples else fit_samples[-1]["target_end"]
     return [{**base, "model": "empirical", **empirical}, {**base, "model": "linear", "calibration_latest_target_end": calibration_end, **linear}]
+
+
+def _associate_realized_targets(
+    cutoff: datetime,
+    base: float,
+    bars: list[dict[str, Any]],
+    by_time: dict[str, dict[str, Any]],
+    positions: dict[str, int],
+    last_by_date: dict[date, dict[str, Any]],
+    dates: list[date],
+    supported_endpoints: dict[str, datetime],
+) -> list[dict[str, Any]]:
+    """Associate OOS labels only after every forecast record has been frozen."""
+    associations: list[dict[str, Any]] = []
+    for horizon in supported_endpoints:
+        target = _target_from_origin(cutoff, base, bars, by_time, positions, last_by_date, dates, horizon)
+        if target is None:
+            raise WfaError("supported OOS endpoint became unavailable before target association")
+        associations.append(
+            {
+                "origin": cutoff.isoformat(),
+                "horizon": horizon,
+                "status": "realized_after_freeze",
+                **target,
+            }
+        )
+    return associations
 
 
 def _empirical_prediction(samples: list[dict[str, Any]]) -> dict[str, Any]:
