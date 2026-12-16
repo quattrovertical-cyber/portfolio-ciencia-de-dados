@@ -23,7 +23,7 @@ class DatasetCliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); csv_path = root / "market.csv"; self._write_market(csv_path)
             config = root / "dataset.toml"
-            config.write_text(f'''[run]\ninput_path = "{csv_path.as_posix()}"\norigin = "dataset test"\n\n[fold]\ncutoff = "2026-01-05T00:00:00+00:00"\n''', encoding="utf-8")
+            config.write_text(f'''[run]\ninput_path = "{csv_path.as_posix()}"\norigin = "dataset test"\n\n[fold]\nis_start = "2026-01-04T00:00:00+00:00"\ncutoff = "2026-01-05T00:00:00+00:00"\noos_end = "2026-01-12T00:00:00+00:00"\n''', encoding="utf-8")
             completed = subprocess.run(["uv", "run", "projeto-ml-regimes", "dataset", "--config", str(config)], cwd=PROJECT_ROOT, capture_output=True, text=True, check=False)
             self.assertEqual(completed.returncode, 0, completed.stderr)
             result = json.loads(completed.stdout)
@@ -33,11 +33,8 @@ class DatasetCliTests(unittest.TestCase):
 
     def _write_market(self, path: Path) -> None:
         rows=[]; start=datetime(2026,1,5,2,0)
-        for minute in range(241):
+        for minute in range(5 * 24 * 60 + 1):
             point=start+timedelta(minutes=minute); price=100+minute
-            rows.append((point.strftime("%Y.%m.%d"),point.strftime("%H:%M"),price,price+1,price-1,price,1,0,1))
-        for day in range(1,6):
-            point=start+timedelta(days=day); price=400+day
             rows.append((point.strftime("%Y.%m.%d"),point.strftime("%H:%M"),price,price+1,price-1,price,1,0,1))
         with path.open("w", newline="", encoding="utf-8") as file:
             writer=csv.writer(file); writer.writerow(HEADERS); writer.writerows(rows)
