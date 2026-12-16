@@ -1,4 +1,11 @@
 {
   "fixture": "synthetic-bootstrap",
+  "input_identity": {
+    "origin": "versioned synthetic fixture",
+    "adapter": "synthetic-bootstrap",
+    "interval": "not_applicable",
+    "schema": "bootstrap-fixture/v1",
+    "row_count": 0
+  },
   "purpose": "verify the investigation-run bootstrap without market data"
 }
