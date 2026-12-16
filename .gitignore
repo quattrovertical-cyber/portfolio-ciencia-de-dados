@@ -16,3 +16,7 @@ __pycache__/
 *.feather
 *.pkl
 *.joblib
+
+## Local-only technical legacy
+/projeto_statistical_candles/
+/artigos/engenharia_de_contexto_e_harness_statistical_candles.md
