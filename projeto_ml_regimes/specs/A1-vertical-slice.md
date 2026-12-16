@@ -1,6 +1,6 @@
 # Spec A1 — Vertical slice preditivo verificável
 
-**Versão:** 0.1.0  
+**Versão:** 0.2.0  
 **Commit de referência:** `b188d0e56e66e9b62e7874e89545e34246be26f6`  
 **Estado:** Aberta  
 **Revisão:** a versão e o commit de referência serão atualizados somente quando uma tarefa aceita entrar em commit Git.
@@ -36,15 +36,15 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 - Configurações de investigation run são TOML versionados. Dados, datasets, pesos, previsões e logs integrais pertencem à área local ignorada; código, specs, testes e relatórios compactos são versionados.
 - O primeiro adaptador aceita as colunas tabulares MT5 de data, hora, OHLC, tick volume, volume e spread. Ele normaliza timestamps para UTC, preserva volume e spread como metadados e exige OHLC ordenado.
 - US500 é o identificador canônico; o símbolo do provedor pertence à configuração do adaptador.
-- A entrada é uma **observation window** de 15 barras M1 consecutivas. Os horizontes são 5, 15, 30, 60 e 240 barras.
+- A IS completa de cada fold WFA é o universo de treino e contexto histórico permitido. A previsão é emitida uma vez no corte do fold para os horizons 15m, 30m, 1h, 4h, D1 e W1; D1 equivale ao próximo trading date e W1 aos próximos cinco trading dates observados.
 - O dataset preserva os targets de direção, deslocamento assinado, amplitude, excursões superior/inferior e eficiência direcional. Mantém a semântica explícita de `zero_path` quando aplicável.
 - O vetor de features suporta quatro variantes fixas para ablação: base 50; base mais **relative tick-volume feature** (51); base mais **temporal context block** (56); e ambas (57).
-- A feature de volume é `log1p` do tick volume acumulado da própria observation window. Não usa referência multidiária; sua escala é ajustada somente no IS pelo transformador do modelo.
+- A feature de volume é calculada exclusivamente com informação disponível na IS; sua escala é ajustada somente no IS pelo transformador do modelo.
 - Uma **feature-valid observation** requer vetor finito. Gaps ou valores que inviabilizem o suporte de uma observação produzem rejeição explícita com motivo; a execução falha somente por violação do contrato ou ausência total de observações válidas.
 - A suíte de **reference models** é: distribuição empírica incondicional; logística multinomial L2 para direção e Ridge para targets contínuos, ambos com calibração cronológica apropriada; e Histogram Gradient Boosting probabilístico/de localização com calibração cronológica de resíduos. ARIMA, GARCH, conformal, florestas e ensembles não pertencem à A1.
 - A FanMLP preserva a saída multitarefa de 110 componentes, camada oculta de 16 unidades e varia apenas a largura de entrada conforme a ablação. Ela e todas as referências são treinadas novamente por fold.
-- A WFA é validação posterior ao treino funcional. Ela usa **trading dates**: datas civis UTC com pelo menos uma barra. Rolling usa 21 datas IS e 5 datas OOS; anchored cíclico usa 21, 42 e 63 datas IS, com reinício após 63. Fins de semana e datas sem dados não contam; não se reconstrói sessão do broker nem se exige cobertura intradiária fixa.
-- Todo fold ajusta scaler, referências, calibrações e modelo apenas no IS. Predições OOS são emitidas e congeladas antes da associação aos targets.
+- A WFA usa **trading dates**: datas civis UTC com pelo menos uma barra. Rolling usa 21 datas IS e 5 datas OOS; anchored cíclico usa 21, 42 e 63 datas IS, com reinício após 63. Fins de semana e datas sem dados não contam. A OOS deve comportar integralmente W1.
+- Todo fold ajusta scaler, referências, calibrações e modelo apenas no IS. No corte entre IS e OOS, cada modelo emite e congela uma previsão por horizon; os targets são associados somente quando cada futuro se realiza integralmente na OOS.
 - Avaliação inclui as métricas probabilísticas acordadas: log loss, Brier e seus diagnósticos; pinball, MAE, RMSE, viés, cobertura e interval score; coerência; estabilidade temporal; e diferenciais de perda pareados contra referências. CRPS e inferência dependente formal não pertencem à A1.
 - Relatórios são compactos e distinguem resultado técnico, métricas OOS, limitações e resultado negativo. Não incluem p-valores/intervalos iid, métricas financeiras, estratégia de trading, rankings globais ou comparação com números do legado.
 
@@ -59,7 +59,7 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 | A200 | Aberta | Leitura MT5 | O adaptador interpreta o esquema tabular aprovado e preserva metadados não-modelo. |
 | A201 | Aberta | Normalização e identidade | UTC, ordenação, schema, intervalo, contagem e hash são verificáveis. |
 | A30 | Aberta | Dataset determinístico | Targets e quatro variantes de features são produzidos com rejeições explícitas. |
-| A300 | Aberta | Targets multihorizonte | Os seis predictive targets e suas máscaras/semânticas são calculados nos cinco horizontes. |
+| A300 | Aberta | Targets multihorizonte | Os seis predictive targets e suas máscaras/semânticas são calculados nos horizons 15m, 30m, 1h, 4h, D1 e W1 a partir do corte WFA. |
 | A301 | Aberta | Features e ablação | As variantes 50/51/56/57 são derivadas da mesma observation window. |
 | A302 | Aberta | Qualidade de geração | Gaps e features inválidas são expostos por motivo; não há filtro corretivo tardio. |
 | A40 | Aberta | Reference models | Empírico, GLM e boosting geram objetos preditivos comparáveis por fold. |
@@ -68,8 +68,8 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 | A402 | Aberta | Boosting | Boosting limitado produz probabilidades/localização e calibração cronológica sem busca ampla. |
 | A50 | Aberta | FanMLP | A rede multitarefa treina nas quatro larguras de entrada e preserva a saída de 110 componentes. |
 | A60 | Aberta | Walk-forward analysis | Folds por trading date re-treinam causalmente, emitem e congelam OOS antes da avaliação. |
-| A600 | Aberta | Calendário WFA | Geometrias rolling e anchored seguem 21/5 e 21/42/63 datas observadas. |
-| A601 | Aberta | Emissão e coleta OOS | Predições, targets e identidades de fold são associados somente após o congelamento OOS. |
+| A600 | Aberta | Calendário WFA | Geometrias rolling e anchored seguem 21/5 e 21/42/63 datas observadas, com OOS suficiente para W1. |
+| A601 | Aberta | Emissão e coleta OOS | Uma previsão por horizon é congelada no corte IS/OOS e associada somente ao target futuro realizado na OOS. |
 | A70 | Aberta | Métricas e relatório | Métricas acordadas e relatório compacto tornam a investigação observável. |
 | A700 | Aberta | Métricas e comparações | Métricas por horizonte/modelo/variante e diferenciais pareados são calculados nas mesmas linhas OOS. |
 | A701 | Aberta | Relatório compacto | O relatório comunica configuração, input identity, suporte, resultados e limites sem interpretação financeira. |
