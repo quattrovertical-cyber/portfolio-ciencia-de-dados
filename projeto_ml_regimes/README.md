@@ -8,7 +8,7 @@ Este projeto investiga se o comportamento passado do **US500** contém informaç
 
 A pergunta central é simples: **depois de observar os últimos 15 minutos do mercado, o que é possível estimar sobre seu comportamento futuro?**
 
-Em vez de responder apenas se o preço vai subir ou cair, o projeto investiga a capacidade de prever seis características do comportamento do mercado em horizontes de 5, 15, 30, 60 e 240 barras de um minuto:
+Em vez de responder apenas se o preço vai subir ou cair, o projeto investiga seis características do comportamento do mercado em horizontes de 15m, 30m, 1h, 4h, D1 e W1:
 
 - A direção do movimento;
 - O deslocamento do preço;
@@ -35,7 +35,7 @@ A primeira entrega é a [Spec A1](specs/A1-vertical-slice.md), publicada como [G
 
 ## O problema
 
-O projeto estima comportamentos futuros do **US500** a partir de uma janela de observação de 15 barras M1 consecutivas. Cada observação produz previsões para horizontes de 5, 15, 30, 60 e 240 barras, cobrindo:
+O projeto treina cada modelo com todo o histórico IS do fold WFA e, no corte temporal desse fold, estima comportamentos futuros do **US500** para 15m, 30m, 1h, 4h, D1 e W1, cobrindo:
 
 - direção;
 - deslocamento assinado;
@@ -67,7 +67,7 @@ O projeto usa **walk-forward analysis (WFA)** após o treino funcional. Os folds
 - Rolling: 21 datas IS e 5 datas OOS.
 - Anchored cíclico: 21, 42 e 63 datas IS, com reinício após 63.
 - Todo scaler, modelo e calibração é ajustado exclusivamente no IS.
-- Predições OOS são emitidas e congeladas antes da associação aos targets.
+- Uma previsão por horizon é emitida e congelada no corte IS/OOS antes da associação aos targets futuros.
 
 A referência será composta por distribuição empírica incondicional, GLM regularizado com calibração cronológica e Histogram Gradient Boosting com calibração cronológica de resíduos. A FanMLP será re-treinada em cada fold e variante. A avaliação prevista inclui log loss, Brier, pinball loss, MAE, RMSE, viés, cobertura, interval score, coerência, estabilidade temporal e diferenciais pareados contra as referências.
 

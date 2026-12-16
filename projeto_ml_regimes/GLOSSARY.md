@@ -5,7 +5,7 @@ This context rebuilds a reproducible pipeline for multihorizon prediction of US5
 ## Language
 
 **Multihorizon predictive problem**:
-The prediction of defined future US500 behavior across multiple bar horizons from information available at an observation time.
+The prediction of defined future US500 behavior across multiple horizons from information available at a WFA fold cutoff.
 _Avoid_: regime classification, trading strategy
 
 **Deterministic dataset generation**:
@@ -16,13 +16,13 @@ _Avoid_: best-effort generation
 Model training that can be run again from the same declared inputs and configuration, even when its numeric outputs cannot practically be guaranteed identical across environments.
 _Avoid_: deterministic training
 
-**Observation window**:
-Fifteen consecutive historical US500 M1 bars ending at an observation time, from which the feature vector is derived.
-_Avoid_: M15 candle
+**WFA fold cutoff**:
+The boundary between a fold's in-sample training history and its future out-of-sample evaluation period.
+_Avoid_: observation window
 
 **Forecast horizon**:
-One of 5, 15, 30, 60, or 240 future M1 bars over which a **predictive target** is defined.
-_Avoid_: holding period
+One future interval measured from a **WFA fold cutoff**: 15m, 30m, 1h, 4h, D1, or W1.
+_Avoid_: holding period, feature lookback
 
 **Predictive target**:
 One defined future behavior of US500 at a **forecast horizon**: direction, signed displacement, total amplitude, upper excursion, lower excursion, or directional efficiency.
@@ -37,7 +37,7 @@ Chronological validation performed after functional model training, which re-fit
 _Avoid_: random split, static test set
 
 **Feature-valid observation**:
-An **observation window** for which every defined feature is finite and usable by a model, with any generation failure made explicit at its origin.
+An input derived exclusively from a fold's IS history for which every defined feature is finite and usable by a model, with any generation failure made explicit at its origin.
 _Avoid_: model-filtered row
 
 **Investigation run**:
@@ -69,5 +69,5 @@ Six UTC cyclical features encoding the observation's minute of day, day of week,
 _Avoid_: absolute date, time index
 
 **Relative tick-volume feature**:
-A logarithmically scaled sum of tick volume across the 15 bars in an **observation window**. Its scale is learned only by the model transformation fitted in-sample.
+A logarithmically scaled tick-volume feature derived exclusively from a fold's IS history. Its scale is learned only by the model transformation fitted in-sample.
 _Avoid_: multi-day volume reference, raw tick volume
