@@ -19,4 +19,5 @@ __pycache__/
 
 ## Local-only technical legacy
 /projeto_statistical_candles/
+/projeto_longshort_btc_eth/
 /artigos/engenharia_de_contexto_e_harness_statistical_candles.md
