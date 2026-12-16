@@ -64,4 +64,5 @@ def _add_target(name: str, end: str, start: datetime, oos_end: datetime, bars: l
     if not segment or any((b-a).total_seconds()!=60 for a,b in zip(points,points[1:])):
         rejected.append({"horizon":name,"reason":"gap_or_insufficient_support"}); return
     closes=[bar["close"] for bar in segment]; displacement=closes[-1]-base; variation=sum(abs(b-a) for a,b in zip([base]+closes,closes)); zero_path=variation==0
-    targets[name]={"direction":(displacement>0)-(displacement<0),"signed_displacement":displacement,"amplitude":max([base]+closes)-min([base]+closes),"upper_excursion":max(closes)-base,"lower_excursion":min(closes)-base,"directional_efficiency":0.0 if zero_path else abs(displacement)/variation,"zero_path":zero_path}
+    upper=max(bar["high"] for bar in segment); lower=min(bar["low"] for bar in segment)
+    targets[name]={"direction":(displacement>0)-(displacement<0),"signed_displacement":displacement,"amplitude":max(base,upper)-min(base,lower),"upper_excursion":upper-base,"lower_excursion":lower-base,"directional_efficiency":0.0 if zero_path else abs(displacement)/variation,"zero_path":zero_path}
