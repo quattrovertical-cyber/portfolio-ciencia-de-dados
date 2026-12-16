@@ -1,7 +1,7 @@
 # Spec A1 — Vertical slice preditivo verificável
 
-**Versão:** 0.2.1  
-**Commit de referência:** `84c93dc`  
+**Versão:** 0.2.2  
+**Commit de referência:** `7f625bd`  
 **Estado:** Aberta  
 **Revisão:** a versão e o commit de referência serão atualizados somente quando uma tarefa aceita entrar em commit Git.
 
@@ -63,14 +63,14 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 | A300 | Concluída — #4 | Targets multihorizonte | Os seis predictive targets e suas máscaras/semânticas são calculados nos horizons 15m, 30m, 1h, 4h, D1 e W1 a partir do corte WFA. |
 | A301 | Aberta | Features e ablação | As variantes 50/51/56/57 são derivadas da mesma origem histórica elegível. |
 | A302 | Em andamento — #4 | Qualidade de geração | Gaps e features inválidas são expostos por motivo; não há filtro corretivo tardio. |
-| A40 | Aberta | Reference models | Empírico, GLM e boosting geram objetos preditivos comparáveis por fold. |
-| A400 | Aberta | Empírico | Probabilidades e quantis incondicionais usam exclusivamente IS. |
-| A401 | Aberta | GLM regularizado | Logística e Ridge usam transformação/calibração cronológica restrita ao IS. |
+| A40 | Em andamento — #5 | Reference models | Empírico, GLM e boosting geram objetos preditivos comparáveis por fold. |
+| A400 | Concluída — #5 | Empírico | Probabilidades e quantis incondicionais usam exclusivamente IS. |
+| A401 | Concluída — #5 | GLM regularizado | Logística e Ridge usam transformação/calibração cronológica restrita ao IS. |
 | A402 | Aberta | Boosting | Boosting limitado produz probabilidades/localização e calibração cronológica sem busca ampla. |
 | A50 | Aberta | FanMLP | A rede multitarefa treina nas quatro larguras de entrada e preserva a saída de 110 componentes. |
-| A60 | Aberta | Walk-forward analysis | Folds por trading date re-treinam causalmente, emitem e congelam OOS antes da avaliação. |
-| A600 | Aberta | Calendário WFA | Geometrias rolling e anchored seguem 21/5 e 21/42/63 datas observadas, com OOS suficiente para W1. |
-| A601 | Aberta | Emissão e coleta OOS | Uma previsão por horizon é congelada no corte IS/OOS e associada somente ao target futuro realizado na OOS. |
+| A60 | Em andamento — #5 | Walk-forward analysis | Folds por trading date re-treinam causalmente, emitem e congelam OOS antes da avaliação. |
+| A600 | Concluída — #5 | Calendário WFA | Geometrias rolling e anchored seguem 21/5 e 21/42/63 datas observadas, com OOS suficiente para W1. |
+| A601 | Concluída — #5 | Emissão e coleta OOS | Uma previsão por horizon é congelada no corte IS/OOS e associada somente ao target futuro realizado na OOS. |
 | A70 | Aberta | Métricas e relatório | Métricas acordadas e relatório compacto tornam a investigação observável. |
 | A700 | Aberta | Métricas e comparações | Métricas por horizonte/modelo/variante e diferenciais pareados são calculados nas mesmas linhas OOS. |
 | A701 | Aberta | Relatório compacto | O relatório comunica configuração, input identity, suporte, resultados e limites sem interpretação financeira. |

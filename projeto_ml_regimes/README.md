@@ -29,9 +29,9 @@ O projeto não produz recomendações de compra e venda, não executa operaçõe
 
 ## Estado do projeto
 
-**Fundação, ingestão e targets no corte do fold concluídos; WFA, features e modelos ainda não foram implementados.**
+**Fundação, ingestão, targets e WFA causal com referências iniciais concluídos; features, boosting, FanMLP e relatório ainda não foram implementados.**
 
-A primeira entrega é a [Spec A1](specs/A1-vertical-slice.md), publicada como [GitHub Issue #1](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/issues/1). O bootstrap, a ingestão MT5 e os targets multihorizonte no corte do fold já são executáveis. A geração das features, as amostras históricas de treino, os modelos, a WFA completa e o relatório ainda não foram implementados. Resultados de mercado, previsões, pesos e conclusões preditivas não existem neste repositório.
+A primeira entrega é a [Spec A1](specs/A1-vertical-slice.md), publicada como [GitHub Issue #1](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/issues/1). O bootstrap, a ingestão MT5, os targets multihorizonte no corte do fold e a WFA causal com referências empírica e linear já são executáveis sobre a fixture sintética. A geração das features, boosting, FanMLP e o relatório ainda não foram implementados. Resultados de mercado, previsões, pesos e conclusões preditivas não existem neste repositório.
 
 ## O problema
 

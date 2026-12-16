@@ -47,6 +47,7 @@ class WfaCliTests(unittest.TestCase):
             self.assertEqual({prediction["model"] for prediction in fold["predictions"]}, {"empirical", "linear"})
             self.assertEqual({prediction["horizon"] for prediction in fold["predictions"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})
             self.assertTrue(all(prediction["origin"] == fold["cutoff"] and prediction["status"] == "frozen" for prediction in fold["predictions"]))
+            self.assertTrue(all(set(prediction["signed_displacement_quantiles"]) == {"0.1", "0.5", "0.9"} for prediction in fold["predictions"]))
             linear_predictions = [prediction for prediction in fold["predictions"] if prediction["model"] == "linear"]
             self.assertTrue(all(prediction["calibration_latest_target_end"] <= fold["cutoff"] for prediction in linear_predictions))
             self.assertEqual({association["horizon"] for association in fold["target_associations"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})

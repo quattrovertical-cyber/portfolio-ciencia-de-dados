@@ -6,7 +6,6 @@ from collections import Counter
 from datetime import date, datetime, timedelta
 import json
 from pathlib import Path
-import statistics
 import tomllib
 from typing import Any
 
@@ -27,6 +26,7 @@ HORIZON_NAMES = (*HORIZONS, "D1", "W1")
 ROLLING_IS_DATES = 21
 OOS_DATES = 5
 ANCHORED_IS_DATES = (21, 42, 63)
+QUANTILES = (0.1, 0.5, 0.9)
 
 
 class WfaError(ValueError):
@@ -269,9 +269,12 @@ def _empirical_prediction(samples: list[dict[str, Any]]) -> dict[str, Any]:
     """Emit IS-only direction frequencies and median displacement without features."""
     directions = Counter(sample["direction"] for sample in samples)
     total = len(samples)
+    displacements = [sample["signed_displacement"] for sample in samples]
+    quantiles = {str(quantile): _quantile(displacements, quantile) for quantile in QUANTILES}
     return {
         "direction_probabilities": {str(direction): directions[direction] / total for direction in (-1, 0, 1)},
-        "signed_displacement": statistics.median(sample["signed_displacement"] for sample in samples),
+        "signed_displacement": quantiles["0.5"],
+        "signed_displacement_quantiles": quantiles,
         "calibration_sample_count": 0,
     }
 
@@ -294,16 +297,27 @@ def _linear_prediction(
         probabilities[str(directions[0])] = 1.0
     else:
         probabilities.update({str(value): float(probability) for value, probability in zip(direction.classes_, direction.predict_proba(transformed_origin)[0])})
-    correction = 0.0
+    residuals = [0.0]
     if calibration_samples:
         calibration_features = scaler.transform([[sample["feature"]] for sample in calibration_samples])
         residuals = [sample["signed_displacement"] - predicted for sample, predicted in zip(calibration_samples, displacement.predict(calibration_features))]
-        correction = statistics.median(residuals)
+    point = float(displacement.predict(transformed_origin)[0])
+    quantiles = {str(quantile): point + _quantile(residuals, quantile) for quantile in QUANTILES}
     return {
         "direction_probabilities": probabilities,
-        "signed_displacement": float(displacement.predict(transformed_origin)[0] + correction),
+        "signed_displacement": quantiles["0.5"],
+        "signed_displacement_quantiles": quantiles,
         "calibration_sample_count": len(calibration_samples),
     }
+
+
+def _quantile(values: list[float], probability: float) -> float:
+    """Return a deterministic linear-interpolated quantile for one IS-only sample."""
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * probability
+    lower = int(position)
+    upper = min(lower + 1, len(ordered) - 1)
+    return float(ordered[lower] + (ordered[upper] - ordered[lower]) * (position - lower))
 
 
 def _bar_date(bar: dict[str, Any]) -> date:
