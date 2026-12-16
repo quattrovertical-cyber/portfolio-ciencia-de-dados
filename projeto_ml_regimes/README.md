@@ -105,4 +105,14 @@ Após o aceite da Spec A1, o próximo trabalho será implementar somente sua ver
 
 ## Ambiente
 
-O projeto requer Python `>=3.12.13` e usa [uv](https://docs.astral.sh/uv/) para gerenciamento do ambiente e do lockfile. Os comandos executáveis serão documentados com `uv run` quando a implementação for iniciada.
+O projeto requer Python `>=3.12.13` e usa [uv](https://docs.astral.sh/uv/) para gerenciamento do ambiente e do lockfile. Os comandos executáveis usam `uv run`.
+
+### Bootstrap disponível
+
+O bootstrap da investigation run já pode ser verificado com a fixture sintética versionada:
+
+```powershell
+uv run projeto-ml-regimes run --config configurations/bootstrap.toml
+```
+
+O comando imprime um JSON com a identidade da execução e persiste o mesmo registro em `artifacts/`, diretório exclusivamente local e ignorado pelo Git.

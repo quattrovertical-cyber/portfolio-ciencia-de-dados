@@ -1,0 +1,4 @@
+{
+  "fixture": "synthetic-bootstrap",
+  "purpose": "verify the investigation-run bootstrap without market data"
+}

@@ -1,0 +1,4 @@
+[run]
+name = "synthetic-bootstrap"
+fixture_path = "../fixtures/synthetic-bootstrap.json"
+artifact_root = "../artifacts"

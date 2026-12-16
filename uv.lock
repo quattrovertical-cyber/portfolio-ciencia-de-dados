@@ -1004,7 +1004,7 @@ requires-dist = [
 [[package]]
 name = "projeto-ml-regimes"
 version = "0.1.0"
-source = { virtual = "projeto_ml_regimes" }
+source = { editable = "projeto_ml_regimes" }
 
 [[package]]
 name = "protobuf"
