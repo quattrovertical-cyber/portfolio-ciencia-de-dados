@@ -16,4 +16,5 @@ dependencies = [
 members = [
     "projeto_statistical_candles/statistical_candles",
     "projeto_statistical_candles/statistical_candles/statistical_candles",
+    "projeto_ml_regimes",
 ]

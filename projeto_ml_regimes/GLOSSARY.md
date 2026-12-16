@@ -1,0 +1,73 @@
+# Predictive Market Modeling
+
+This context rebuilds a reproducible pipeline for multihorizon prediction of US500 market behavior. It retains the technical problem of the legacy project without reusing its results or artifacts.
+
+## Language
+
+**Multihorizon predictive problem**:
+The prediction of defined future US500 behavior across multiple bar horizons from information available at an observation time.
+_Avoid_: regime classification, trading strategy
+
+**Deterministic dataset generation**:
+The production of a dataset whose relevant outputs are identical when its input data and configuration are identical.
+_Avoid_: best-effort generation
+
+**Reexecutable training**:
+Model training that can be run again from the same declared inputs and configuration, even when its numeric outputs cannot practically be guaranteed identical across environments.
+_Avoid_: deterministic training
+
+**Observation window**:
+Fifteen consecutive historical US500 M1 bars ending at an observation time, from which the feature vector is derived.
+_Avoid_: M15 candle
+
+**Forecast horizon**:
+One of 5, 15, 30, 60, or 240 future M1 bars over which a **predictive target** is defined.
+_Avoid_: holding period
+
+**Predictive target**:
+One defined future behavior of US500 at a **forecast horizon**: direction, signed displacement, total amplitude, upper excursion, lower excursion, or directional efficiency.
+_Avoid_: trading signal, profit target
+
+**Reference model**:
+A deliberately simple model trained and evaluated on the same fold as the FanMLP, used to contextualize predictive quality without reusing prior results.
+_Avoid_: historical benchmark result
+
+**Walk-forward analysis**:
+Chronological validation performed after functional model training, which re-fits each model only on the past portion of a fold and collects predictions for its later out-of-sample portion.
+_Avoid_: random split, static test set
+
+**Feature-valid observation**:
+An **observation window** for which every defined feature is finite and usable by a model, with any generation failure made explicit at its origin.
+_Avoid_: model-filtered row
+
+**Investigation run**:
+A configured execution that produces observable metrics and compact evidence answering a defined predictive question.
+_Avoid_: scientific campaign
+
+**Input identity**:
+The recorded origin, adapter, interval, schema, row count, and hash that identify the local raw market input of an **investigation run**.
+_Avoid_: unversioned data download
+
+**Market-data contract**:
+The provider-independent requirements for US500 M1 input: UTC timestamps, ordered OHLC bars, and explicit gap boundaries. Volume and spread may be retained as non-model metadata.
+_Avoid_: provider format
+
+**US500**:
+The project’s canonical identifier for the market instrument under prediction; each data provider maps it to its own symbol in the adapter configuration.
+_Avoid_: provider symbol
+
+**Investigation interval**:
+The explicitly configured start and end of raw US500 data included in an **investigation run**.
+_Avoid_: hard-coded study period
+
+**Trading date**:
+A UTC civil date containing at least one US500 input bar. Walk-forward windows count **trading dates**, not calendar weekends, session hours, or expected intraday bar counts.
+_Avoid_: broker session
+
+**Temporal context block**:
+Six UTC cyclical features encoding the observation's minute of day, day of week, and month, each as sine and cosine values.
+_Avoid_: absolute date, time index
+
+**Relative tick-volume feature**:
+A logarithmically scaled sum of tick volume across the 15 bars in an **observation window**. Its scale is learned only by the model transformation fitted in-sample.
+_Avoid_: multi-day volume reference, raw tick volume
