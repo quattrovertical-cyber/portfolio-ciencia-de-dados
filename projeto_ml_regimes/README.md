@@ -2,11 +2,22 @@
 
 > Reconstrução objetiva e reproduzível de um problema preditivo multihorizonte para US500, com validação cronológica e comparação probabilística entre modelos de referência e uma FanMLP.
 
-## Objetivo
+## Objetivo do projeto
 
-Construir e avaliar um sistema de machine learning que, a partir do comportamento recente do índice americano S&P 500, estime **como o mercado poderá se comportar nos próximos minutos ou horas**. Em termos práticos, o projeto verifica se informações de preço, horário e atividade de negociação ajudam a antecipar direção, magnitude e variação futura do ativo — sempre em dados ainda não vistos pelo modelo.
+Este projeto investiga se o comportamento recente do **US500** contém sinais que permitam antecipar, com alguma confiabilidade, o seu comportamento nos minutos ou horas seguintes. US500 é a denominação usada para a cotação que acompanha o mercado americano de grandes empresas; aqui ele é tratado somente como uma série de preços ao longo do tempo.
 
-O foco é a qualidade e a confiabilidade da previsão, não a criação de recomendações de compra e venda.
+A pergunta central é simples: **depois de observar os últimos 15 minutos do mercado, o que é possível estimar sobre seu próximo movimento?** Em vez de responder apenas “vai subir ou cair?”, o projeto testa se existem preditores para seis estados mensuráveis do mercado em cada horizonte futuro:
+
+- a direção do movimento;
+- o quanto o preço se desloca;
+- a amplitude da oscilação;
+- o maior avanço dentro do período;
+- a maior queda dentro do período;
+- a eficiência do movimento — se ele foi mais direcional ou mais oscilatório.
+
+Para responder à pergunta, o sistema compara informações de preço, horário e atividade de negociação com modelos estatísticos simples e uma rede neural. A avaliação é sempre feita em períodos posteriores, que o modelo não pôde usar no treinamento. Assim, o resultado esperado não é uma promessa de acerto: é uma resposta mensurável sobre **quais estados do mercado podem ou não ser previstos**, em quais horizontes e com que grau de incerteza.
+
+O projeto não cria recomendações de compra e venda, não executa operações e não mede rentabilidade. Seu produto é evidência reprodutível sobre qualidade preditiva.
 
 ## Estado do projeto
 
