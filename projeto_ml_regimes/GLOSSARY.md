@@ -28,6 +28,10 @@ _Avoid_: holding period, feature lookback
 One defined future behavior of US500 at a **forecast horizon**: direction, signed displacement, total amplitude, upper excursion, lower excursion, or directional efficiency.
 _Avoid_: trading signal, profit target
 
+**Training-target eligibility**:
+A historical sample is eligible for a fold's IS training set only when its complete target interval is realized at or before that fold's **WFA fold cutoff**. An origin whose target crosses the cutoff is not a training sample for that fold.
+_Avoid_: training on partially realized target, target leakage
+
 **Reference model**:
 A deliberately simple model trained and evaluated on the same fold as the FanMLP, used to contextualize predictive quality without reusing prior results.
 _Avoid_: historical benchmark result

@@ -1,7 +1,7 @@
 # Spec A1 — Vertical slice preditivo verificável
 
-**Versão:** 0.2.0  
-**Commit de referência:** `b188d0e56e66e9b62e7874e89545e34246be26f6`  
+**Versão:** 0.2.1  
+**Commit de referência:** `84c93dc`  
 **Estado:** Aberta  
 **Revisão:** a versão e o commit de referência serão atualizados somente quando uma tarefa aceita entrar em commit Git.
 
@@ -37,12 +37,13 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 - O primeiro adaptador aceita as colunas tabulares MT5 de data, hora, OHLC, tick volume, volume e spread. Ele normaliza timestamps para UTC, preserva volume e spread como metadados e exige OHLC ordenado.
 - US500 é o identificador canônico; o símbolo do provedor pertence à configuração do adaptador.
 - A IS completa de cada fold WFA é o universo de treino e contexto histórico permitido. A previsão é emitida uma vez no corte do fold para os horizons 15m, 30m, 1h, 4h, D1 e W1; D1 equivale ao próximo trading date e W1 aos próximos cinco trading dates observados.
+- Uma origem histórica só compõe o treino do fold quando o intervalo completo de seu target termina no máximo no corte IS/OOS. Origens cujos targets cruzem o corte são inelegíveis para treino; a origem no corte é exclusivamente a previsão OOS.
 - O dataset preserva os targets de direção, deslocamento assinado, amplitude, excursões superior/inferior e eficiência direcional. Mantém a semântica explícita de `zero_path` quando aplicável.
 - O vetor de features suporta quatro variantes fixas para ablação: base 50; base mais **relative tick-volume feature** (51); base mais **temporal context block** (56); e ambas (57).
 - A feature de volume é calculada exclusivamente com informação disponível na IS; sua escala é ajustada somente no IS pelo transformador do modelo.
 - Uma **feature-valid observation** requer vetor finito. Gaps ou valores que inviabilizem o suporte de uma observação produzem rejeição explícita com motivo; a execução falha somente por violação do contrato ou ausência total de observações válidas.
 - A suíte de **reference models** é: distribuição empírica incondicional; logística multinomial L2 para direção e Ridge para targets contínuos, ambos com calibração cronológica apropriada; e Histogram Gradient Boosting probabilístico/de localização com calibração cronológica de resíduos. ARIMA, GARCH, conformal, florestas e ensembles não pertencem à A1.
-- A FanMLP preserva a saída multitarefa de 110 componentes, camada oculta de 16 unidades e varia apenas a largura de entrada conforme a ablação. Ela e todas as referências são treinadas novamente por fold.
+- A FanMLP mantém a intenção de saída multitarefa de 110 componentes e camada oculta de 16 unidades, mas sua decomposição por horizon e target deve ser documentada e validada antes da implementação. Ela e todas as referências são treinadas novamente por fold.
 - A WFA usa **trading dates**: datas civis UTC com pelo menos uma barra. Rolling usa 21 datas IS e 5 datas OOS; anchored cíclico usa 21, 42 e 63 datas IS, com reinício após 63. Fins de semana e datas sem dados não contam. A OOS deve comportar integralmente W1.
 - Todo fold ajusta scaler, referências, calibrações e modelo apenas no IS. No corte entre IS e OOS, cada modelo emite e congela uma previsão por horizon; os targets são associados somente quando cada futuro se realiza integralmente na OOS.
 - Avaliação inclui as métricas probabilísticas acordadas: log loss, Brier e seus diagnósticos; pinball, MAE, RMSE, viés, cobertura e interval score; coerência; estabilidade temporal; e diferenciais de perda pareados contra referências. CRPS e inferência dependente formal não pertencem à A1.
@@ -52,16 +53,16 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 
 | ID | Estado | Tarefa | Critério de aceite |
 |---|---|---|---|
-| A10 | Aberta | Fundação de execução | CLI, uv, TOML e convenções de revisão permitem declarar e iniciar uma investigation run. |
-| A100 | Aberta | Configuração e dependências | O ambiente é resolvido por uv e os comandos documentados usam `uv run`. |
-| A101 | Aberta | CLI e cabeçalhos | Um CLI único expõe os subcomandos previstos; executáveis obedecem à convenção de cabeçalho. |
-| A20 | Aberta | Adaptador e contrato de dados | Entrada MT5 é normalizada e sua input identity é produzida. |
-| A200 | Aberta | Leitura MT5 | O adaptador interpreta o esquema tabular aprovado e preserva metadados não-modelo. |
-| A201 | Aberta | Normalização e identidade | UTC, ordenação, schema, intervalo, contagem e hash são verificáveis. |
-| A30 | Aberta | Dataset determinístico | Targets e quatro variantes de features são produzidos com rejeições explícitas. |
-| A300 | Aberta | Targets multihorizonte | Os seis predictive targets e suas máscaras/semânticas são calculados nos horizons 15m, 30m, 1h, 4h, D1 e W1 a partir do corte WFA. |
-| A301 | Aberta | Features e ablação | As variantes 50/51/56/57 são derivadas da mesma observation window. |
-| A302 | Aberta | Qualidade de geração | Gaps e features inválidas são expostos por motivo; não há filtro corretivo tardio. |
+| A10 | Concluída — #2 | Fundação de execução | CLI, uv, TOML e convenções de revisão permitem declarar e iniciar uma investigation run. |
+| A100 | Concluída — #2 | Configuração e dependências | O ambiente é resolvido por uv e os comandos documentados usam `uv run`. |
+| A101 | Concluída — #2 | CLI e cabeçalhos | Um CLI único expõe os subcomandos previstos; executáveis obedecem à convenção de cabeçalho. |
+| A20 | Concluída — #3 | Adaptador e contrato de dados | Entrada MT5 é normalizada e sua input identity é produzida. |
+| A200 | Concluída — #3 | Leitura MT5 | O adaptador interpreta o esquema tabular aprovado e preserva metadados não-modelo. |
+| A201 | Concluída — #3 | Normalização e identidade | UTC, ordenação, schema, intervalo, contagem e hash são verificáveis. |
+| A30 | Em andamento — #4 | Dataset determinístico | Targets e quatro variantes de features são produzidos com rejeições explícitas. |
+| A300 | Concluída — #4 | Targets multihorizonte | Os seis predictive targets e suas máscaras/semânticas são calculados nos horizons 15m, 30m, 1h, 4h, D1 e W1 a partir do corte WFA. |
+| A301 | Aberta | Features e ablação | As variantes 50/51/56/57 são derivadas da mesma origem histórica elegível. |
+| A302 | Em andamento — #4 | Qualidade de geração | Gaps e features inválidas são expostos por motivo; não há filtro corretivo tardio. |
 | A40 | Aberta | Reference models | Empírico, GLM e boosting geram objetos preditivos comparáveis por fold. |
 | A400 | Aberta | Empírico | Probabilidades e quantis incondicionais usam exclusivamente IS. |
 | A401 | Aberta | GLM regularizado | Logística e Ridge usam transformação/calibração cronológica restrita ao IS. |
@@ -98,7 +99,7 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 
 ## Further Notes
 
-- Esta spec respeita os ADRs 0001 a 0008 e o vocabulário do glossário do projeto.
+- Esta spec respeita os ADRs 0001 a 0009 e o vocabulário do glossário do projeto.
 - A primeira amostra real MT5 pode ser usada localmente como demonstração manual, mas não integra a fixture versionada nem serve como comparação histórica.
 - Ao encerrar A1, aplica-se o marco de continuidade: correções técnicas podem repetir A1; qualquer expansão metodológica exige nova spec numerada com hipótese e critério de encerramento.
 - A spec está publicada como GitHub Issue #1 com o rótulo `ready-for-agent`.

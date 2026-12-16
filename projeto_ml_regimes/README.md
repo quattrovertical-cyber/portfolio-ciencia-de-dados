@@ -6,7 +6,7 @@
 
 Este projeto investiga se o comportamento passado do **US500** contém informações úteis para estimar seu comportamento futuro. O US500 utilizado no projeto é um *CFD* referenciado no índice **S&P 500** de ações americanas, tratado aqui como uma série temporal de preços.
 
-A pergunta central é simples: **depois de observar os últimos 15 minutos do mercado, o que é possível estimar sobre seu comportamento futuro?**
+A pergunta central é simples: **dado todo o histórico in-sample (IS) disponível no corte de um fold WFA, o que é possível estimar sobre o comportamento futuro do mercado?**
 
 Em vez de responder apenas se o preço vai subir ou cair, o projeto investiga seis características do comportamento do mercado em horizontes de 15m, 30m, 1h, 4h, D1 e W1:
 
@@ -29,9 +29,9 @@ O projeto não produz recomendações de compra e venda, não executa operaçõe
 
 ## Estado do projeto
 
-**Bootstrap concluído; a vertical preditiva ainda está em especificação.**
+**Fundação, ingestão e targets no corte do fold concluídos; WFA, features e modelos ainda não foram implementados.**
 
-A primeira entrega é a [Spec A1](specs/A1-vertical-slice.md), publicada como [GitHub Issue #1](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/issues/1). O bootstrap de uma investigation run já é executável; ingestão de mercado, geração de dataset, treino, WFA e relatório ainda não foram implementados. Resultados de mercado, previsões, pesos e conclusões preditivas não existem neste repositório.
+A primeira entrega é a [Spec A1](specs/A1-vertical-slice.md), publicada como [GitHub Issue #1](https://github.com/quattrovertical-cyber/portfolio-ciencia-de-dados/issues/1). O bootstrap, a ingestão MT5 e os targets multihorizonte no corte do fold já são executáveis. A geração das features, as amostras históricas de treino, os modelos, a WFA completa e o relatório ainda não foram implementados. Resultados de mercado, previsões, pesos e conclusões preditivas não existem neste repositório.
 
 ## O problema
 
@@ -58,7 +58,7 @@ As quatro variantes de entrada são comparadas nas mesmas linhas e folds OOS:
 | 56 | Base + contexto temporal UTC |
 | 57 | Base + volume relativo + contexto temporal UTC |
 
-O contexto temporal codifica minuto do dia, dia da semana e mês como pares seno/cosseno. O volume é `log1p` da soma do tick volume da própria janela de observação; sua escala é aprendida somente dentro da amostra de treino.
+O contexto temporal codifica minuto do dia, dia da semana e mês como pares seno/cosseno. O volume é `log1p` da soma do tick volume disponível na origem da amostra; sua escala é aprendida somente dentro da amostra de treino.
 
 ## Validação e comparação
 
@@ -67,9 +67,10 @@ O projeto usa **walk-forward analysis (WFA)** após o treino funcional. Os folds
 - Rolling: 21 datas IS e 5 datas OOS.
 - Anchored cíclico: 21, 42 e 63 datas IS, com reinício após 63.
 - Todo scaler, modelo e calibração é ajustado exclusivamente no IS.
+- Uma amostra histórica de treino só é elegível se o seu target estiver integralmente realizado antes do corte IS/OOS.
 - Uma previsão por horizon é emitida e congelada no corte IS/OOS antes da associação aos targets futuros.
 
-A referência será composta por distribuição empírica incondicional, GLM regularizado com calibração cronológica e Histogram Gradient Boosting com calibração cronológica de resíduos. A FanMLP será re-treinada em cada fold e variante. A avaliação prevista inclui log loss, Brier, pinball loss, MAE, RMSE, viés, cobertura, interval score, coerência, estabilidade temporal e diferenciais pareados contra as referências.
+A referência será composta por distribuição empírica incondicional, GLM regularizado com calibração cronológica e Histogram Gradient Boosting com calibração cronológica de resíduos. A FanMLP será re-treinada em cada fold e variante. Sua decomposição de 110 saídas será validada contra os seis horizons e targets antes da implementação da rede. A avaliação prevista inclui log loss, Brier, pinball loss, MAE, RMSE, viés, cobertura, interval score, coerência, estabilidade temporal e diferenciais pareados contra as referências.
 
 ## Reprodutibilidade sem excesso de artefatos
 
