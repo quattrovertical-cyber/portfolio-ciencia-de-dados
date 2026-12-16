@@ -26,7 +26,7 @@ class WfaCliTests(unittest.TestCase):
             self._write_synthetic_market(csv_path, trading_dates=31)
             config_path = root / "wfa.toml"
             config_path.write_text(
-                f'''[run]\ninput_path = "{csv_path.as_posix()}"\norigin = "synthetic WFA fixture"\n\n[wfa]\ngeometry = "rolling"\n''',
+                f'''[run]\nfixture = "synthetic-wfa/v1"\ninput_path = "{csv_path.as_posix()}"\norigin = "synthetic WFA fixture"\n\n[wfa]\ngeometry = "rolling"\n''',
                 encoding="utf-8",
             )
 
@@ -63,7 +63,7 @@ class WfaCliTests(unittest.TestCase):
             self._write_synthetic_market(csv_path, trading_dates=68)
             config_path = root / "wfa.toml"
             config_path.write_text(
-                f'''[run]\ninput_path = "{csv_path.as_posix()}"\norigin = "synthetic WFA fixture"\n\n[wfa]\ngeometry = "anchored"\n''',
+                f'''[run]\nfixture = "synthetic-wfa/v1"\ninput_path = "{csv_path.as_posix()}"\norigin = "synthetic WFA fixture"\n\n[wfa]\ngeometry = "anchored"\n''',
                 encoding="utf-8",
             )
 
@@ -88,7 +88,7 @@ class WfaCliTests(unittest.TestCase):
             self._write_synthetic_market(csv_path, trading_dates=31, skipped_minutes={21 * 24 * 60 + 12 * 60})
             config_path = root / "wfa.toml"
             config_path.write_text(
-                f'''[run]\ninput_path = "{csv_path.as_posix()}"\norigin = "synthetic WFA fixture"\n\n[wfa]\ngeometry = "rolling"\n''',
+                f'''[run]\nfixture = "synthetic-wfa/v1"\ninput_path = "{csv_path.as_posix()}"\norigin = "synthetic WFA fixture"\n\n[wfa]\ngeometry = "rolling"\n''',
                 encoding="utf-8",
             )
             completed = subprocess.run(
@@ -101,10 +101,8 @@ class WfaCliTests(unittest.TestCase):
 
             self.assertEqual(completed.returncode, 0, completed.stderr)
             first_fold = json.loads(completed.stdout)["folds"][0]
-            rejected = {item["horizon"]: item["reason"] for item in first_fold["rejections"]}
-            self.assertEqual(rejected["D1"], "missing_or_gap_support")
-            self.assertEqual(rejected["W1"], "missing_or_gap_support")
-            self.assertEqual({prediction["horizon"] for prediction in first_fold["predictions"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})
+            self.assertEqual(first_fold["status"], "rejected")
+            self.assertEqual(first_fold["rejections"], [{"reason": "gap_in_fold"}])
 
     def _write_synthetic_market(self, path: Path, trading_dates: int, skipped_minutes: set[int] | None = None) -> None:
         """Write continuous M1 prices with changing directions for WFA-only tests."""

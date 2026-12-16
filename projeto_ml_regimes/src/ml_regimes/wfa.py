@@ -43,6 +43,7 @@ class MarketSeries:
     maximums: list[list[float]]
     minimums: list[list[float]]
     logarithms: list[int]
+    gaps: list[dict[str, str]]
 
     def endpoint(self, origin: datetime, horizon: str) -> datetime | None:
         """Return a supported endpoint only when every M1 point is present."""
@@ -104,11 +105,11 @@ def run_wfa(config_path: Path) -> dict[str, Any]:
     """Emit and then associate causal WFA reference forecasts from synthetic input only."""
     config = _read_config(config_path)
     record = ingest_mt5_csv(config["input_path"], config["origin"])
-    market = _market_series(record["market_data"]["bars"])
+    market = _market_series(record["market_data"]["bars"], record["market_data"]["gaps"])
     folds = _folds(market.dates, config["geometry"])
     if not folds:
         raise WfaError("input does not contain enough observed trading dates for one WFA fold")
-    result_folds = [_run_fold(market, fold) for fold in folds]
+    result_folds = [_rejected_fold(fold) if _fold_crosses_gap(market, fold) else _run_fold(market, fold) for fold in folds]
     artifact = LOCAL_ARTIFACT_ROOT / "wfa" / f"{record['input_identity']['sha256']}-{config['geometry']}.json"
     result = {"status": "completed", "geometry": config["geometry"], "input_identity": record["input_identity"], "folds": result_folds, "artifact": {"record_path": str(artifact)}}
     artifact.parent.mkdir(parents=True, exist_ok=True)
@@ -125,14 +126,15 @@ def _read_config(config_path: Path) -> dict[str, Any]:
         geometry = content["wfa"]["geometry"]
         input_path = (path.parent / run["input_path"]).resolve()
         origin = run["origin"]
+        fixture = run["fixture"]
     except (OSError, KeyError, TypeError, tomllib.TOMLDecodeError) as error:
-        raise WfaError("configuration requires [run] input_path/origin and [wfa] geometry") from error
-    if geometry not in {"rolling", "anchored"} or not isinstance(origin, str) or not origin.startswith("synthetic"):
-        raise WfaError("Issue #5 accepts only a synthetic origin and rolling or anchored geometry")
+        raise WfaError("configuration requires [run] fixture/input_path/origin and [wfa] geometry") from error
+    if geometry not in {"rolling", "anchored"} or fixture != "synthetic-wfa/v1" or origin != "synthetic WFA fixture":
+        raise WfaError("Issue #5 accepts only the declared synthetic WFA fixture and rolling or anchored geometry")
     return {"input_path": input_path, "origin": origin, "geometry": geometry}
 
 
-def _market_series(bars: list[dict[str, Any]]) -> MarketSeries:
+def _market_series(bars: list[dict[str, Any]], gaps: list[dict[str, str]]) -> MarketSeries:
     """Index ordered UTC bars once so all target paths share the same contract."""
     dates: list[date] = []
     last_by_date: dict[date, dict[str, Any]] = {}
@@ -156,7 +158,21 @@ def _market_series(bars: list[dict[str, Any]]) -> MarketSeries:
     logarithms = [0] * (len(bars) + 1)
     for value in range(2, len(logarithms)):
         logarithms[value] = logarithms[value // 2] + 1
-    return MarketSeries(bars, dates, {bar["timestamp"]: index for index, bar in enumerate(bars)}, {bar["timestamp"]: bar for bar in bars}, last_by_date, variation, maximums, minimums, logarithms)
+    return MarketSeries(bars, dates, {bar["timestamp"]: index for index, bar in enumerate(bars)}, {bar["timestamp"]: bar for bar in bars}, last_by_date, variation, maximums, minimums, logarithms, gaps)
+
+
+def _fold_crosses_gap(market: MarketSeries, fold: dict[str, list[date]]) -> bool:
+    """Reject a fold when its declared IS/OOS interval contains an input gap."""
+    first = next(bar for bar in market.bars if datetime.fromisoformat(bar["timestamp"]).date() == fold["is"][0])
+    last = market.last_by_date[fold["oos"][-1]]
+    start = datetime.fromisoformat(first["timestamp"])
+    end = datetime.fromisoformat(last["timestamp"])
+    return any(start < datetime.fromisoformat(gap["before"]) <= end for gap in market.gaps)
+
+
+def _rejected_fold(fold: dict[str, list[date]]) -> dict[str, Any]:
+    """Expose a known gap as a fold-level rejection without fitting a model."""
+    return {"status": "rejected", "is": {"start": fold["is"][0].isoformat(), "end": fold["is"][-1].isoformat(), "trading_date_count": len(fold["is"])}, "oos": {"start": fold["oos"][0].isoformat(), "end": fold["oos"][-1].isoformat(), "trading_date_count": len(fold["oos"])}, "predictions": [], "target_associations": [], "rejections": [{"reason": "gap_in_fold"}]}
 
 
 def _folds(dates: list[date], geometry: str) -> list[dict[str, list[date]]]:
