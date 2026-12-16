@@ -17,6 +17,7 @@ import sys
 
 from ml_regimes.bootstrap import BootstrapError, initialize_investigation_run
 from ml_regimes.ingestion import InputContractError, ingest_mt5_csv
+from ml_regimes.dataset import DatasetError, build_fold_dataset
 
 
 def main() -> int:
@@ -28,11 +29,13 @@ def main() -> int:
     ingest_parser = subcommands.add_parser("ingest", help="validate one MT5-compatible local input")
     ingest_parser.add_argument("--input", required=True, type=Path, help="path to local MT5 CSV")
     ingest_parser.add_argument("--origin", required=True, help="human-readable local input origin")
+    dataset_parser = subcommands.add_parser("dataset", help="build deterministic fold-cutoff targets")
+    dataset_parser.add_argument("--config", required=True, type=Path, help="path to dataset TOML")
     arguments = parser.parse_args()
 
     try:
-        result = initialize_investigation_run(arguments.config) if arguments.command == "run" else ingest_mt5_csv(arguments.input, arguments.origin)
-    except (BootstrapError, InputContractError) as error:
+        result = initialize_investigation_run(arguments.config) if arguments.command == "run" else (ingest_mt5_csv(arguments.input, arguments.origin) if arguments.command == "ingest" else build_fold_dataset(arguments.config))
+    except (BootstrapError, InputContractError, DatasetError) as error:
         print(json.dumps({"status": "rejected", "reason": str(error)}), file=sys.stderr)
         return 2
 
