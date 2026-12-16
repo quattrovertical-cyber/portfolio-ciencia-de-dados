@@ -1,2 +1,5 @@
 ## Local outputs from investigation runs
 /artifacts/
+
+## Local raw market data
+/data/
