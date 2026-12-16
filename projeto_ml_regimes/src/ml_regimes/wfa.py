@@ -1,8 +1,9 @@
-"""Run causal walk-forward reference forecasts on normalized synthetic market data."""
+"""Run causal walk-forward reference forecasts on the synthetic market fixture."""
 
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 import json
 from pathlib import Path
@@ -16,49 +17,107 @@ from ml_regimes.bootstrap import LOCAL_ARTIFACT_ROOT
 from ml_regimes.ingestion import ingest_mt5_csv
 
 
-HORIZONS = {
-    "15m": timedelta(minutes=15),
-    "30m": timedelta(minutes=30),
-    "1h": timedelta(hours=1),
-    "4h": timedelta(hours=4),
-}
+HORIZONS = {"15m": timedelta(minutes=15), "30m": timedelta(minutes=30), "1h": timedelta(hours=1), "4h": timedelta(hours=4)}
 HORIZON_NAMES = (*HORIZONS, "D1", "W1")
+CONTINUOUS_TARGETS = ("signed_displacement", "amplitude", "upper_excursion", "lower_excursion", "directional_efficiency")
+QUANTILES = (0.1, 0.5, 0.9)
 ROLLING_IS_DATES = 21
 OOS_DATES = 5
 ANCHORED_IS_DATES = (21, 42, 63)
-QUANTILES = (0.1, 0.5, 0.9)
 
 
 class WfaError(ValueError):
-    """Raised when a WFA configuration cannot produce causal folds."""
+    """Raised when a synthetic WFA declaration cannot produce causal folds."""
+
+
+@dataclass(frozen=True)
+class MarketSeries:
+    """Indexed normalized bars supporting causal target calculations in constant time."""
+
+    bars: list[dict[str, Any]]
+    dates: list[date]
+    positions: dict[str, int]
+    by_time: dict[str, dict[str, Any]]
+    last_by_date: dict[date, dict[str, Any]]
+    prefix_variation: list[float]
+    maximums: list[list[float]]
+    minimums: list[list[float]]
+    logarithms: list[int]
+
+    def endpoint(self, origin: datetime, horizon: str) -> datetime | None:
+        """Return a supported endpoint only when every M1 point is present."""
+        if horizon in HORIZONS:
+            end = origin + HORIZONS[horizon]
+            if end.isoformat() not in self.by_time:
+                return None
+        else:
+            future_dates = [observed for observed in self.dates if observed > origin.date()]
+            position = 0 if horizon == "D1" else 4
+            if len(future_dates) <= position:
+                return None
+            end = datetime.fromisoformat(self.last_by_date[future_dates[position]]["timestamp"])
+        expected_minutes = int((end - origin).total_seconds() / 60)
+        return end if self.positions[end.isoformat()] - self.positions[origin.isoformat()] == expected_minutes else None
+
+    def forecast_endpoint(self, cutoff: datetime, oos_dates: list[date], horizon: str) -> datetime:
+        """Schedule an OOS endpoint without reading any future target value."""
+        if horizon in HORIZONS:
+            return cutoff + HORIZONS[horizon]
+        selected = oos_dates[0] if horizon == "D1" else oos_dates[-1]
+        return datetime.fromisoformat(self.last_by_date[selected]["timestamp"])
+
+    def target(self, origin: datetime, base: float, horizon: str) -> dict[str, float | int | str] | None:
+        """Build a complete target only after its endpoint is supported and realized."""
+        end = self.endpoint(origin, horizon)
+        if end is None:
+            return None
+        start_index = self.positions[origin.isoformat()]
+        end_index = self.positions[end.isoformat()]
+        displacement = self.bars[end_index]["close"] - base
+        upper = self._range_maximum(start_index + 1, end_index + 1)
+        lower = self._range_minimum(start_index + 1, end_index + 1)
+        variation = self.prefix_variation[end_index] - self.prefix_variation[start_index]
+        return {
+            "target_end": end.isoformat(),
+            "direction": (displacement > 0) - (displacement < 0),
+            "signed_displacement": displacement,
+            "amplitude": max(base, upper) - min(base, lower),
+            "upper_excursion": upper - base,
+            "lower_excursion": lower - base,
+            "directional_efficiency": 0.0 if variation == 0 else abs(displacement) / variation,
+        }
+
+    def _range_maximum(self, start: int, end: int) -> float:
+        length = end - start
+        level = self.logarithms[length]
+        width = 1 << level
+        return max(self.maximums[level][start], self.maximums[level][end - width])
+
+    def _range_minimum(self, start: int, end: int) -> float:
+        length = end - start
+        level = self.logarithms[length]
+        width = 1 << level
+        return min(self.minimums[level][start], self.minimums[level][end - width])
 
 
 def run_wfa(config_path: Path) -> dict[str, Any]:
-    """Emit frozen reference forecasts at deterministic WFA fold cutoffs."""
+    """Emit and then associate causal WFA reference forecasts from synthetic input only."""
     config = _read_config(config_path)
     record = ingest_mt5_csv(config["input_path"], config["origin"])
-    bars = record["market_data"]["bars"]
-    dates = _trading_dates(bars)
-    folds = _folds(dates, config["geometry"])
+    market = _market_series(record["market_data"]["bars"])
+    folds = _folds(market.dates, config["geometry"])
     if not folds:
         raise WfaError("input does not contain enough observed trading dates for one WFA fold")
-
-    result_folds = [_run_fold(bars, dates, fold) for fold in folds]
+    result_folds = [_run_fold(market, fold) for fold in folds]
     artifact = LOCAL_ARTIFACT_ROOT / "wfa" / f"{record['input_identity']['sha256']}-{config['geometry']}.json"
-    result = {
-        "status": "completed",
-        "geometry": config["geometry"],
-        "input_identity": record["input_identity"],
-        "folds": result_folds,
-        "artifact": {"record_path": str(artifact)},
-    }
+    result = {"status": "completed", "geometry": config["geometry"], "input_identity": record["input_identity"], "folds": result_folds, "artifact": {"record_path": str(artifact)}}
     artifact.parent.mkdir(parents=True, exist_ok=True)
     artifact.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return result
 
 
 def _read_config(config_path: Path) -> dict[str, Any]:
-    """Read the small WFA declaration relative to its versioned TOML file."""
+    """Read the Issue #5 synthetic-fixture declaration relative to its TOML file."""
     path = config_path.resolve()
     try:
         content = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -68,258 +127,172 @@ def _read_config(config_path: Path) -> dict[str, Any]:
         origin = run["origin"]
     except (OSError, KeyError, TypeError, tomllib.TOMLDecodeError) as error:
         raise WfaError("configuration requires [run] input_path/origin and [wfa] geometry") from error
-    if geometry not in {"rolling", "anchored"} or not isinstance(origin, str) or not origin:
-        raise WfaError("geometry must be rolling or anchored and origin must be non-empty")
+    if geometry not in {"rolling", "anchored"} or not isinstance(origin, str) or not origin.startswith("synthetic"):
+        raise WfaError("Issue #5 accepts only a synthetic origin and rolling or anchored geometry")
     return {"input_path": input_path, "origin": origin, "geometry": geometry}
 
 
-def _trading_dates(bars: list[dict[str, Any]]) -> list[date]:
-    """Return ordered UTC civil dates that actually contain market bars."""
+def _market_series(bars: list[dict[str, Any]]) -> MarketSeries:
+    """Index ordered UTC bars once so all target paths share the same contract."""
     dates: list[date] = []
+    last_by_date: dict[date, dict[str, Any]] = {}
     for bar in bars:
         observed = datetime.fromisoformat(bar["timestamp"]).date()
         if not dates or observed != dates[-1]:
             dates.append(observed)
-    return dates
+        last_by_date[observed] = bar
+    closes = [bar["close"] for bar in bars]
+    variation = [0.0]
+    for previous, current in zip(closes, closes[1:]):
+        variation.append(variation[-1] + abs(current - previous))
+    highs = [bar["high"] for bar in bars]
+    lows = [bar["low"] for bar in bars]
+    maximums, minimums = [highs], [lows]
+    width = 1
+    while width * 2 <= len(bars):
+        maximums.append([max(left, right) for left, right in zip(maximums[-1], maximums[-1][width:])])
+        minimums.append([min(left, right) for left, right in zip(minimums[-1], minimums[-1][width:])])
+        width *= 2
+    logarithms = [0] * (len(bars) + 1)
+    for value in range(2, len(logarithms)):
+        logarithms[value] = logarithms[value // 2] + 1
+    return MarketSeries(bars, dates, {bar["timestamp"]: index for index, bar in enumerate(bars)}, {bar["timestamp"]: bar for bar in bars}, last_by_date, variation, maximums, minimums, logarithms)
 
 
 def _folds(dates: list[date], geometry: str) -> list[dict[str, list[date]]]:
-    """Produce non-overlapping OOS folds from observed trading dates only."""
+    """Construct folds solely by UTC dates observed in the synthetic market."""
     if geometry == "rolling":
-        return [
-            {"is": dates[start : start + ROLLING_IS_DATES], "oos": dates[start + ROLLING_IS_DATES : start + ROLLING_IS_DATES + OOS_DATES]}
-            for start in range(0, len(dates) - ROLLING_IS_DATES - OOS_DATES + 1, OOS_DATES)
-        ]
-
+        return [{"is": dates[start:start + ROLLING_IS_DATES], "oos": dates[start + ROLLING_IS_DATES:start + ROLLING_IS_DATES + OOS_DATES]} for start in range(0, len(dates) - ROLLING_IS_DATES - OOS_DATES + 1, OOS_DATES)]
     folds: list[dict[str, list[date]]] = []
     cycle_start = 0
     while cycle_start < len(dates):
-        for is_size in ANCHORED_IS_DATES:
-            oos_start = cycle_start + is_size
+        for size in ANCHORED_IS_DATES:
+            oos_start = cycle_start + size
             if oos_start + OOS_DATES > len(dates):
                 return folds
-            folds.append({"is": dates[cycle_start:oos_start], "oos": dates[oos_start : oos_start + OOS_DATES]})
+            folds.append({"is": dates[cycle_start:oos_start], "oos": dates[oos_start:oos_start + OOS_DATES]})
         cycle_start += ANCHORED_IS_DATES[-1] + OOS_DATES
     return folds
 
 
-def _run_fold(bars: list[dict[str, Any]], dates: list[date], fold: dict[str, list[date]]) -> dict[str, Any]:
-    """Fit references only on realized IS labels and freeze one OOS forecast set."""
-    cutoff_bar = next(bar for bar in reversed(bars) if _bar_date(bar) == fold["is"][-1])
+def _run_fold(market: MarketSeries, fold: dict[str, list[date]]) -> dict[str, Any]:
+    """Fit on realized IS, freeze all forecasts, then collect realized OOS targets."""
+    cutoff_bar = market.last_by_date[fold["is"][-1]]
     cutoff = datetime.fromisoformat(cutoff_bar["timestamp"])
-    by_time = {bar["timestamp"]: bar for bar in bars}
-    positions = {bar["timestamp"]: index for index, bar in enumerate(bars)}
-    last_by_date = {_bar_date(bar): bar for bar in bars}
-    training = {name: _training_samples(bars, by_time, positions, last_by_date, dates, fold["is"], cutoff, name) for name in HORIZON_NAMES}
+    training = {horizon: _training_samples(market, fold["is"], cutoff, horizon) for horizon in HORIZON_NAMES}
     predictions: list[dict[str, Any]] = []
-    supported_endpoints: dict[str, datetime] = {}
+    endpoints: dict[str, datetime] = {}
     rejections: list[dict[str, str]] = []
     for horizon, samples in training.items():
         if not samples:
             rejections.append({"horizon": horizon, "reason": "no_realized_is_targets"})
             continue
-        endpoint = _supported_endpoint(cutoff, by_time, positions, last_by_date, dates, horizon)
-        if endpoint is None:
-            rejections.append({"horizon": horizon, "reason": "missing_or_gap_support"})
-            continue
-        if endpoint.date() > fold["oos"][-1]:
-            rejections.append({"horizon": horizon, "reason": "outside_oos"})
-            continue
-        supported_endpoints[horizon] = endpoint
-        predictions.extend(_frozen_predictions(horizon, cutoff, samples, endpoint, cutoff_bar["close"]))
-
-    if not predictions:
-        raise WfaError("fold has no supported horizon with realized IS targets and OOS support")
-    associations = _associate_realized_targets(
-        cutoff,
-        cutoff_bar["close"],
-        bars,
-        by_time,
-        positions,
-        last_by_date,
-        dates,
-        supported_endpoints,
-    )
-    latest_target_end = max(sample["target_end"] for samples in training.values() for sample in samples)
-    return {
-        "cutoff": cutoff.isoformat(),
-        "is": {"start": fold["is"][0].isoformat(), "end": fold["is"][-1].isoformat(), "trading_date_count": len(fold["is"])},
-        "oos": {"start": fold["oos"][0].isoformat(), "end": fold["oos"][-1].isoformat(), "trading_date_count": len(fold["oos"])},
-        "training": {"latest_target_end": latest_target_end, "sample_count_by_horizon": {name: len(samples) for name, samples in training.items()}},
-        "predictions": predictions,
-        "target_associations": associations,
-        "rejections": rejections,
-    }
+        endpoint = market.forecast_endpoint(cutoff, fold["oos"], horizon)
+        endpoints[horizon] = endpoint
+        predictions.extend(_frozen_predictions(horizon, cutoff, endpoint, cutoff_bar["close"], samples))
+    associations = _associate_targets(market, cutoff, cutoff_bar["close"], endpoints, rejections)
+    latest = max(sample["target_end"] for samples in training.values() for sample in samples)
+    return {"cutoff": cutoff.isoformat(), "is": {"start": fold["is"][0].isoformat(), "end": fold["is"][-1].isoformat(), "trading_date_count": len(fold["is"])}, "oos": {"start": fold["oos"][0].isoformat(), "end": fold["oos"][-1].isoformat(), "trading_date_count": len(fold["oos"])}, "training": {"latest_target_end": latest, "sample_count_by_horizon": {horizon: len(samples) for horizon, samples in training.items()}}, "predictions": predictions, "target_associations": associations, "rejections": rejections}
 
 
-def _training_samples(
-    bars: list[dict[str, Any]],
-    by_time: dict[str, dict[str, Any]],
-    positions: dict[str, int],
-    last_by_date: dict[date, dict[str, Any]],
-    dates: list[date],
-    is_dates: list[date],
-    cutoff: datetime,
-    horizon: str,
-) -> list[dict[str, Any]]:
-    """Return only historical origins whose complete target ends inside this fold's IS."""
-    samples: list[dict[str, Any]] = []
-    for bar in bars:
+def _training_samples(market: MarketSeries, is_dates: list[date], cutoff: datetime, horizon: str) -> list[dict[str, Any]]:
+    """Keep every IS origin whose complete target interval ends no later than cutoff."""
+    samples = []
+    for bar in market.bars:
         origin = datetime.fromisoformat(bar["timestamp"])
-        if _bar_date(bar) not in is_dates or origin >= cutoff:
+        if origin.date() not in is_dates or origin >= cutoff:
             continue
-        target = _target_from_origin(origin, bar["close"], bars, by_time, positions, last_by_date, dates, horizon)
-        if target is not None and datetime.fromisoformat(target["target_end"]) <= cutoff:
+        target = market.target(origin, bar["close"], horizon)
+        if target is not None and datetime.fromisoformat(str(target["target_end"])) <= cutoff:
             samples.append({"feature": bar["close"], **target})
     return samples
 
 
-def _target_from_origin(
-    origin: datetime,
-    base: float,
-    bars: list[dict[str, Any]],
-    by_time: dict[str, dict[str, Any]],
-    positions: dict[str, int],
-    last_by_date: dict[date, dict[str, Any]],
-    dates: list[date],
-    horizon: str,
-) -> dict[str, Any] | None:
-    """Build one supported signed-displacement and direction target without crossing a gap."""
-    end = _supported_endpoint(origin, by_time, positions, last_by_date, dates, horizon)
-    if end is None:
-        return None
-    origin_index = positions[origin.isoformat()]
-    end_index = positions[end.isoformat()]
-    displacement = bars[end_index]["close"] - base
-    return {"target_end": end.isoformat(), "direction": (displacement > 0) - (displacement < 0), "signed_displacement": displacement}
-
-
-def _supported_endpoint(
-    origin: datetime,
-    by_time: dict[str, dict[str, Any]],
-    positions: dict[str, int],
-    last_by_date: dict[date, dict[str, Any]],
-    dates: list[date],
-    horizon: str,
-) -> datetime | None:
-    """Resolve endpoint support without reading the future target value."""
-    if horizon in HORIZONS:
-        candidate = origin + HORIZONS[horizon]
-        end = candidate if candidate.isoformat() in by_time else None
-    else:
-        future_dates = [observed for observed in dates if observed > origin.date()]
-        position = 0 if horizon == "D1" else 4
-        end = datetime.fromisoformat(last_by_date[future_dates[position]]["timestamp"]) if len(future_dates) > position else None
-    if end is None:
-        return None
-    expected_minutes = int((end - origin).total_seconds() / 60)
-    return end if positions[end.isoformat()] - positions[origin.isoformat()] == expected_minutes else None
-
-
-def _frozen_predictions(
-    horizon: str,
-    cutoff: datetime,
-    samples: list[dict[str, Any]],
-    endpoint: datetime,
-    feature: float,
-) -> list[dict[str, Any]]:
-    """Fit empirical and regularized-linear references on IS-only samples, then freeze forecasts."""
+def _frozen_predictions(horizon: str, cutoff: datetime, endpoint: datetime, feature: float, samples: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Freeze empirical and calibrated GLM forecasts before OOS target collection."""
     split = max(1, int(len(samples) * 0.8))
-    fit_samples = samples[:split]
-    calibration_samples = samples[split:]
-    empirical = _empirical_prediction(fit_samples)
-    linear = _linear_prediction(
-        fit_samples,
-        calibration_samples,
-        feature,
-    )
-    base = {"origin": cutoff.isoformat(), "horizon": horizon, "status": "frozen", "target_end": endpoint.isoformat()}
+    fit_samples, calibration_samples = samples[:split], samples[split:]
+    base = {"origin": cutoff.isoformat(), "horizon": horizon, "target_end": endpoint.isoformat(), "status": "frozen"}
     calibration_end = calibration_samples[-1]["target_end"] if calibration_samples else fit_samples[-1]["target_end"]
-    return [{**base, "model": "empirical", **empirical}, {**base, "model": "linear", "calibration_latest_target_end": calibration_end, **linear}]
-
-
-def _associate_realized_targets(
-    cutoff: datetime,
-    base: float,
-    bars: list[dict[str, Any]],
-    by_time: dict[str, dict[str, Any]],
-    positions: dict[str, int],
-    last_by_date: dict[date, dict[str, Any]],
-    dates: list[date],
-    supported_endpoints: dict[str, datetime],
-) -> list[dict[str, Any]]:
-    """Associate OOS labels only after every forecast record has been frozen."""
-    associations: list[dict[str, Any]] = []
-    for horizon in supported_endpoints:
-        target = _target_from_origin(cutoff, base, bars, by_time, positions, last_by_date, dates, horizon)
-        if target is None:
-            raise WfaError("supported OOS endpoint became unavailable before target association")
-        associations.append(
-            {
-                "origin": cutoff.isoformat(),
-                "horizon": horizon,
-                "status": "realized_after_freeze",
-                **target,
-            }
-        )
-    return associations
+    return [{**base, "model": "empirical", **_empirical_prediction(samples)}, {**base, "model": "linear", "calibration_latest_target_end": calibration_end, **_linear_prediction(fit_samples, calibration_samples, feature)}]
 
 
 def _empirical_prediction(samples: list[dict[str, Any]]) -> dict[str, Any]:
-    """Emit IS-only direction frequencies and median displacement without features."""
+    """Use all eligible IS targets for unconditional probabilities and quantiles."""
     directions = Counter(sample["direction"] for sample in samples)
-    total = len(samples)
-    displacements = [sample["signed_displacement"] for sample in samples]
-    quantiles = {str(quantile): _quantile(displacements, quantile) for quantile in QUANTILES}
-    return {
-        "direction_probabilities": {str(direction): directions[direction] / total for direction in (-1, 0, 1)},
-        "signed_displacement": quantiles["0.5"],
-        "signed_displacement_quantiles": quantiles,
-        "calibration_sample_count": 0,
-    }
+    return {"direction_probabilities": {str(value): directions[value] / len(samples) for value in (-1, 0, 1)}, "continuous_targets": _empirical_continuous(samples), "calibration_sample_count": 0}
 
 
-def _linear_prediction(
-    fit_samples: list[dict[str, Any]],
-    calibration_samples: list[dict[str, Any]],
-    feature: float,
-) -> dict[str, Any]:
-    """Fit L2 logistic/Ridge on earlier IS rows and calibrate the point forecast on later IS rows."""
-    features = [[sample["feature"]] for sample in fit_samples]
-    scaler = StandardScaler().fit(features)
-    transformed = scaler.transform(features)
+def _empirical_continuous(samples: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Summarize each continuous predictive target from the entire IS sample."""
+    return {name: _target_summary([float(sample[name]) for sample in samples]) for name in CONTINUOUS_TARGETS}
+
+
+def _linear_prediction(fit_samples: list[dict[str, Any]], calibration_samples: list[dict[str, Any]], feature: float) -> dict[str, Any]:
+    """Fit L2 models on earlier IS and calibrate probabilities/residuals on later IS."""
+    scaler = StandardScaler().fit([[sample["feature"]] for sample in fit_samples])
+    fit_features = scaler.transform([[sample["feature"]] for sample in fit_samples])
+    origin_feature = scaler.transform([[feature]])
     directions = [sample["direction"] for sample in fit_samples]
-    direction = LogisticRegression(C=1.0, max_iter=200).fit(transformed, directions) if len(set(directions)) > 1 else None
-    displacement = Ridge(alpha=1.0).fit(transformed, [sample["signed_displacement"] for sample in fit_samples])
-    transformed_origin = scaler.transform([[feature]])
-    probabilities = {str(direction_class): 0.0 for direction_class in (-1, 0, 1)}
-    if direction is None:
-        probabilities[str(directions[0])] = 1.0
-    else:
-        probabilities.update({str(value): float(probability) for value, probability in zip(direction.classes_, direction.predict_proba(transformed_origin)[0])})
-    residuals = [0.0]
+    probabilities = _calibrated_probabilities(directions, fit_features, calibration_samples, scaler, origin_feature)
+    ridge = Ridge(alpha=1.0).fit(fit_features, [[sample[name] for name in CONTINUOUS_TARGETS] for sample in fit_samples])
+    point = ridge.predict(origin_feature)[0]
+    residuals = {name: [0.0] for name in CONTINUOUS_TARGETS}
     if calibration_samples:
         calibration_features = scaler.transform([[sample["feature"]] for sample in calibration_samples])
-        residuals = [sample["signed_displacement"] - predicted for sample, predicted in zip(calibration_samples, displacement.predict(calibration_features))]
-    point = float(displacement.predict(transformed_origin)[0])
-    quantiles = {str(quantile): point + _quantile(residuals, quantile) for quantile in QUANTILES}
-    return {
-        "direction_probabilities": probabilities,
-        "signed_displacement": quantiles["0.5"],
-        "signed_displacement_quantiles": quantiles,
-        "calibration_sample_count": len(calibration_samples),
-    }
+        for sample, predicted in zip(calibration_samples, ridge.predict(calibration_features)):
+            for index, name in enumerate(CONTINUOUS_TARGETS):
+                residuals[name].append(float(sample[name]) - float(predicted[index]))
+    continuous = {name: _target_summary([float(point[index]) + residual for residual in residuals[name]]) for index, name in enumerate(CONTINUOUS_TARGETS)}
+    return {"direction_probabilities": probabilities, "continuous_targets": continuous, "calibration_sample_count": len(calibration_samples)}
+
+
+def _calibrated_probabilities(directions: list[int], features: Any, calibration: list[dict[str, Any]], scaler: StandardScaler, origin_feature: Any) -> dict[str, float]:
+    """Apply a chronological frequency correction to L2 logistic probabilities."""
+    probabilities = {str(value): 0.0 for value in (-1, 0, 1)}
+    if len(set(directions)) == 1:
+        probabilities[str(directions[0])] = 1.0
+        return probabilities
+    classifier = LogisticRegression(C=1.0, max_iter=200).fit(features, directions)
+    raw_origin = {value: float(probability) for value, probability in zip(classifier.classes_, classifier.predict_proba(origin_feature)[0])}
+    if not calibration:
+        probabilities.update({str(value): raw_origin.get(value, 0.0) for value in (-1, 0, 1)})
+        return probabilities
+    calibration_features = scaler.transform([[sample["feature"]] for sample in calibration])
+    raw_calibration = classifier.predict_proba(calibration_features)
+    weights: dict[int, float] = {}
+    for index, value in enumerate(classifier.classes_):
+        observed = sum(sample["direction"] == value for sample in calibration) / len(calibration)
+        expected = sum(row[index] for row in raw_calibration) / len(calibration)
+        weights[int(value)] = observed / expected if expected else 0.0
+    adjusted = {value: raw_origin.get(value, 0.0) * weights.get(value, 0.0) for value in (-1, 0, 1)}
+    total = sum(adjusted.values())
+    probabilities.update({str(value): adjusted[value] / total if total else raw_origin.get(value, 0.0) for value in (-1, 0, 1)})
+    return probabilities
+
+
+def _associate_targets(market: MarketSeries, cutoff: datetime, base: float, endpoints: dict[str, datetime], rejections: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Collect realized targets only after all forecast records have been frozen."""
+    associations = []
+    for horizon, endpoint in endpoints.items():
+        target = market.target(cutoff, base, horizon)
+        if target is None or target["target_end"] != endpoint.isoformat():
+            rejections.append({"horizon": horizon, "reason": "missing_or_gap_support"})
+            continue
+        associations.append({"origin": cutoff.isoformat(), "horizon": horizon, "status": "realized_after_freeze", **target})
+    return associations
+
+
+def _target_summary(values: list[float]) -> dict[str, Any]:
+    """Return median point forecast and deterministic quantiles for one target."""
+    quantiles = {str(probability): _quantile(values, probability) for probability in QUANTILES}
+    return {"point": quantiles["0.5"], "quantiles": quantiles}
 
 
 def _quantile(values: list[float], probability: float) -> float:
-    """Return a deterministic linear-interpolated quantile for one IS-only sample."""
+    """Calculate a deterministic linearly interpolated quantile."""
     ordered = sorted(values)
     position = (len(ordered) - 1) * probability
     lower = int(position)
     upper = min(lower + 1, len(ordered) - 1)
     return float(ordered[lower] + (ordered[upper] - ordered[lower]) * (position - lower))
-
-
-def _bar_date(bar: dict[str, Any]) -> date:
-    """Read the UTC civil date carried by a normalized market bar."""
-    return datetime.fromisoformat(bar["timestamp"]).date()

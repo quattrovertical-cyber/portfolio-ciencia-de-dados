@@ -47,7 +47,8 @@ class WfaCliTests(unittest.TestCase):
             self.assertEqual({prediction["model"] for prediction in fold["predictions"]}, {"empirical", "linear"})
             self.assertEqual({prediction["horizon"] for prediction in fold["predictions"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})
             self.assertTrue(all(prediction["origin"] == fold["cutoff"] and prediction["status"] == "frozen" for prediction in fold["predictions"]))
-            self.assertTrue(all(set(prediction["signed_displacement_quantiles"]) == {"0.1", "0.5", "0.9"} for prediction in fold["predictions"]))
+            self.assertTrue(all(set(prediction["continuous_targets"]) == {"signed_displacement", "amplitude", "upper_excursion", "lower_excursion", "directional_efficiency"} for prediction in fold["predictions"]))
+            self.assertTrue(all(set(prediction["continuous_targets"]["signed_displacement"]["quantiles"]) == {"0.1", "0.5", "0.9"} for prediction in fold["predictions"]))
             linear_predictions = [prediction for prediction in fold["predictions"] if prediction["model"] == "linear"]
             self.assertTrue(all(prediction["calibration_latest_target_end"] <= fold["cutoff"] for prediction in linear_predictions))
             self.assertEqual({association["horizon"] for association in fold["target_associations"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})
@@ -103,6 +104,7 @@ class WfaCliTests(unittest.TestCase):
             rejected = {item["horizon"]: item["reason"] for item in first_fold["rejections"]}
             self.assertEqual(rejected["D1"], "missing_or_gap_support")
             self.assertEqual(rejected["W1"], "missing_or_gap_support")
+            self.assertEqual({prediction["horizon"] for prediction in first_fold["predictions"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})
 
     def _write_synthetic_market(self, path: Path, trading_dates: int, skipped_minutes: set[int] | None = None) -> None:
         """Write continuous M1 prices with changing directions for WFA-only tests."""
