@@ -15,6 +15,8 @@ from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostin
 from sklearn.preprocessing import StandardScaler
 
 from ml_regimes.bootstrap import LOCAL_ARTIFACT_ROOT
+from ml_regimes.fanmlp import HORIZONS as FANMLP_HORIZONS, frozen_prediction as fanmlp_frozen_prediction, target_vector
+from ml_regimes.features import feature_variants
 from ml_regimes.ingestion import ingest_mt5_csv
 
 
@@ -207,6 +209,17 @@ def _run_fold(market: MarketSeries, fold: dict[str, list[date]]) -> dict[str, An
         endpoint = market.forecast_endpoint(cutoff, fold["oos"], horizon)
         endpoints[horizon] = endpoint
         predictions.extend(_frozen_predictions(horizon, cutoff, endpoint, cutoff_bar["close"], samples))
+    fanmlp_samples = _fanmlp_training_samples(market, fold["is"], cutoff)
+    origin_index = market.positions[cutoff.isoformat()]
+    origin_variants = feature_variants(market.bars, origin_index)
+    if fanmlp_samples and origin_variants:
+        split = max(1, int(len(fanmlp_samples) * 0.8))
+        calibration_end = fanmlp_samples[split:][-1]["latest_target_end"] if fanmlp_samples[split:] else fanmlp_samples[:split][-1]["latest_target_end"]
+        for record in fanmlp_frozen_prediction(fanmlp_samples, origin_variants):
+            horizon = record["horizon"]
+            predictions.append({**record, "origin": cutoff.isoformat(), "target_end": endpoints[horizon].isoformat(), "status": "frozen", "calibration_latest_target_end": calibration_end})
+    else:
+        rejections.append({"model": "fanmlp", "reason": "no_feature_valid_realized_is_targets"})
     associations = _associate_targets(market, cutoff, cutoff_bar["close"], endpoints, rejections)
     latest = max(sample["target_end"] for samples in training.values() for sample in samples)
     return {"cutoff": cutoff.isoformat(), "is": {"start": fold["is"][0].isoformat(), "end": fold["is"][-1].isoformat(), "trading_date_count": len(fold["is"])}, "oos": {"start": fold["oos"][0].isoformat(), "end": fold["oos"][-1].isoformat(), "trading_date_count": len(fold["oos"])}, "training": {"latest_target_end": latest, "sample_count_by_horizon": {horizon: len(samples) for horizon, samples in training.items()}}, "predictions": predictions, "target_associations": associations, "rejections": rejections}
@@ -222,6 +235,24 @@ def _training_samples(market: MarketSeries, is_dates: list[date], cutoff: dateti
         target = market.target(origin, bar["close"], horizon)
         if target is not None and datetime.fromisoformat(str(target["target_end"])) <= cutoff:
             samples.append({"feature": bar["close"], **target})
+    return samples
+
+
+def _fanmlp_training_samples(market: MarketSeries, is_dates: list[date], cutoff: datetime) -> list[dict[str, Any]]:
+    """Build only feature-valid IS rows whose six multitask targets are realized."""
+    samples: list[dict[str, Any]] = []
+    for index, bar in enumerate(market.bars):
+        origin = datetime.fromisoformat(bar["timestamp"])
+        if origin.date() not in is_dates or origin >= cutoff:
+            continue
+        targets = {horizon: market.target(origin, bar["close"], horizon) for horizon in FANMLP_HORIZONS}
+        if any(target is None or datetime.fromisoformat(str(target["target_end"])) > cutoff for target in targets.values()):
+            continue
+        variants = feature_variants(market.bars, index)
+        if variants is None:
+            continue
+        completed = {horizon: target for horizon, target in targets.items() if target is not None}
+        samples.append({"features": variants, "targets": target_vector(completed), "latest_target_end": max(str(target["target_end"]) for target in completed.values())})
     return samples
 
 

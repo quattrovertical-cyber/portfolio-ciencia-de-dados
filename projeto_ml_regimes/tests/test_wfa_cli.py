@@ -44,16 +44,23 @@ class WfaCliTests(unittest.TestCase):
             self.assertEqual(fold["is"]["trading_date_count"], 21)
             self.assertEqual(fold["oos"]["trading_date_count"], 5)
             self.assertLessEqual(fold["training"]["latest_target_end"], fold["cutoff"])
-            self.assertEqual({prediction["model"] for prediction in fold["predictions"]}, {"empirical", "linear", "boosting"})
+            self.assertEqual({prediction["model"] for prediction in fold["predictions"]}, {"empirical", "linear", "boosting", "fanmlp"})
             self.assertEqual({prediction["horizon"] for prediction in fold["predictions"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})
             self.assertTrue(all(prediction["origin"] == fold["cutoff"] and prediction["status"] == "frozen" for prediction in fold["predictions"]))
             self.assertTrue(all(set(prediction["continuous_targets"]) == {"signed_displacement", "amplitude", "upper_excursion", "lower_excursion", "directional_efficiency"} for prediction in fold["predictions"]))
-            self.assertTrue(all(set(prediction["continuous_targets"]["signed_displacement"]["quantiles"]) == {"0.1", "0.5", "0.9"} for prediction in fold["predictions"]))
+            reference_predictions = [prediction for prediction in fold["predictions"] if prediction["model"] != "fanmlp"]
+            self.assertTrue(all(set(prediction["continuous_targets"]["signed_displacement"]["quantiles"]) == {"0.1", "0.5", "0.9"} for prediction in reference_predictions))
             calibrated_predictions = [prediction for prediction in fold["predictions"] if prediction["model"] in {"linear", "boosting"}]
             self.assertTrue(all(prediction["calibration_latest_target_end"] <= fold["cutoff"] for prediction in calibrated_predictions))
             self.assertEqual({association["horizon"] for association in fold["target_associations"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})
             self.assertTrue(all(association["status"] == "realized_after_freeze" for association in fold["target_associations"]))
             self.assertEqual(fold["rejections"], [])
+            fanmlp_predictions = [prediction for prediction in fold["predictions"] if prediction["model"] == "fanmlp"]
+            self.assertEqual({prediction["feature_variant"] for prediction in fanmlp_predictions}, {"base_50", "volume_51", "temporal_56", "temporal_volume_57"})
+            self.assertEqual(len(fanmlp_predictions), 4 * 6)
+            self.assertTrue(all(prediction["output_component_count"] == 132 for prediction in fanmlp_predictions))
+            self.assertTrue(all(prediction["feature_width"] in {50, 51, 56, 57} for prediction in fanmlp_predictions))
+            self.assertTrue(all(set(prediction["continuous_targets"]["signed_displacement"]["quantiles"]) == {"0.05", "0.1", "0.25", "0.5", "0.75", "0.9", "0.95"} for prediction in fanmlp_predictions))
 
     def test_anchored_cycle_uses_observed_21_42_and_63_date_windows(self) -> None:
         """Anchored WFA grows only through its declared observed-date cycle."""
