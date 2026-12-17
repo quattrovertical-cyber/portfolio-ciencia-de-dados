@@ -1,7 +1,7 @@
 # Spec A1 — Vertical slice preditivo verificável
 
-**Versão:** 0.2.3  
-**Commit de referência:** `f2ec24a`  
+**Versão:** 0.2.4  
+**Commit de referência:** `9964d76`  
 **Estado:** Aberta  
 **Revisão:** a versão e o commit de referência serão atualizados somente quando uma tarefa aceita entrar em commit Git.
 
@@ -63,10 +63,10 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 | A300 | Concluída — #4 | Targets multihorizonte | Os seis predictive targets e suas máscaras/semânticas são calculados nos horizons 15m, 30m, 1h, 4h, D1 e W1 a partir do corte WFA. |
 | A301 | Aberta | Features e ablação | As variantes 50/51/56/57 são derivadas da mesma origem histórica elegível. |
 | A302 | Em andamento — #4 | Qualidade de geração | Gaps e features inválidas são expostos por motivo; não há filtro corretivo tardio. |
-| A40 | Em andamento — #5 | Reference models | Empírico, GLM e boosting geram objetos preditivos comparáveis por fold. |
+| A40 | Concluída — #6 | Reference models | Empírico, GLM e boosting geram objetos preditivos comparáveis por fold. |
 | A400 | Concluída — #5 | Empírico | Probabilidades e quantis incondicionais usam exclusivamente IS. |
 | A401 | Concluída — #5 | GLM regularizado | Logística e Ridge usam transformação/calibração cronológica restrita ao IS. |
-| A402 | Aberta | Boosting | Boosting limitado produz probabilidades/localização e calibração cronológica sem busca ampla. |
+| A402 | Concluída — #6 | Boosting | Boosting limitado produz probabilidades/localização e calibração cronológica sem busca ampla. |
 | A50 | Aberta | FanMLP | A rede multitarefa treina nas quatro larguras de entrada e preserva a saída de 110 componentes. |
 | A60 | Em andamento — #5 | Walk-forward analysis | Folds por trading date re-treinam causalmente, emitem e congelam OOS antes da avaliação. |
 | A600 | Concluída — #5 | Calendário WFA | Geometrias rolling e anchored seguem 21/5 e 21/42/63 datas observadas, com OOS suficiente para W1. |
