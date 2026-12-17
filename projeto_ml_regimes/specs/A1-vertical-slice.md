@@ -1,6 +1,6 @@
 # Spec A1 — Vertical slice preditivo verificável
 
-**Versão:** 0.2.4  
+**Versão:** 0.2.5  
 **Commit de referência:** `9964d76`  
 **Estado:** Aberta  
 **Revisão:** a versão e o commit de referência serão atualizados somente quando uma tarefa aceita entrar em commit Git.
@@ -43,7 +43,7 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 - A feature de volume é calculada exclusivamente com informação disponível na IS; sua escala é ajustada somente no IS pelo transformador do modelo.
 - Uma **feature-valid observation** requer vetor finito. Gaps ou valores que inviabilizem o suporte de uma observação produzem rejeição explícita com motivo; a execução falha somente por violação do contrato ou ausência total de observações válidas.
 - A suíte de **reference models** é: distribuição empírica incondicional; logística multinomial L2 para direção e Ridge para targets contínuos, ambos com calibração cronológica apropriada; e Histogram Gradient Boosting probabilístico/de localização com calibração cronológica de resíduos. ARIMA, GARCH, conformal, florestas e ensembles não pertencem à A1.
-- A FanMLP mantém a intenção de saída multitarefa de 110 componentes e camada oculta de 16 unidades, mas sua decomposição por horizon e target deve ser documentada e validada antes da implementação. Ela e todas as referências são treinadas novamente por fold.
+- A FanMLP usa camada oculta de 16 unidades e saída multitarefa de 132 componentes: seis cabeças de 22 saídas, uma para cada horizon (15m, 30m, 1h, 4h, D1 e W1) — direção com 3 probabilidades; deslocamento com 7 quantis; amplitude, eficiência direcional, excursão superior e excursão inferior com 3 quantis cada. A largura de entrada varia somente entre 50, 51, 56 e 57. Ela e todas as referências são treinadas novamente por fold.
 - A WFA usa **trading dates**: datas civis UTC com pelo menos uma barra. Rolling usa 21 datas IS e 5 datas OOS; anchored cíclico usa 21, 42 e 63 datas IS, com reinício após 63. Fins de semana e datas sem dados não contam. A OOS deve comportar integralmente W1.
 - Todo fold ajusta scaler, referências, calibrações e modelo apenas no IS. No corte entre IS e OOS, cada modelo emite e congela uma previsão por horizon; os targets são associados somente quando cada futuro se realiza integralmente na OOS.
 - Avaliação inclui as métricas probabilísticas acordadas: log loss, Brier e seus diagnósticos; pinball, MAE, RMSE, viés, cobertura e interval score; coerência; estabilidade temporal; e diferenciais de perda pareados contra referências. CRPS e inferência dependente formal não pertencem à A1.
@@ -67,7 +67,7 @@ Construir uma única vertical, conduzida por CLI e configuração TOML, que leia
 | A400 | Concluída — #5 | Empírico | Probabilidades e quantis incondicionais usam exclusivamente IS. |
 | A401 | Concluída — #5 | GLM regularizado | Logística e Ridge usam transformação/calibração cronológica restrita ao IS. |
 | A402 | Concluída — #6 | Boosting | Boosting limitado produz probabilidades/localização e calibração cronológica sem busca ampla. |
-| A50 | Aberta | FanMLP | A rede multitarefa treina nas quatro larguras de entrada e preserva a saída de 110 componentes. |
+| A50 | Aberta | FanMLP | A rede multitarefa treina nas quatro larguras de entrada e preserva seis cabeças de 22 saídas, totalizando 132 componentes. |
 | A60 | Em andamento — #5 | Walk-forward analysis | Folds por trading date re-treinam causalmente, emitem e congelam OOS antes da avaliação. |
 | A600 | Concluída — #5 | Calendário WFA | Geometrias rolling e anchored seguem 21/5 e 21/42/63 datas observadas, com OOS suficiente para W1. |
 | A601 | Concluída — #5 | Emissão e coleta OOS | Uma previsão por horizon é congelada no corte IS/OOS e associada somente ao target futuro realizado na OOS. |

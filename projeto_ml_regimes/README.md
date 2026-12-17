@@ -70,7 +70,7 @@ O projeto usa **walk-forward analysis (WFA)** após o treino funcional. Os folds
 - Uma amostra histórica de treino só é elegível se o seu target estiver integralmente realizado antes do corte IS/OOS.
 - Uma previsão por horizon é emitida e congelada no corte IS/OOS antes da associação aos targets futuros.
 
-A referência será composta por distribuição empírica incondicional, GLM regularizado com calibração cronológica e Histogram Gradient Boosting com calibração cronológica de resíduos. A FanMLP será re-treinada em cada fold e variante. Sua decomposição de 110 saídas será validada contra os seis horizons e targets antes da implementação da rede. A avaliação prevista inclui log loss, Brier, pinball loss, MAE, RMSE, viés, cobertura, interval score, coerência, estabilidade temporal e diferenciais pareados contra as referências.
+A referência será composta por distribuição empírica incondicional, GLM regularizado com calibração cronológica e Histogram Gradient Boosting com calibração cronológica de resíduos. A FanMLP será re-treinada em cada fold e variante. Sua arquitetura possui seis cabeças de 22 saídas — 132 no total — correspondentes aos seis horizons e seus targets. A avaliação prevista inclui log loss, Brier, pinball loss, MAE, RMSE, viés, cobertura, interval score, coerência, estabilidade temporal e diferenciais pareados contra as referências.
 
 ## Reprodutibilidade sem excesso de artefatos
 
