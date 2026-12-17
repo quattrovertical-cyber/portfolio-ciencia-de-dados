@@ -11,6 +11,7 @@ import tomllib
 from typing import Any
 
 from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.preprocessing import StandardScaler
 
 from ml_regimes.bootstrap import LOCAL_ARTIFACT_ROOT
@@ -230,7 +231,11 @@ def _frozen_predictions(horizon: str, cutoff: datetime, endpoint: datetime, feat
     fit_samples, calibration_samples = samples[:split], samples[split:]
     base = {"origin": cutoff.isoformat(), "horizon": horizon, "target_end": endpoint.isoformat(), "status": "frozen"}
     calibration_end = calibration_samples[-1]["target_end"] if calibration_samples else fit_samples[-1]["target_end"]
-    return [{**base, "model": "empirical", **_empirical_prediction(samples)}, {**base, "model": "linear", "calibration_latest_target_end": calibration_end, **_linear_prediction(fit_samples, calibration_samples, feature)}]
+    return [
+        {**base, "model": "empirical", **_empirical_prediction(samples)},
+        {**base, "model": "linear", "calibration_latest_target_end": calibration_end, **_linear_prediction(fit_samples, calibration_samples, feature)},
+        {**base, "model": "boosting", "calibration_latest_target_end": calibration_end, **_boosting_prediction(fit_samples, calibration_samples, feature)},
+    ]
 
 
 def _empirical_prediction(samples: list[dict[str, Any]]) -> dict[str, Any]:
@@ -260,6 +265,28 @@ def _linear_prediction(fit_samples: list[dict[str, Any]], calibration_samples: l
             for index, name in enumerate(CONTINUOUS_TARGETS):
                 residuals[name].append(float(sample[name]) - float(predicted[index]))
     continuous = {name: _target_summary([float(point[index]) + residual for residual in residuals[name]]) for index, name in enumerate(CONTINUOUS_TARGETS)}
+    return {"direction_probabilities": probabilities, "continuous_targets": continuous, "calibration_sample_count": len(calibration_samples)}
+
+
+def _boosting_prediction(fit_samples: list[dict[str, Any]], calibration_samples: list[dict[str, Any]], feature: float) -> dict[str, Any]:
+    """Fit bounded histogram boosting and calibrate each continuous target by past residuals."""
+    features = [[sample["feature"]] for sample in fit_samples]
+    directions = [sample["direction"] for sample in fit_samples]
+    probabilities = {str(value): 0.0 for value in (-1, 0, 1)}
+    if len(set(directions)) == 1:
+        probabilities[str(directions[0])] = 1.0
+    else:
+        classifier = HistGradientBoostingClassifier(max_iter=40, max_leaf_nodes=8, l2_regularization=1.0).fit(features, directions)
+        probabilities.update({str(value): float(probability) for value, probability in zip(classifier.classes_, classifier.predict_proba([[feature]])[0])})
+    continuous: dict[str, dict[str, Any]] = {}
+    for name in CONTINUOUS_TARGETS:
+        regressor = HistGradientBoostingRegressor(max_iter=40, max_leaf_nodes=8, l2_regularization=1.0).fit(features, [sample[name] for sample in fit_samples])
+        point = float(regressor.predict([[feature]])[0])
+        residuals = [0.0]
+        if calibration_samples:
+            calibration_features = [[sample["feature"]] for sample in calibration_samples]
+            residuals += [float(sample[name]) - float(predicted) for sample, predicted in zip(calibration_samples, regressor.predict(calibration_features))]
+        continuous[name] = _target_summary([point + residual for residual in residuals])
     return {"direction_probabilities": probabilities, "continuous_targets": continuous, "calibration_sample_count": len(calibration_samples)}
 
 

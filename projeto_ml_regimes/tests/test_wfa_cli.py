@@ -44,13 +44,13 @@ class WfaCliTests(unittest.TestCase):
             self.assertEqual(fold["is"]["trading_date_count"], 21)
             self.assertEqual(fold["oos"]["trading_date_count"], 5)
             self.assertLessEqual(fold["training"]["latest_target_end"], fold["cutoff"])
-            self.assertEqual({prediction["model"] for prediction in fold["predictions"]}, {"empirical", "linear"})
+            self.assertEqual({prediction["model"] for prediction in fold["predictions"]}, {"empirical", "linear", "boosting"})
             self.assertEqual({prediction["horizon"] for prediction in fold["predictions"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})
             self.assertTrue(all(prediction["origin"] == fold["cutoff"] and prediction["status"] == "frozen" for prediction in fold["predictions"]))
             self.assertTrue(all(set(prediction["continuous_targets"]) == {"signed_displacement", "amplitude", "upper_excursion", "lower_excursion", "directional_efficiency"} for prediction in fold["predictions"]))
             self.assertTrue(all(set(prediction["continuous_targets"]["signed_displacement"]["quantiles"]) == {"0.1", "0.5", "0.9"} for prediction in fold["predictions"]))
-            linear_predictions = [prediction for prediction in fold["predictions"] if prediction["model"] == "linear"]
-            self.assertTrue(all(prediction["calibration_latest_target_end"] <= fold["cutoff"] for prediction in linear_predictions))
+            calibrated_predictions = [prediction for prediction in fold["predictions"] if prediction["model"] in {"linear", "boosting"}]
+            self.assertTrue(all(prediction["calibration_latest_target_end"] <= fold["cutoff"] for prediction in calibrated_predictions))
             self.assertEqual({association["horizon"] for association in fold["target_associations"]}, {"15m", "30m", "1h", "4h", "D1", "W1"})
             self.assertTrue(all(association["status"] == "realized_after_freeze" for association in fold["target_associations"]))
             self.assertEqual(fold["rejections"], [])
