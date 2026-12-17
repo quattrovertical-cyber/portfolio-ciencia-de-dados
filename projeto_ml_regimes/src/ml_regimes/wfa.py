@@ -226,7 +226,7 @@ def _training_samples(market: MarketSeries, is_dates: list[date], cutoff: dateti
 
 
 def _frozen_predictions(horizon: str, cutoff: datetime, endpoint: datetime, feature: float, samples: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Freeze empirical and calibrated GLM forecasts before OOS target collection."""
+    """Freeze empirical, linear and boosting forecasts before OOS target collection."""
     split = max(1, int(len(samples) * 0.8))
     fit_samples, calibration_samples = samples[:split], samples[split:]
     base = {"origin": cutoff.isoformat(), "horizon": horizon, "target_end": endpoint.isoformat(), "status": "frozen"}
