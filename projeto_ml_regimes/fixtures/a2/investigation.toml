@@ -1,0 +1,27 @@
+[run]
+name = "a2-dual-fixture"
+artifact_root = "../../artifacts"
+
+[inputs.ticks]
+path = "ticks"
+origin = "deterministic A2 tick fixture"
+time_policy = "tickmill-mt5"
+
+[inputs.raw_m5]
+path = "raw-m5"
+origin = "deterministic A2 raw M5 fixture"
+time_policy = "tickmill-mt5"
+
+[study]
+instrument = "US500"
+start = "2026-01-01T00:00:00Z"
+end = "2026-01-03T00:00:00Z"
+
+[wfa]
+rolling_is_trading_dates = 21
+rolling_oos_trading_dates = 5
+anchored_is_trading_dates = [21, 42, 63]
+
+[training]
+seed = 0
+

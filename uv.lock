@@ -1036,11 +1036,17 @@ name = "projeto-ml-regimes"
 version = "0.1.0"
 source = { editable = "projeto_ml_regimes" }
 dependencies = [
+    { name = "pyarrow" },
     { name = "scikit-learn" },
+    { name = "tzdata" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "scikit-learn", specifier = ">=1.10.0" }]
+requires-dist = [
+    { name = "pyarrow", specifier = ">=26.0.0" },
+    { name = "scikit-learn", specifier = ">=1.10.0" },
+    { name = "tzdata", specifier = ">=2026.1" },
+]
 
 [[package]]
 name = "protobuf"

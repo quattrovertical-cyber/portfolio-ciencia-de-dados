@@ -4,12 +4,14 @@ name = "us500-2026-investigation"
 artifact_root = "../artifacts"
 
 [inputs.ticks]
-path = "../data/raw/us500/tickmill/ticks"
+path = "../data/raw/us500/tickmill/us500_ticks_202601020100_202612172255"
 origin = "Tickmill US500 ticks 2026"
+time_policy = "tickmill-mt5"
 
 [inputs.raw_m5]
-path = "../data/raw/us500/tickmill/m5"
+path = "../data/raw/us500/tickmill/us500_M5_202601020100_202612172345/parquet"
 origin = "Tickmill US500 raw M5 candles 2026"
+time_policy = "tickmill-mt5"
 
 [study]
 instrument = "US500"
