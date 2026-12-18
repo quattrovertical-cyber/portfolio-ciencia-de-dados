@@ -2,8 +2,12 @@
 # -----------------------------------------------------------------------------
 # Objetivo:     Valida e inicializa uma investigation run com Statistical
 #               M5 a partir de bases independentes de ticks e candles brutos.
-# Versão Atual: 1.0.0
+# Versão Atual: 1.0.1
 # Revisão:      consultar o histórico Git do repositório.
+# -----------------------------------------------------------------------------
+# Histórico de Versões:
+# - v1.0.0: Inicializa uma investigation run A2 a partir de duas bases Parquet.
+# - v1.0.1: Remove os comandos A1 e expõe somente o Investigation Engine.
 # -----------------------------------------------------------------------------
 
 """Command-line interface for the A2 Investigation Engine."""

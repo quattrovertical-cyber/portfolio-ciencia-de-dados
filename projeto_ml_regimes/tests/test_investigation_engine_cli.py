@@ -40,6 +40,22 @@ class InvestigationEngineCliTests(unittest.TestCase):
         self.assertEqual(set(result["input_identities"]), {"ticks", "raw_m5"})
         self.assertEqual(result["input_identities"]["ticks"]["row_count"], 3)
         self.assertEqual(result["input_identities"]["raw_m5"]["row_count"], 2)
+        self.assertEqual(
+            result["input_identities"]["ticks"]["origin"],
+            "deterministic A2 tick fixture",
+        )
+        self.assertEqual(
+            result["input_identities"]["raw_m5"]["adapter"],
+            "tickmill-parquet/v1",
+        )
+        self.assertEqual(
+            len(result["input_identities"]["ticks"]["sha256"]),
+            64,
+        )
+        self.assertIn(
+            "<CLOSE>",
+            result["input_identities"]["raw_m5"]["schema"][0],
+        )
         self.assertTrue(
             result["input_identities"]["raw_m5"]["interval"].endswith(
                 "2026-01-01T23:05:00+00:00"
@@ -67,7 +83,7 @@ class InvestigationEngineCliTests(unittest.TestCase):
         try:
             invalid_config.write_text(
                 FIXTURE_CONFIG.read_text(encoding="utf-8")
-                + "\n[features]\ncount = 50\n",
+                + "\nfeature_count = 50\n",
                 encoding="utf-8",
             )
             completed = subprocess.run(
@@ -88,7 +104,7 @@ class InvestigationEngineCliTests(unittest.TestCase):
             invalid_config.unlink(missing_ok=True)
 
         self.assertEqual(completed.returncode, 2)
-        self.assertIn("Unsupported operational sections", completed.stderr)
+        self.assertIn("training keys are invalid", completed.stderr)
 
     def test_cli_exposes_only_the_a2_investigation_command(self) -> None:
         """The public CLI does not retain the operational A1 commands."""
