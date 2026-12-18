@@ -1,0 +1,27 @@
+# Modelo A2: valores exemplificam configuração local; não é executável até A21.
+[run]
+name = "us500-2026-investigation"
+artifact_root = "../artifacts"
+
+[inputs.ticks]
+path = "../data/raw/us500/tickmill/ticks"
+origin = "Tickmill US500 ticks 2026"
+
+[inputs.raw_m5]
+path = "../data/raw/us500/tickmill/m5"
+origin = "Tickmill US500 raw M5 candles 2026"
+
+[study]
+instrument = "US500"
+start = "2026-01-02T00:00:00Z"
+end = "2026-12-17T23:59:59Z"
+
+[wfa]
+rolling_is_trading_dates = 21
+rolling_oos_trading_dates = 5
+anchored_is_trading_dates = [21, 42, 63]
+
+[training]
+# A21/A251 introduzirá aqui somente os parâmetros operacionais validados.
+# `epochs` será fixado pelo benchmark local, sem usar resultados OOS.
+

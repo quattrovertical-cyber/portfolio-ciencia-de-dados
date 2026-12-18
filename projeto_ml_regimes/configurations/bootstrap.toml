@@ -1,5 +1,0 @@
-[run]
-name = "synthetic-bootstrap"
-input_path = "../fixtures/us500_m1_synthetic_mt5.csv"
-origin = "versioned synthetic MT5 fixture"
-artifact_root = "../artifacts"

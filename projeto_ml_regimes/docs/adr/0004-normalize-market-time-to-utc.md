@@ -1,3 +1,8 @@
-# Normalize the market-data contract to UTC
+# Normalize market time to UTC
 
-All data adapters normalize US500 M1 timestamps to UTC and enforce strictly ordered bars with explicit gaps. Predictive targets and walk-forward folds may not cross a gap, giving every supported provider the same temporal semantics.
+All tick and raw-M5 adapters normalize US500 timestamps to UTC and preserve their
+chronological order with explicit observed boundaries. The raw M5 temporal grid
+governs target construction and WFA dates. Natural market closures are not
+capture gaps and are never filled; a genuine future capture gap requires a new
+explicit recovery decision.
+

@@ -1,77 +1,78 @@
 # Predictive Market Modeling
 
-This context rebuilds a reproducible pipeline for multihorizon prediction of US500 market behavior. It retains the technical problem of the legacy project without reusing its results or artifacts.
-
 ## Language
 
-**Multihorizon predictive problem**:
-The prediction of defined future US500 behavior across multiple horizons from information available at a WFA fold cutoff.
-_Avoid_: regime classification, trading strategy
+**US500**: identificador canônico do instrumento sob investigação, um CFD
+referenciado ao S&P 500. O símbolo do provedor pertence à configuração.
+_Avoid_: símbolo do broker
 
-**Deterministic dataset generation**:
-The production of a dataset whose relevant outputs are identical when its input data and configuration are identical.
-_Avoid_: best-effort generation
+**Tick**: registro cronológico de cotação. Todo registro conta para
+**tick intensity**; somente Bid válido participa das estatísticas de preço;
+somente um par Bid/Ask simultaneamente válido participa de **spread median**.
+_Avoid_: negócio executado
 
-**Reexecutable training**:
-Model training that can be run again from the same declared inputs and configuration, even when its numeric outputs cannot practically be guaranteed identical across environments.
-_Avoid_: deterministic training
+**Raw M5 candle**: candle bruto de cinco minutos exportado pelo provedor. É a
+autoridade da grade temporal e dos targets observados, sem reconstrução a
+partir dos ticks.
+_Avoid_: Statistical Candle
 
-**WFA fold cutoff**:
-The boundary between a fold's in-sample training history and its future out-of-sample evaluation period.
-_Avoid_: observation window
+**Statistical Candle M5**: registro derivado dos ticks pertencentes a um
+intervalo da grade M5 do **raw M5 candle**. Existe para toda chave temporal
+bruta, inclusive quando não houver tick; nesse caso suas convenções de baixa
+atividade se aplicam.
+_Avoid_: candle de fluxo
 
-**Forecast horizon**:
-One future interval measured from a **WFA fold cutoff**: 15m, 30m, 1h, 4h, D1, or W1.
-_Avoid_: holding period, feature lookback
+**Feature-valid observation**: Statistical Candle M5 cujo vetor obrigatório
+de 34 entradas é finito e semanticamente calculável. A validade e seu motivo
+são registrados na geração; somente origens feature-inválidas são excluídas do
+dataset preditivo.
+_Avoid_: row filter
 
-**Predictive target**:
-One defined future behavior of US500 at a **forecast horizon**: direction, signed displacement, total amplitude, upper excursion, lower excursion, or directional efficiency.
-_Avoid_: trading signal, profit target
+**Target-valid observation**: origem cujo intervalo futuro necessário para um
+target está integralmente observado na base bruta M5. Sua validade é
+independente da validade das features da mesma origem.
+_Avoid_: feature-valid observation
 
-**Training-target eligibility**:
-A historical sample is eligible for a fold's IS training set only when its complete target interval is realized at or before that fold's **WFA fold cutoff**. An origin whose target crosses the cutoff is not a training sample for that fold.
-_Avoid_: training on partially realized target, target leakage
+**Forecast horizon**: intervalo futuro contado da origem M5: 15m, 30m, 1h,
+4h, D1 ou W1. Os intradiários preservam duração temporal efetiva; D1 e W1
+usam, respectivamente, a próxima e a quinta data de negociação observada.
+_Avoid_: feature lookback
 
-**Reference model**:
-A deliberately simple model trained and evaluated on the same fold as the FanMLP, used to contextualize predictive quality without reusing prior results.
-_Avoid_: historical benchmark result
+**Predictive target**: comportamento futuro em um **forecast horizon**:
+direção, deslocamento assinado, amplitude, excursão superior, excursão
+inferior ou eficiência direcional.
+_Avoid_: sinal de trading
 
-**Walk-forward analysis**:
-Chronological validation performed after functional model training, which re-fits each model only on the past portion of a fold and collects predictions for its later out-of-sample portion.
-_Avoid_: random split, static test set
+**WFA fold cutoff**: limite temporal entre o histórico IS e a avaliação OOS.
+Toda amostra de treino possui targets completamente realizados até o corte; a
+previsão do corte é emitida uma vez e congelada antes de seu target OOS.
+_Avoid_: static test split
 
-**Feature-valid observation**:
-An input derived exclusively from a fold's IS history for which every defined feature is finite and usable by a model, with any generation failure made explicit at its origin.
-_Avoid_: model-filtered row
+**Training-target eligibility**: condição pela qual a realização completa do
+target de uma origem histórica ocorre até o **WFA fold cutoff**.
+_Avoid_: target leakage
 
-**Investigation run**:
-A configured execution that produces observable metrics and compact evidence answering a defined predictive question.
-_Avoid_: scientific campaign
+**Walk-forward analysis (WFA)**: validação cronológica que re-treina cada
+modelo apenas em IS e avalia posteriormente em OOS, contando datas de
+negociação observadas, não dias de calendário.
+_Avoid_: random split
 
-**Input identity**:
-The recorded origin, adapter, interval, schema, row count, and hash that identify the local raw market input of an **investigation run**.
-_Avoid_: unversioned data download
+**Reference model**: modelo empírico incondicional, GLM ou Histogram Gradient
+Boosting ajustado nas mesmas origens, informações e folds da FanMLP.
+_Avoid_: resultado histórico de benchmark
 
-**Market-data contract**:
-The provider-independent requirements for US500 M1 input: UTC timestamps, ordered OHLC bars, and explicit gap boundaries. Volume and spread may be retained as non-model metadata.
-_Avoid_: provider format
+**Investigation Engine**: única orquestração CLI/TOML que valida entradas,
+gera Statistical Candles e dataset, executa WFA e registra evidências.
+_Avoid_: scripts independentes
 
-**US500**:
-The project’s canonical identifier for the market instrument under prediction; each data provider maps it to its own symbol in the adapter configuration.
-_Avoid_: provider symbol
+**Input identity**: origem, esquema, intervalo, contagem de linhas e hash que
+identificam cada base local usada em uma investigation run.
+_Avoid_: dado não versionado
 
-**Investigation interval**:
-The explicitly configured start and end of raw US500 data included in an **investigation run**.
-_Avoid_: hard-coded study period
+**Investigation run**: execução configurada que produz artefatos e métricas
+observáveis para a pergunta preditiva declarada.
+_Avoid_: campanha científica formal
 
-**Trading date**:
-A UTC civil date containing at least one US500 input bar. Walk-forward windows count **trading dates**, not calendar weekends, session hours, or expected intraday bar counts.
-_Avoid_: broker session
-
-**Temporal context block**:
-Six UTC cyclical features encoding the observation's minute of day, day of week, and month, each as sine and cosine values.
-_Avoid_: absolute date, time index
-
-**Relative tick-volume feature**:
-A logarithmically scaled tick-volume feature derived exclusively from a fold's IS history. Its scale is learned only by the model transformation fitted in-sample.
-_Avoid_: multi-day volume reference, raw tick volume
+**Temporal context block**: seis codificações cíclicas M5 de minuto do dia,
+dia da semana e mês.
+_Avoid_: data absoluta

@@ -1,3 +1,9 @@
-# Use a provider-independent market-data contract
+# Use independent contracts for ticks and raw M5 candles
 
-The pipeline accepts US500 M1 data through a provider-independent contract that specifies its required schema and gap semantics; MT5 is the first adapter. This preserves the legacy predictive problem while avoiding a permanent dependency on a local terminal or a particular data vendor.
+The pipeline accepts two provider-independent local contracts for US500:
+chronologically ordered ticks and ordered raw M5 OHLC candles. Ticks are the
+authority for Statistical Candle features; raw M5 candles are the authority for
+the temporal grid and predictive targets. Neither base reconstructs or
+corrects the other. Provider naming and physical schemas are adapter concerns,
+while identities, timestamps, ordering and coverage remain auditable.
+

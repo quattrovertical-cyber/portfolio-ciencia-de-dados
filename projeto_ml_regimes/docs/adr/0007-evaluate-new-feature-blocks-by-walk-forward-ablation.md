@@ -1,3 +1,8 @@
-# Evaluate new feature blocks by walk-forward ablation
+# Superseded — feature-block ablation
 
-Temporal context and tick-volume features are evaluated as four fixed input variants—50, 56, 51, and 57 features—on identical walk-forward folds and fold-cutoff forecasts. Baselines and FanMLP are retrained for every variant; only MLP input width changes, so an observed difference is attributable to the feature block rather than tuning or legacy results.
+**Status:** Superseded by Spec A2 and ADR 0010.
+
+The former 50/51/56/57 feature variants are historical only. The operational
+architecture has one fixed 34-feature Statistical Candle M5 contract shared by
+all models; no compatibility or ablation path remains.
+

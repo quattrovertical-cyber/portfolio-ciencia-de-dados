@@ -1,3 +1,9 @@
-# Require a new spec after the initial walk-forward results
+# Require a new spec after an investigation result
 
-The initial walk-forward investigation ends at a result-review milestone regardless of whether FanMLP wins. A correction may repeat the current spec only for a technical defect; any new feature, model, hyperparameter, period, metric, or scope requires a new numbered spec with a stated hypothesis and closure criterion.
+Every closed investigation reaches a result-review milestone regardless of
+whether FanMLP wins. A correction may repeat its current spec only for a
+technical defect; any new feature, model, period, metric, target, or scope
+requires a new numbered spec with stated hypothesis and closure criterion.
+
+Spec A2 is such a replacement of A1, not an extension of it.
+
