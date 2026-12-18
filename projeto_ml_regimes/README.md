@@ -42,10 +42,12 @@ testes e evidências compactas.
 
 ## Estado
 
-A reformulação metodológica está especificada, mas ainda não foi implementada.
-As entregas A1 e issues anteriores permanecem como histórico rastreável; não
-são componentes operacionais da arquitetura vigente. O commit congelado
-`b515cc4` também é histórico e não define a implementação atual.
+A fundação A2 — Investigation Engine, contrato dual Parquet, fixture e
+validação TOML — está concluída pela Issue #10. Statistical Candles, dataset,
+WFA, modelos e evidência OOS ainda não foram implementados. As entregas A1 e
+issues anteriores permanecem como histórico rastreável; não são componentes
+operacionais da arquitetura vigente. O commit congelado `b515cc4` também é
+histórico e não define a implementação atual.
 
 ## Documentação
 
