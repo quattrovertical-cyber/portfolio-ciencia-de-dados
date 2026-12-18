@@ -1,7 +1,7 @@
 # Spec A2 — Investigation Engine com Statistical Candles M5
 
 **Versão:** 1.0.0  
-**Commit de referência:** `472656f`  
+**Commit de referência:** `6e879e8`  
 **Estado:** Aberta — substitui metodologicamente a Spec A1  
 **Revisão:** versão e commit serão atualizados somente quando tarefa aceita
 entrar em commit Git. A spec encerra apenas com todas as tarefas A2 concluídas.
