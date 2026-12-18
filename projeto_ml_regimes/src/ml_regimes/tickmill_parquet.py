@@ -143,6 +143,13 @@ def parquet_interval(
         )
         if is_unordered:
             raise InvestigationError("Parquet timestamps are not ordered")
+        if kind == "raw_m5" and any(
+            not is_m5_boundary(timestamp)
+            for timestamp in current_timestamps
+        ):
+            raise InvestigationError(
+                "raw_m5 timestamps must align to five-minute boundaries"
+            )
         last_raw_timestamp = current_timestamps[-1]
     if first_raw_timestamp is None or last_raw_timestamp is None:
         raise InvestigationError("Parquet input must contain at least one row")
@@ -151,6 +158,15 @@ def parquet_interval(
     first = normalize_tickmill_timestamp(first_date, first_time)
     last = normalize_tickmill_timestamp(last_date, last_time)
     return first, last, last_raw_timestamp
+
+
+def is_m5_boundary(raw_timestamp: str) -> bool:
+    """Return whether an MT5 timestamp belongs to the raw M5 temporal grid."""
+    try:
+        timestamp = datetime.strptime(raw_timestamp, "%Y.%m.%d %H:%M")
+    except ValueError:
+        return False
+    return timestamp.minute % 5 == 0
 
 
 def normalize_tickmill_timestamp(date_value: str, time_value: str) -> datetime:
@@ -180,4 +196,3 @@ def normalize_tickmill_timestamp(date_value: str, time_value: str) -> datetime:
     return server_time.replace(
         tzinfo=timezone(timedelta(hours=offset))
     ).astimezone(timezone.utc)
-

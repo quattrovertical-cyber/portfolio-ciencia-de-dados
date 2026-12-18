@@ -231,10 +231,11 @@ def validate_study(study: Any) -> None:
     require_exact_keys(study, {"instrument", "start", "end"}, "study")
     if study["instrument"] != "US500":
         raise InvestigationError("study.instrument must be US500")
-    if parse_utc(study["start"], "study.start") >= parse_utc(
-        study["end"],
-        "study.end",
-    ):
+    start = parse_utc(study["start"], "study.start")
+    end = parse_utc(study["end"], "study.end")
+    if start.year != 2026 or end.year != 2026:
+        raise InvestigationError("study interval must remain within 2026")
+    if start >= end:
         raise InvestigationError("study.start must precede study.end")
 
 
