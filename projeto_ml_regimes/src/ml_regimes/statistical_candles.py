@@ -262,9 +262,11 @@ def invalid_bid_row(
     valid_bid_count: int,
 ) -> dict[str, Any]:
     """Preserve a mathematically impossible price normalization for audit."""
+    features = {column: 0.0 for column in FEATURE_COLUMNS}
+    features["tick_intensity"] = math.log1p(tick_count / 300.0)
     return {
         "interval_start": interval_start.isoformat(),
-        **{column: 0.0 for column in FEATURE_COLUMNS},
+        **features,
         "tick_count": tick_count,
         "valid_bid_count": valid_bid_count,
         "valid_spread_pair_count": 0,
