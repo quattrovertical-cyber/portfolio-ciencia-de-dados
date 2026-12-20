@@ -1,7 +1,7 @@
 # Spec A2 — Investigation Engine com Statistical Candles M5
 
-**Versão:** 1.0.1
-**Commit de referência:** `5cdbb0a`
+**Versão:** 1.0.2
+**Commit de referência:** `e434d51`
 **Estado:** Aberta — substitui metodologicamente a Spec A1
 **Revisão:** versão e commit serão atualizados somente quando tarefa aceita
 entrar em commit Git. A spec encerra apenas com todas as tarefas A2 concluídas.
@@ -141,8 +141,8 @@ produzindo evidência OOS e diagnósticos de coerência sem correções posterio
 |---|---|---|---|
 | A21 | Concluída — #10 | Entrada e Investigation Engine | Uma execução CLI valida TOML, identidades das duas bases e copia a configuração aos artefatos. |
 | A211 | Concluída — #10 | Contrato dual | Ticks e M5 bruto são lidos como autoridades independentes e suas auditorias são registradas. |
-| A22 | Aberta | Statistical Candle M5 | O engine persiste Parquet mensal derivado na grade M5 bruta com auditoria e 28 features exatas. |
-| A221 | Aberta | Baixa atividade | N=0/1/2 e Bid/Ask parcial seguem convenções determinísticas sem exclusão automática. |
+| A22 | Concluída — #11 | Statistical Candle M5 | O engine persiste Parquet mensal derivado na grade M5 bruta com auditoria e 28 features exatas. |
+| A221 | Concluída — #11 | Baixa atividade | N=0/1/2 e Bid/Ask parcial seguem convenções determinísticas sem exclusão automática. |
 | A23 | Aberta | Dataset causal | O dataset une 34 features e targets M5, conservando validade independente e origens inelegíveis explícitas. |
 | A231 | Aberta | Targets multihorizonte | Os seis horizontes obedecem fórmulas, duração temporal e interrupções naturais auditadas. |
 | A24 | Aberta | WFA e referências | Empírico, GLM e HGB executam os mesmos folds e emissões congeladas no dataset A2. |

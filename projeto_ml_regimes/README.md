@@ -42,10 +42,11 @@ testes e evidências compactas.
 
 ## Estado
 
-A fundação A2 — Investigation Engine, contrato dual Parquet, fixture e
-validação TOML — está concluída pela Issue #10. Statistical Candles, dataset,
-WFA, modelos e evidência OOS ainda não foram implementados. As entregas A1 e
-issues anteriores permanecem como histórico rastreável; não são componentes
+A fundação A2 e os Statistical Candles M5 determinísticos — contrato dual
+Parquet, fixture, validação TOML, 28 features exatas e auditoria de baixa
+atividade — estão concluídos pelas Issues #10 e #11. Dataset causal, WFA,
+modelos e evidência OOS ainda não foram implementados. As entregas A1 e issues
+anteriores permanecem como histórico rastreável; não são componentes
 operacionais da arquitetura vigente. O commit congelado `b515cc4` também é
 histórico e não define a implementação atual.
 
