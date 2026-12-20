@@ -9,7 +9,7 @@ on:
       days_back:
         description: 'Dias retroativos para processar (ex: 1 para diário, 30 para carga inicial)'
         required: false
-        default: '7'
+        default: '2'
         type: string
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
         working-directory: projeto_databento_greeks
         env:
           DATABENTO_API_KEY: ${{ secrets.DATABENTO_API_KEY }}
-          DAYS_BACK: ${{ github.event.inputs.days_back || '7' }}
+          DAYS_BACK: ${{ github.event.inputs.days_back || '2' }}
         run: |
           python src/build_databento_greeks.py
 
