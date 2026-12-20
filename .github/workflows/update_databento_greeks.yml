@@ -2,8 +2,8 @@ name: Update SPY Options Greeks (Databento)
 
 on:
   schedule:
-    # Executa de segunda a sexta às 22:30 UTC (após o fechamento de NY e consolidação OPRA)
-    - cron: '30 22 * * 1-5'
+    # Executa em T+1 às 14:45 UTC: após a publicação matinal de OI do OPRA.
+    - cron: '45 14 * * 1-5'
   workflow_dispatch:
     inputs:
       days_back:
