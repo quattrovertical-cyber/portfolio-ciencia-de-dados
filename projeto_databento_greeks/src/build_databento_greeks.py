@@ -319,6 +319,7 @@ def main():
     )
 
     new_rows = []
+    failed_dates = []
     for day_str in valid_days:
         if day_str in processed_dates:
             print(f"[{day_str}] Já no CSV. Pulando...", flush=True)
@@ -327,8 +328,21 @@ def main():
             row = process_day(client, day_str, available_days[day_str])
             if row:
                 new_rows.append(row)
+            else:
+                failed_dates.append(day_str)
         except Exception as e:
+            failed_dates.append(day_str)
             print(f"[{day_str}] Erro: {e}", flush=True)
+
+    # Uma reparação histórica é atômica: nunca pode aparentar sucesso parcial.
+    if TARGET_DATES:
+        resolved_dates = processed_dates | {row["date"] for row in new_rows}
+        unresolved = sorted(set(valid_days) - resolved_dates)
+        if unresolved:
+            raise RuntimeError(
+                "Reparação pontual incompleta; nenhum dado parcial será gravado nesta execução. "
+                f"Datas sem cobertura OPRA: {', '.join(unresolved)}."
+            )
 
     # ------ rev 1.6.2.
     # if new_rows:
