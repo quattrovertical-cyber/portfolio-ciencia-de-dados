@@ -49,7 +49,7 @@ class InvestigationConfig:
 
 
 def initialize_investigation(config_path: Path) -> dict[str, Any]:
-    """Validate a dual-input A2 run and persist its observable local record."""
+    """Validate inputs and materialize the first observable A2 artifact."""
     config = read_investigation_config(config_path)
     identities = {
         kind: build_input_identity(config.inputs[kind], kind)
@@ -60,6 +60,8 @@ def initialize_investigation(config_path: Path) -> dict[str, Any]:
     run_directory = config.artifact_root / run_id
     record_path = run_directory / "run.json"
     config_copy_path = run_directory / "configuration.toml"
+    run_directory.mkdir(parents=True, exist_ok=True)
+    statistical_candle_paths = build_statistical_candles(config, run_directory)
     result: dict[str, Any] = {
         "status": "initialized",
         "run_id": run_id,
@@ -74,9 +76,11 @@ def initialize_investigation(config_path: Path) -> dict[str, Any]:
             "record_path": str(record_path),
             "config_copy_path": str(config_copy_path),
             "config_sha256": sha256(config_bytes).hexdigest(),
+            "statistical_candle_paths": [
+                str(path) for path in statistical_candle_paths
+            ],
         },
     }
-    run_directory.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(config.config_path, config_copy_path)
     record_path.write_text(
         json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True)
@@ -84,6 +88,20 @@ def initialize_investigation(config_path: Path) -> dict[str, Any]:
         encoding="utf-8",
     )
     return result
+
+
+def build_statistical_candles(
+    config: InvestigationConfig,
+    run_directory: Path,
+) -> list[Path]:
+    """Delegate the fixed A2 tick contract to the deterministic materializer."""
+    from ml_regimes.statistical_candles import materialize_statistical_candles
+
+    return materialize_statistical_candles(
+        config.inputs["ticks"],
+        config.inputs["raw_m5"],
+        run_directory,
+    )
 
 
 def read_investigation_config(config_path: Path) -> InvestigationConfig:
