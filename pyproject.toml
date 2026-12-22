@@ -15,4 +15,5 @@ dependencies = [
 [tool.uv.workspace]
 members = [
     "projeto_ml_regimes",
+    "projeto_capstone_fraude",
 ]
