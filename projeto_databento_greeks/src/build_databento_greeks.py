@@ -44,6 +44,7 @@ import yfinance as yf
 
 API_KEY = os.environ.get("DATABENTO_API_KEY")
 DAYS_BACK = int(os.environ.get("DAYS_BACK", "1"))
+TARGET_DATES = [d.strip() for d in os.environ.get("TARGET_DATES", "").split(",") if d.strip()]
 MAX_COST_USD = 0.25
 CSV_PATH = os.path.join("data", "spy_greeks_history.csv")
 
@@ -268,11 +269,23 @@ def main():
     max_avail_date = pd.to_datetime(ds_range["end"]).date() - timedelta(days=1)
     print(f"Última data consolidada no OPRA.PILLAR: {max_avail_date}", flush=True)
 
-    start_dt = max_avail_date - timedelta(days=DAYS_BACK + 5)
+    # TARGET_DATES é exclusivo para reparação pontual: não amplia a janela diária.
+    if TARGET_DATES:
+        requested = pd.to_datetime(TARGET_DATES, format="%Y-%m-%d", errors="raise")
+        if (requested.date > max_avail_date).any():
+            raise ValueError(
+                f"TARGET_DATES contém data posterior ao último dia OPRA disponível: {max_avail_date}."
+            )
+        start_dt = requested.min().date()
+        end_dt = requested.max().date() + timedelta(days=1)
+    else:
+        start_dt = max_avail_date - timedelta(days=DAYS_BACK + 5)
+        end_dt = max_avail_date + timedelta(days=1)
+
     spy_hist = yf.download(
         "SPY",
         start=start_dt.strftime("%Y-%m-%d"),
-        end=(max_avail_date + timedelta(days=1)).strftime("%Y-%m-%d"),
+        end=end_dt.strftime("%Y-%m-%d"),
         progress=False,
     )
     if spy_hist.empty:
@@ -280,11 +293,21 @@ def main():
         return
 
     spy_close = spy_hist["Close"].squeeze()
-    valid_days = [
-        d.strftime("%Y-%m-%d")
+    available_days = {
+        d.strftime("%Y-%m-%d"): float(spy_close.loc[d])
         for d in spy_close.index
         if d.date() <= max_avail_date
-    ][-DAYS_BACK:]
+    }
+    if TARGET_DATES:
+        missing_prices = sorted(set(TARGET_DATES) - set(available_days))
+        if missing_prices:
+            raise ValueError(
+                f"TARGET_DATES sem fechamento SPY disponível: {', '.join(missing_prices)}."
+            )
+        valid_days = TARGET_DATES
+        print(f"Reparação pontual solicitada: {', '.join(valid_days)}", flush=True)
+    else:
+        valid_days = list(available_days)[-DAYS_BACK:]
 
     try:
         existing_df = pd.read_csv(CSV_PATH)
@@ -296,16 +319,30 @@ def main():
     )
 
     new_rows = []
+    failed_dates = []
     for day_str in valid_days:
         if day_str in processed_dates:
             print(f"[{day_str}] Já no CSV. Pulando...", flush=True)
             continue
         try:
-            row = process_day(client, day_str, float(spy_close.loc[day_str]))
+            row = process_day(client, day_str, available_days[day_str])
             if row:
                 new_rows.append(row)
+            else:
+                failed_dates.append(day_str)
         except Exception as e:
+            failed_dates.append(day_str)
             print(f"[{day_str}] Erro: {e}", flush=True)
+
+    # Uma reparação histórica é atômica: nunca pode aparentar sucesso parcial.
+    if TARGET_DATES:
+        resolved_dates = processed_dates | {row["date"] for row in new_rows}
+        unresolved = sorted(set(valid_days) - resolved_dates)
+        if unresolved:
+            raise RuntimeError(
+                "Reparação pontual incompleta; nenhum dado parcial será gravado nesta execução. "
+                f"Datas sem cobertura OPRA: {', '.join(unresolved)}."
+            )
 
     # ------ rev 1.6.2.
     # if new_rows:
