@@ -8,4 +8,4 @@ wheels/
 
 # virtual environments
 .venv
-/data
+data/
