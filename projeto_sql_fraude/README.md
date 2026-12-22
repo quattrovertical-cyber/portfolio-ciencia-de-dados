@@ -64,7 +64,7 @@ A *taxa* de fraude sobe de forma monotônica com o valor, mas a *perda em reais*
 ## Estrutura do repositório
 
 ```
-projeto-sql-fraude/
+projeto_sql_fraude/
 ├── README.md                          ← você está aqui
 ├── orientacao_e_gabarito/
 │   └── orientacoes_do_case.docx       ← enunciado original do case

@@ -29,7 +29,7 @@ Repositório central com estudos aplicados, pipelines automatizados e análises 
 * **Resumo:** Extração incremental via Databento (`OPRA.PILLAR`), inversão vetorial de IV (Black-Scholes) e cálculo de Net GEX ajustado, DEX, VEX, Vanna, Charm, Zero-Gamma dinâmico e Walls, validados contra séries reais do US500 e VIX (Tickmill).
 
 ### 2. Detecção de Fraudes em Transações Financeiras
-* **Pasta:** `./projeto-sql-fraude`
+* **Pasta:** `./projeto_sql_fraude`
 * **Status:** Concluído
 * **Resumo:** Investigação analítica em SQL, identificação de padrões atípicos de movimentação e estruturação de regras de prevenção a risco.
 
