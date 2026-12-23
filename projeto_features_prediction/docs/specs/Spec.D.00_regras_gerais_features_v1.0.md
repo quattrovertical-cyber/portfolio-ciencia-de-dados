@@ -1,7 +1,7 @@
 # Spec.D.00 — Regras Gerais de Features
 
 **Versão:** v1.0  
-**Estado:** aguardando aprovação  
+**Estado:** aprovada  
 **Dependências:** Spec.B.00 v1.1 e Spec.C.00 v1.0
 
 ## 1. Objetivo e escopo
