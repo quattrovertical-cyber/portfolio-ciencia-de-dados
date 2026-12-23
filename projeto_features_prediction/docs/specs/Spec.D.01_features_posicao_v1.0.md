@@ -1,7 +1,7 @@
 # Spec.D.01 — Features de Posição
 
 **Versão:** v1.0  
-**Estado:** aguardando aprovação  
+**Estado:** aprovada  
 **Dependências:** Spec.B.00 v1.1, Spec.C.00 v1.0 e Spec.D.00 v1.0.
 
 ## 1. Objetivo
