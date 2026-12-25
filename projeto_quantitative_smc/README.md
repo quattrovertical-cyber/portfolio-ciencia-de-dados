@@ -1,5 +1,21 @@
 # Quantitative SMC — Reversão e continuidade no US500
 
+## Hierarquia e localização dos documentos
+
+Os caminhos abaixo são relativos à raiz de `projeto_quantitative_smc/`. Este `README.md` é o pipeline do projeto e cumpre a função de `pipeline.md` prevista no SDD.
+
+| Papel | Documento e localização | Responsabilidade |
+| --- | --- | --- |
+| **Diretriz primária** | Pipeline · `README.md` | Define o objetivo, a sequência das etapas, as dependências e o estado das decisões do projeto. |
+| **Diretriz secundária** | [`docs/Guia_Perfis_US500_MT5.md`](docs/Guia_Perfis_US500_MT5.md) | Orienta a construção e a verificação dos perfis do US500 no MT5 com base na proposta v0.1. |
+| **Diretriz secundária** | [`docs/SMC_ICT.md`](docs/SMC_ICT.md) | Fornece os conceitos de SMC/ICT e as hipóteses que orientam a definição das features. |
+| **Especificações de construção** | Specs aprovadas em [`docs/specs/`](docs/specs/) | Cada Spec define o contrato técnico, as interfaces e os critérios de aceitação da sua unidade. |
+| **Diretriz de construção das Specs** | `SDD_v1.1.md` de 25/12/2026 · agente local, fora do repositório | Define o método de elaboração, revisão, aprovação e versionamento das Specs. |
+
+Para elaborar uma Spec, localize a unidade no pipeline, consulte as diretrizes secundárias aplicáveis e siga o SDD do agente local. Para implementar a unidade, use a revisão aprovada da Spec e as versões das dependências que ela identifica.
+
+## Objetivo da pesquisa
+
 **Quando o preço ultrapassa um topo ou fundo conhecido, o que ajuda a distinguir um retorno à faixa de uma continuação do movimento?**
 
 Com dados do US500 da Tickmill no MetaTrader 5, o projeto vai testar se a frequência de visitas, o tempo de permanência e a atividade por faixa de preço melhoram as previsões baseadas em estrutura e liquidez do SMC/ICT.
@@ -18,11 +34,7 @@ Um extremo é observável. A concentração de ordens nesse nível é uma hipót
 | 6 | [Métricas de teste](#métricas-de-teste) | W | Critérios de comparação definidos antes do teste |
 | 7 | [Walk-forward analysis (WFA)](#walk-forward-analysis) | X–Y | Estimativa do efeito de cada perfil no desempenho fora da amostra |
 
-## Referências e decisões
-
-- [Guia de perfis do US500 no MT5](docs/Guia_Perfis_US500_MT5.md) · proposta v0.1 para dados, perfis e casos de reprodução.
-- [SMC/ICT](docs/SMC_ICT.md) · fundamentos do *Smart Money Concepts* e hipóteses da pesquisa.
-- **SDD v1.1** · diretriz externa `SDD_v1.1.md` de 25/12/2026. Este README cumpre a função de `pipeline.md` prevista no SDD.
+## Escopo e decisões
 
 **Escopo confirmado** — Construir os perfis na ordem indicada, relacioná-los às features SMC/ICT e avaliar um modelo com retropropagação por meio de métricas de teste e WFA.
 
