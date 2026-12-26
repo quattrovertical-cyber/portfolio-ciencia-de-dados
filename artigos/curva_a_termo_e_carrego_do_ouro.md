@@ -75,19 +75,20 @@ Fundos institucionais e ETFs que operam o ativo financeiro "Ouro futuro" não se
 *   **Por que importa:** Se o `RYD` positivo está alto e estável, quem está comprado no futuro paga um "aluguel diário" previsível; se o `RYD` começa a cair para zero ou fica negativo, significa que o aperto físico já chegou na ponta curta da curva (`GC1`), favorecendo compras no `XAUUSD`.
 
 #### Fórmulas Técnicas (Contango e RYD)
-*   **Spread em Pontos (`diff_pts`):**
 
-    $$\text{Diff}_1 = GC_1 - \text{Spot Sync}, \qquad \text{Diff}_i = GC_i - GC_{i-1} \quad (i \ge 2)$$
+**Spread em Pontos (`diff_pts`):**
 
-*   **Contango Percentual (`contango_pct`):**
+$$\text{Diff}_1 = GC_1 - \text{Spot Sync}, \qquad \text{Diff}_i = GC_i - GC_{i-1} \quad (i \ge 2)$$
 
-    $$\text{Contango}_1(\%) = \left(\frac{GC_1}{\text{Spot Sync}} - 1\right) \times 100, \qquad \text{Contango}_i(\%) = \left(\frac{GC_i}{GC_{i-1}} - 1\right) \times 100$$
+**Contango Percentual (`contango_pct`):**
 
-*   **RYD (`GC2 - GC1` por dia útil):**
+$$\text{Contango}_1(\\%) = \left(\frac{GC_1}{\text{Spot Sync}} - 1\right) \times 100, \qquad \text{Contango}_i(\\%) = \left(\frac{GC_i}{GC_{i-1}} - 1\right) \times 100$$
 
-    Converte os dias corridos entre `GC1` e `GC2` em dias úteis ($\text{Dias Úteis} = \text{round}((\text{DTE}_2 - \text{DTE}_1) \times \frac{5}{7})$):
+**RYD (`GC2 - GC1` por dia útil):**
 
-    $$\text{RYD}_{\text{pts/d}} = \frac{GC_2 - GC_1}{\text{Dias Úteis}}, \qquad \text{RYD}_{\%/\text{d}} = \frac{\left(\frac{GC_2}{GC_1} - 1\right) \times 100}{\text{Dias Úteis}}$$
+Converte os dias corridos entre `GC1` e `GC2` em dias úteis ($\text{Dias Úteis} = \text{round}((\text{DTE}_2 - \text{DTE}_1) \times \frac{5}{7})$):
+
+$$\text{RYD}_{\text{pts/d}} = \frac{GC_2 - GC_1}{\text{Dias Úteis}}, \qquad \text{RYD}_{\\%/\text{d}} = \frac{\left(\frac{GC_2}{GC_1} - 1\right) \times 100}{\text{Dias Úteis}}$$
 
 <br>
 
@@ -105,9 +106,9 @@ Pouca gente fora das mesas institucionais sabe disso, mas **bancos centrais e *b
     *   **`Lease Rate` Positivo e Subindo (`Carry < Taxa EUA`):** Mesmo antes de a curva inverter para *backwardation*, a curva vai ficando "achatada". Isso acontece porque bancos centrais ou grandes compradores estão tomando ouro físico emprestado e pagando prêmio por ele. **Efeito no Spot:** É o **sinal antecedente mais limpo de acumulação institucional**, indicando que uma pernada de alta no `XAUUSD` está sendo gestada nos bastidores.
 
 #### Fórmulas Técnicas (Carrego Anualizado e Lease Rate)
-$$\text{Carry Anualizado}(\%) = \left(\frac{GC_6 - GC_1}{GC_1}\right) \times \left(\frac{365}{\text{DTE}_6 - \text{DTE}_1}\right) \times 100$$
+$$\text{Carry Anualizado}(\\%) = \left(\frac{GC_6 - GC_1}{GC_1}\right) \times \left(\frac{365}{\text{DTE}_6 - \text{DTE}_1}\right) \times 100$$
 
-$$\text{Lease Rate}(\%) = r_{\text{EUA}}(\text{\textasciicircum IRX}) - \text{Carry Anualizado}(\%)$$
+$$\text{Lease Rate}(\\%) = r_{\text{EUA}}(\text{\textasciicircum IRX}) - \text{Carry Anualizado}(\\%)$$
 
 <br>
 
@@ -130,7 +131,7 @@ O **`VRP`** é simplesmente a diferença entre **o medo precificado (`GVZ`)** e 
 #### Fórmulas Técnicas (`RV20` e `VRP`)
 $$R_t = \ln\left(\frac{C_t}{C_{t-1}}\right), \qquad \sigma_{\text{diária}} = \sqrt{\frac{1}{19} \sum_{t=1}^{20} (R_t - \bar{R})^2}$$
 
-$$\text{RV20}(\%) = \sigma_{\text{diária}} \times \sqrt{252} \times 100, \qquad \text{VRP} = \text{GVZ} - \text{RV20}$$
+$$\text{RV20}(\\%) = \sigma_{\text{diária}} \times \sqrt{252} \times 100, \qquad \text{VRP} = \text{GVZ} - \text{RV20}$$
 
 <br>
 
