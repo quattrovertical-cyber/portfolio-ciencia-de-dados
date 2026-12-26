@@ -86,7 +86,9 @@ $$\text{Contango}_1(\\%) = \left(\frac{GC_1}{\text{Spot Sync}} - 1\right) \times
 
 **RYD (`GC2 - GC1` por dia útil):**
 
-Converte os dias corridos entre `GC1` e `GC2` em dias úteis ($\text{Dias Úteis} = \text{round}((\text{DTE}_2 - \text{DTE}_1) \times \frac{5}{7})$):
+Converte os dias corridos entre `GC1` e `GC2` em dias úteis:
+
+$$\text{Dias Úteis} = \text{round}\left((\text{DTE}_2 - \text{DTE}_1) \times \frac{5}{7}\right)$$
 
 $$\text{RYD}_{\text{pts/d}} = \frac{GC_2 - GC_1}{\text{Dias Úteis}}, \qquad \text{RYD}_{\\%/\text{d}} = \frac{\left(\frac{GC_2}{GC_1} - 1\right) \times 100}{\text{Dias Úteis}}$$
 
