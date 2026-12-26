@@ -3,6 +3,36 @@
 
 <br>
 
+## Índice
+
+1. [Fundamentos Econômicos e Institucionais do Ouro](#1-fundamentos-econômicos-e-institucionais-do-ouro)
+   - [A Equação de Preço Futuro do Ouro](#11-a-equação-de-preço-futuro-do-ouro-cost-of-carry)
+   - [Os Dois Estados Estruturais da Curva](#12-os-dois-estados-estruturais-da-curva)
+   - [O Papel do GVZ](#13-o-papel-do-gvz-cboe-gold-etf-volatility-index)
+2. [Arquitetura de Dados e Fórmulas Matemáticas Exatas](#2-arquitetura-de-dados-e-fórmulas-matemáticas-exatas)
+   - [Sincronização de Latência](#21-sincronização-de-latência-spot-sync--15m-vs-cfd-live)
+   - [Contango, Backwardation e Taxa Diária](#22-contango-backwardation-e-taxa-diária-ryd--roll-yield-daily)
+   - [Carrego Anualizado e Gold Lease Rate](#23-carrego-anualizado-carry-anual-e-gold-lease-rate)
+   - [Volatilidade Realizada e VRP](#24-volatilidade-realizada-rv20-e-volatility-risk-premium-vrp)
+3. [Guia Visual — Como Ler Cada Painel da Tela](#3-guia-visual--como-ler-cada-painel-da-tela)
+   - [Coluna Esquerda](#31-coluna-esquerda-70--curva-a-termo-e-memória-histórica)
+   - [Coluna Central](#32-coluna-central-15--regime-gvz--curva)
+   - [Coluna Direita](#33-coluna-direita-15--carrego-anual--vrp)
+   - [Janela Flutuante Minimizável](#34-janela-flutuante-minimizável-golddlg5_-no-gráfico-principal)
+4. [Playbook Operacional — Como Operar Usando o Painel no XAUUSD](#4-playbook-operacional--como-operar-usando-o-painel-no-xauusd)
+   - [Matriz de Decisão Institucional](#41-matriz-de-decisão-institucional-cruzando-os-3-pilares)
+   - [Os 4 Cenários Práticos no Intraday](#42-os-4-cenários-práticos-no-intraday-passo-a-passo)
+   - [As 3 Armadilhas de Leitura](#43-as-3-armadilhas-de-leitura-que-você-deve-evitar)
+   - [Checklist Rápido Pré-Trade](#44-checklist-rápido-pré-trade-30-segundos-antes-de-clicar)
+5. [Guia de Instalação e Configuração no MetaTrader 5](#5-guia-de-instalação-e-configuração-no-metatrader-5)
+   - [Passo 1 — Liberar as URLs de WebRequest](#51-passo-1--liberar-as-urls-de-webrequest-no-metatrader-5)
+   - [Passo 2 — Salvar e Compilar os Arquivos](#52-passo-2--salvar-e-compilar-os-dois-arquivos-no-metaeditor)
+   - [Passo 3 — Iniciar o Service](#53-passo-3--iniciar-o-service-goldterm_updater-em-segundo-plano)
+   - [Passo 4 — Aplicar o Painel no Gráfico](#54-passo-4--aplicar-o-painel-no-gráfico-do-ouro-xauusd)
+   - [Solução Rápida de Problemas](#55-solução-rápida-de-problemas-troubleshooting)
+
+<br>
+
 ## 1. Fundamentos Econômicos e Institucionais do Ouro
 
 Diferente de ações (que pagam dividendos) ou títulos públicos (que pagam cupons), o ouro físico não gera fluxo de caixa. Por isso, o preço do ouro no mercado futuro (**COMEX / CME Group**) em relação ao preço à vista (**Spot `XAUUSD` / Londres OTC**) é governado por uma equação rigorosa de **não-arbitragem financeira e oferta física**.
