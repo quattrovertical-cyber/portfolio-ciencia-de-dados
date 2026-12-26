@@ -14,6 +14,7 @@ Este README é o pipeline do projeto. Os caminhos abaixo são relativos a `proje
 | **Diretriz primária** | Pipeline · `README.md` | Define o objetivo, a sequência das etapas, as dependências e os critérios científicos. Registra o estado das decisões. |
 | **Diretriz secundária** | [`docs/Guia_Perfis_US500_MT5.md`](docs/Guia_Perfis_US500_MT5.md) | Orienta a construção e a verificação dos perfis do US500 no MT5 com base na proposta v0.1. |
 | **Diretriz secundária** | [`docs/SMC_ICT.md`](docs/SMC_ICT.md) | Fornece os conceitos de SMC/ICT e as hipóteses que orientam a definição das features. |
+| **Hipótese científica complementar** | [`docs/Apendice_Deslocamento_por_Eventos.md`](docs/Apendice_Deslocamento_por_Eventos.md) | Proposta opcional do domínio L, subordinada ao pipeline. Permanece desativada e nenhuma Spec depende dela. |
 | **Método de trabalho** | [Skills originais de Matt Pocock](https://github.com/mattpocock/skills) · agente | Conduzem a investigação, a redação das Specs e a implementação orientada por testes. |
 | **Especificações de construção** | Specs aprovadas em [`docs/specs/`](docs/specs/) | Cada revisão aprovada define o contrato técnico, as interfaces e os testes da sua unidade. |
 
@@ -303,6 +304,8 @@ Os detectores identificam eventos e regiões. As linhas **MP** e **VP** medem, e
 | `Spec.L.05` | **MP** · Medir o tempo de passagem pelas faixas do deslocamento | L.04, B.02 |
 | `Spec.L.06` | **VP** · Relacionar o avanço do preço ao delta de ticks | L.04, D.07 |
 
+O [apêndice sobre tempo e atividade por deslocamento do Bid](docs/Apendice_Deslocamento_por_Eventos.md) propõe amostrar a trajetória por eventos de primeira passagem por barreiras de preço. A hipótese é que o tempo e o número de atualizações de cotação por ponto, medidos antes do corte, ajudem a distinguir retorno à faixa de continuidade. A ultrapassagem de um nível conhecido continua sendo a unidade de previsão.
+
 </details>
 
 <details>
@@ -506,6 +509,8 @@ A escolha das métricas depende do alvo e da forma da previsão. O critério de 
 ## Walk-forward analysis
 
 Em cada rodada, o treino (*in-sample*, IS) precede o teste (*out-of-sample*, OOS). A proposta é comparar nos mesmos eventos o SMC/ICT isolado, o SMC/ICT com cada perfil separadamente e o SMC/ICT com ambos.
+
+Se aprovada pelo pesquisador, a [avaliação complementar do apêndice](docs/Apendice_Deslocamento_por_Eventos.md#5-qual-comparação-responde-à-pergunta) seguirá os contratos dos domínios S, T, U, V, W, X e Y, com os mesmos eventos, cortes, alvos e rodadas. Seus resultados serão apresentados à parte, após a comparação das quatro variantes originais. A WFA principal e a conclusão de `Y.06` independem dessa avaliação.
 
 <details>
 <summary><strong>X · Execução de cada rodada da WFA</strong></summary>
