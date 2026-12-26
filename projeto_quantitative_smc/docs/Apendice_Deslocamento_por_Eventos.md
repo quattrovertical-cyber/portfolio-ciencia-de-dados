@@ -2,11 +2,11 @@
 
 **Quantitative SMC · US500 da Tickmill no MT5**
 
-*Hipótese complementar ao domínio L · Proposta para investigação*
+*Domínio L · Hipótese principal da WFA por eventos*
 
 > Depois que o preço ultrapassa um topo ou fundo conhecido, saber **quanto tempo e quantas atualizações de cotação foram necessários para avançar um ponto** melhora a previsão de retorno à faixa ou de continuidade?
 
-A proposta usa os mesmos ticks, eventos, cortes e desfechos do estudo principal. A unidade de previsão continua sendo a ultrapassagem. As passagens por barreiras servem para descrever a trajetória observada até o corte. Incorporar este apêndice ao pipeline registra a pergunta e deixa sua execução para decisão posterior.
+A WFA por eventos é a investigação principal do [pipeline](../README.md#walk-forward-analysis). A unidade de previsão continua sendo a ultrapassagem de um nível conhecido. As primeiras passagens por barreiras descrevem a trajetória observada antes do corte. A WFA com candles temporais fica como investigação complementar desativada.
 
 ## 1. O que a sequência pode acrescentar
 
@@ -31,7 +31,7 @@ Agora marque uma passagem sempre que o Bid se afastar ao menos um ponto da últi
 
 Neste exemplo há uma atualização por segundo, de modo que as duas medidas variam juntas. Para separá-las, imagine duas altas de um ponto em dois segundos. Se uma exigir duas atualizações após a âncora e a outra exigir oito, a velocidade será a mesma e a atividade por ponto será quatro vezes maior na segunda.
 
-## 2. Hipótese e vínculo com o estudo principal
+## 2. Hipótese principal e vínculo com o domínio L
 
 A hipótese é que **a sequência de duração e atividade por ponto melhora a previsão fora da amostra**, mesmo quando o modelo já considera a estrutura SMC/ICT, os dois perfis e a geometria das passagens. Uma possibilidade é que avanços alinhados à ultrapassagem, cada vez mais rápidos e com menos atualizações por ponto, antecedam mais continuidades. A relação inversa e a ausência de ganho também são resultados possíveis.
 
@@ -78,18 +78,18 @@ A mudança de candle ou de lote preserva a âncora e o histórico. Na troca de d
 | --- | --- | --- |
 | A–F | Reutilizar a ordem, sessões, Bid e indicadores de integridade de `A.02–06`. Consultar os perfis disponíveis em `F.06`. | Grade, janelas, TPO, permanência, volume, delta e CVD. |
 | J–L | Associar as passagens à ultrapassagem de `K.00` de um nível já conhecido. Situar a hipótese junto a L, após `L.06`. | Detectores, níveis e critérios de deslocamento. |
-| S–T | Usar os mesmos identificadores, cortes e alvos. Se a extensão for autorizada, separar $G$ e $Z$ no catálogo e nas variantes de `T.01–07`. | Nenhuma linha nova por passagem. A resposta futura do evento fica exclusivamente no alvo. |
+| S–T | Manter os identificadores, cortes e alvos de cada ultrapassagem. Separar $G$ e $Z$ no catálogo e nas variantes de `T.01–07`. | Nenhuma linha nova por passagem. A resposta futura do evento fica exclusivamente no alvo. |
 | U–X | Aplicar o mesmo modelo, orçamento de seleção, métrica e janelas. Ajustar parâmetros apenas no treino de cada divisão. | Referência, fronteiras temporais e congelamento das previsões antes da associação aos alvos. |
-| Y | Apresentar o teste complementar separadamente, depois das comparações principais. | As quatro variantes originais e a conclusão de `Y.06` independem desta extensão. |
+| Y | Avaliar o ganho de $Z$ nos mesmos eventos e sua estabilidade entre rodadas. | A conclusão de `Y.06` independe da reativação da WFA complementar com candles. |
 
 ## 5. Qual comparação responde à pergunta
 
-A WFA principal mantém **SMC/ICT**, **SMC/ICT + MP**, **SMC/ICT + VP** e **SMC/ICT + MP + VP**. Denote a última matriz de entradas por $X$. Ela já contém informações dos ticks.
+A WFA principal usa **SMC/ICT + MP + VP** como base comum $X$. Os controles $G$ descrevem a geometria e a disponibilidade das passagens. As medidas $Z$ registram tempo e atividade de cotação por ponto. A comparação pareada mantém $X$ e $G$ nos dois modelos para isolar a contribuição de $Z$.
 
-| Comparação adicional | Pergunta |
+| Comparação por eventos | Pergunta |
 | --- | --- |
-| **Principal do apêndice** · $X+G+Z$ contra $X+G$ | Quanto a duração e a atividade acrescentam quando direção, distância, eficiência e disponibilidade já estão presentes? |
-| **Complementar** · $X+G+Z$ contra $X$ | Qual o ganho do conjunto completo de medidas por passagem sobre a configuração com os dois perfis? |
+| **Principal da WFA** · $X+G+Z$ contra $X+G$ | Quanto a duração e a atividade acrescentam quando direção, distância, eficiência e disponibilidade já estão presentes? |
+| **Diagnóstico secundário** · $X+G+Z$ contra $X$ | Qual o ganho do conjunto completo de medidas por passagem sobre a configuração com os dois perfis? |
 
 O sinal $+$ significa acrescentar colunas. Seja $M$ a métrica de `W.02`, orientada para que valores maiores sejam melhores. Se for uma perda, use seu negativo. O contraste de interesse, calculado nas previsões pareadas fora da amostra, é
 
@@ -97,18 +97,24 @@ $$
 \Delta=M(X+G+Z)-M(X+G).
 $$
 
-A hipótese nula é que o ganho esperado seja menor ou igual a zero. A alternativa é que seja positivo. Só considere a hipótese sustentada se o ganho atender à regra de `W.08`, definida antes do teste. Informe o número de observações, a diferença pareada e a incerteza que respeita a dependência temporal conforme `W.05–07`. Examine a estabilidade entre rodadas conforme `Y.05`. Se apenas a comparação complementar melhorar, o ganho pode vir da geometria ou da disponibilidade. Se a incerteza impedir distinguir ganho de ausência de ganho, o resultado é inconclusivo.
+A hipótese nula é que o ganho esperado seja menor ou igual a zero. A alternativa é que seja positivo. Só considere a hipótese sustentada se o ganho atender à regra de `W.08`, definida antes do teste. Informe o número de observações, a diferença pareada e a incerteza que respeita a dependência temporal conforme `W.05–07`. Examine a estabilidade entre rodadas conforme `Y.05`. Se o ganho aparecer apenas no diagnóstico secundário, ele pode decorrer da geometria ou da disponibilidade das passagens. Se a incerteza impedir distinguir ganho de ausência de ganho, o resultado é inconclusivo.
 
 Compare as mesmas chaves de evento e corte, alvos e rodadas. Informe a cobertura de zero, uma e duas passagens. Fixe antes do teste a distância ou o conjunto de distâncias candidatas e a regra de escolha. Havendo seleção, faça-a apenas na validação cronológica interna de cada treino. Preserve os controles correspondentes à mesma distância em cada par. Se os resultados de teste já tiverem orientado o desenho, trate a análise como exploratória até avaliá-la em dados ainda não examinados.
 
-A comparação entre **candles temporais**, **passagens isoladas** e **ambos** pode ser um diagnóstico secundário em `T.07`, sempre nos mesmos eventos. Nesse diagnóstico, a entrada temporal se restringe às medidas dos candles. O teste principal acima é mais exigente porque controla também os perfis. O ganho conjunto por si só não demonstra interação entre tempo e atividade. Para avaliar a contribuição de cada medida, retire uma por vez nos mesmos eventos.
+O ganho conjunto por si só não demonstra interação entre tempo e atividade. Para avaliar a contribuição de cada medida, retire uma por vez nos mesmos eventos.
+
+### WFA complementar com candles temporais · desativada
+
+A comparação original entre **SMC/ICT**, **SMC/ICT + MP**, **SMC/ICT + VP** e **SMC/ICT + MP + VP** só será executada se o pesquisador a reativar. Usar dados de candles e perfis na base comum $X$ independe dessa comparação.
+
+A comparação entre **candles temporais**, **passagens isoladas** e **ambos** permanece como diagnóstico opcional desativado em `T.07`. Nesse diagnóstico, a entrada temporal se restringe às medidas dos candles.
 
 ## 6. Verificações antes de qualquer teste preditivo
 
 1. **Reproduzir o exemplo.** Com $\delta=1$, os dois últimos pares $(u,a)$ são $(3000,3)$ e $(1000,1)$ em A. Em B a ordem se inverte. A eficiência das duas últimas altas é 1 nos dois percursos.
 2. **Preservar o passado.** Acrescentar um Bid de 5.004,25 exatamente no segundo 9 mantém inalterado o corte de 9 s. No corte seguinte que inclua esse tick, o salto desde 5.002,00 produz uma passagem de 2,25 pontos, com uma atualização.
 3. **Respeitar a sequência.** Com $\delta=1$, dois Bids consecutivos de 5.000,00 e 5.001,00 no mesmo milissegundo geram uma passagem com $T=0$ e $N=1$. Uma pausa entre eles impede a passagem.
-4. **Verificar a integração.** O processamento contínuo e em lotes deve preservar marcas e contagens. Com a extensão desligada, entradas e resultados do estudo principal devem coincidir segundo os critérios de reprodutibilidade do pipeline.
+4. **Verificar a integração.** O processamento contínuo e em lotes deve preservar marcas e contagens. A WFA principal deve produzir o contraste pareado e a conclusão de `Y.06` com a WFA complementar desativada. Uma eventual reativação da comparação complementar deve preservar as entradas e previsões do teste principal segundo os critérios de reprodutibilidade do pipeline.
 
 ## Referências e alcance
 
