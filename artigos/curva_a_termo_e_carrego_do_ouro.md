@@ -365,6 +365,8 @@ Diferente de um indicador ou robô, um **Service** roda continuamente no termina
 | `Spot(-15m)` igual a `0` ou descolado da corretora | O nome do símbolo do ouro na corretora difere de `"XAUUSD"`. | Clique com o botão direito em `GoldTerm_Updater` $\rightarrow$ *Propriedades* $\rightarrow$ altere `InpSpotSymbol` para o ticker exato da corretora (ex: `GOLD` ou `XAUUSD.pro`). |
 | Janela flutuante (`GoldDlg5_`) fora de posição após redimensionar o monitor | Coordenada salva antes da mudança de resolução. | Dê um duplo clique no painel para abrir os parâmetros e clique em `OK` (ou recompile) para reposicionar na margem padrão. |
 
+<br>
+
 ## 6. Referências Técnicas e Leituras Recomendadas
 
 ### Estrutura a Termo e Mercado Futuro (COMEX)
