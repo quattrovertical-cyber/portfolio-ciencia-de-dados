@@ -261,8 +261,6 @@ Antes de abrir qualquer operação no `XAUUSD`, cruze as leituras das duas colun
 3.  **Ignorar o tamanho do lote quando `GVZ > 22`:**
     *   Com `GVZ` acima de `22`, a oscilação diária esperada do ouro é muito maior que a média histórica. Se você mantiver o mesmo lote de quando o `GVZ` estava em `13`, seu stop técnico será atingido pelo ruído normal do mercado. Ajuste sua mão inversamente ao `GVZ`.
 
----
-
 ### 4.4. Checklist Rápido Pré-Trade (30 Segundos Antes de Clicar)
 
 1.  **O Service está atualizado?** Confira o horário `(HH:MM GMT)` no topo esquerdo (deve estar dentro dos últimos 1–2 minutos).
@@ -277,6 +275,8 @@ Antes de abrir qualquer operação no `XAUUSD`, cruze as leituras das duas colun
 <br>
 
 ## 5. Guia de Instalação e Configuração no MetaTrader 5
+
+Os indicadores e o *updater* para Metatrader5 estão disponíveis para download no meu repositório [*Forge*](https://forge.mql5.io/matheusbanos/mql5/src/branch/main/gold_term_structure) no formato *ex5*. Caso queira ter acesso ao código, entre em contato comigo!
 
 Para que o painel funcione corretamente em qualquer terminal MetaTrader 5 (inclusive em uma nova instalação ou VPS), siga exatamente os **4 passos** abaixo.
 
