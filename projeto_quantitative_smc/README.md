@@ -1,24 +1,52 @@
 # Quantitative SMC — Reversão e continuidade no US500
 
+> [!IMPORTANT]
+> **Instrução obrigatória para o agente**
+>
+> Antes de usar qualquer skill no Quantitative SMC, leia `projeto_quantitative_smc/README.md` na branch `main` de `quattrovertical-cyber/portfolio-ciencia-de-dados`. Siga a hierarquia documental e as [regras obrigatórias para as skills](#regras-obrigatórias-para-as-skills). Trabalhe apenas na unidade autorizada. Se faltar uma decisão essencial ou uma skill conflitar com essas regras, interrompa a etapa afetada e consulte o pesquisador.
+
 ## Hierarquia e localização dos documentos
 
-Os caminhos abaixo são relativos à raiz de `projeto_quantitative_smc/`. Este `README.md` é o pipeline do projeto e cumpre a função de `pipeline.md` prevista no SDD.
+Este README é o pipeline do projeto. Os caminhos abaixo são relativos a `projeto_quantitative_smc/`.
 
-| Papel | Documento e localização | Responsabilidade |
+| Papel | Documento ou recurso | Responsabilidade |
 | --- | --- | --- |
-| **Diretriz primária** | Pipeline · `README.md` | Define o objetivo, a sequência das etapas, as dependências e o estado das decisões do projeto. |
+| **Diretriz primária** | Pipeline · `README.md` | Define o objetivo, a sequência das etapas, as dependências e os critérios científicos. Registra o estado das decisões. |
 | **Diretriz secundária** | [`docs/Guia_Perfis_US500_MT5.md`](docs/Guia_Perfis_US500_MT5.md) | Orienta a construção e a verificação dos perfis do US500 no MT5 com base na proposta v0.1. |
 | **Diretriz secundária** | [`docs/SMC_ICT.md`](docs/SMC_ICT.md) | Fornece os conceitos de SMC/ICT e as hipóteses que orientam a definição das features. |
-| **Especificações de construção** | Specs aprovadas em [`docs/specs/`](docs/specs/) | Cada Spec define o contrato técnico, as interfaces e os critérios de aceitação da sua unidade. |
-| **Diretriz de construção das Specs** | `SDD_v1.1.md` de 25/12/2026 · agente local, fora do repositório | Define o método de elaboração, revisão, aprovação e versionamento das Specs. |
+| **Hipótese principal da WFA** | [`docs/Apendice_Deslocamento_por_Eventos.md`](docs/Apendice_Deslocamento_por_Eventos.md) | Investiga o ganho preditivo do tempo e da atividade de cotação por ponto de deslocamento do Bid. O apêndice segue as diretrizes deste pipeline. |
+| **Método de trabalho** | [Skills originais de Matt Pocock](https://github.com/mattpocock/skills) · agente | Conduzem a investigação, a redação das Specs e a implementação orientada por testes. |
+| **Especificações de construção** | Specs aprovadas em [`docs/specs/`](docs/specs/) | Cada revisão aprovada define o contrato técnico, as interfaces e os testes da sua unidade. |
 
-Para elaborar uma Spec, localize a unidade no pipeline, consulte as diretrizes secundárias aplicáveis e siga o SDD do agente local. Para implementar a unidade, use a revisão aprovada da Spec e as versões das dependências que ela identifica.
+## Regras obrigatórias para as skills
+
+Mantenha as skills originais intactas. Use `setup-matt-pocock-skills` para configurar apenas este subprojeto e selecione **Local Markdown** para as candidatas. Registre a instrução de abertura deste README nas instruções do projeto no ChatGPT ou no `AGENTS.md` do subprojeto no Codex, conforme o ambiente de trabalho.
+
+### Critérios científicos de aceitação
+
+Antes de submeter uma Spec à aprovação, indique onde a candidata atende a **cada um dos seis critérios** nas decisões de implementação ou de teste. Justifique na própria Spec os itens inaplicáveis. Se faltar evidência, retome a investigação.
+
+| Critério | Evidência exigida na Spec |
+| --- | --- |
+| Formalização matemática | Definir entradas, saídas, fórmulas, símbolos, unidades, parâmetros e ordem de cálculo. |
+| Causalidade temporal | Definir o que se conhece no corte, inclusive quais alvos já podem entrar no treino. Especificar como verificar que acrescentar dados futuros não altera as entradas e previsões anteriores. |
+| Reprodutibilidade | Indicar quais resultados devem coincidir exatamente e quais admitem tolerância. Fixar precisão, limites de erro e controles de aleatoriedade aplicáveis. |
+| Casos de referência independentes | Fornecer entradas concretas e resultados esperados calculados independentemente da implementação, com os passos do cálculo. |
+| Casos-limite | Especificar o comportamento nos limites, empates, ausências e dados inválidos, inclusive falhas observáveis. |
+| Independência da conversa | Identificar a unidade, as revisões das fontes e dependências, as interfaces e o procedimento de verificação. Outro agente deve conseguir implementar e testar sem o histórico do chat. |
+
+### Da investigação à implementação
+
+1. **Investigar.** Localize a unidade no mapa e confira as dependências. Use `grill-with-docs` com `grilling` e `domain-modeling` para consultar as fontes, resolver ambiguidades e registrar decisões. Confirme com o pesquisador quais interfaces públicas serão testadas.
+2. **Redigir.** Use `to-spec` para sintetizar as decisões em `.scratch/<unidade>/spec.md`. Vincule cada requisito a um caso de teste e ao resultado esperado. Mantenha a candidata fora do GitHub, inclusive das issues.
+3. **Revisar e publicar.** Confira os seis critérios e apresente a versão integral ao pesquisador. O rótulo local `ready-for-agent` serve apenas à triagem. Publique em `docs/specs/` apenas o texto exato da revisão aprovada expressamente pelo pesquisador. Qualquer alteração posterior exige nova versão e aprovação.
+4. **Implementar.** Aguarde autorização explícita para codificar. Use `tdd` nas interfaces da revisão aprovada. Para cada comportamento, observe o teste falhar, implemente o necessário para passar e refatore. Informe os testes executados, os resultados e as verificações pendentes.
 
 ## Objetivo da pesquisa
 
 **Quando o preço ultrapassa um topo ou fundo conhecido, o que ajuda a distinguir um retorno à faixa de uma continuação do movimento?**
 
-Com dados do US500 da Tickmill no MetaTrader 5, o projeto vai testar se a frequência de visitas, o tempo de permanência e a atividade por faixa de preço melhoram as previsões baseadas em estrutura e liquidez do SMC/ICT.
+Com dados do US500 da Tickmill no MetaTrader 5, a investigação principal testa se o tempo e a quantidade de atualizações do Bid por ponto de deslocamento ajudam a prever esse desfecho. Os dois modelos usam a mesma estrutura SMC/ICT, os mesmos perfis e as mesmas características geométricas das passagens.
 
 Um extremo é observável. A concentração de ordens nesse nível é uma hipótese. A reação posterior do preço é o resultado a investigar. O volume de ticks mede atualizações de cotação e o delta descreve mudanças do Bid. Nenhum dos dois identifica a intenção dos participantes.
 
@@ -32,7 +60,7 @@ Um extremo é observável. A concentração de ordens nesse nível é uma hipót
 | 4 | [Amostra e alvos](#amostra-e-alvos) | S–T | Observações que separam a informação disponível do desfecho futuro |
 | 5 | [Modelo e retropropagação](#modelo-e-retropropagação) | U–V | Referência de comparação e modelo treinável por *backpropagation* |
 | 6 | [Métricas de teste](#métricas-de-teste) | W | Critérios de comparação definidos antes do teste |
-| 7 | [Walk-forward analysis (WFA)](#walk-forward-analysis) | X–Y | Estimativa do efeito de cada perfil no desempenho fora da amostra |
+| 7 | [Walk-forward analysis (WFA)](#walk-forward-analysis) | X–Y | Estimativa do ganho preditivo fora da amostra ao incluir tempo e atividade de cotação por ponto |
 
 ## Escopo e decisões
 
@@ -276,6 +304,8 @@ Os detectores identificam eventos e regiões. As linhas **MP** e **VP** medem, e
 | `Spec.L.05` | **MP** · Medir o tempo de passagem pelas faixas do deslocamento | L.04, B.02 |
 | `Spec.L.06` | **VP** · Relacionar o avanço do preço ao delta de ticks | L.04, D.07 |
 
+A [hipótese principal da WFA](docs/Apendice_Deslocamento_por_Eventos.md) usa a primeira passagem do Bid por barreiras de preço para descrever a trajetória antes do corte. A ultrapassagem de um nível conhecido continua sendo a unidade de previsão. Cada passagem observada fornece contexto para essa previsão.
+
 </details>
 
 <details>
@@ -478,7 +508,27 @@ A escolha das métricas depende do alvo e da forma da previsão. O critério de 
 
 ## Walk-forward analysis
 
-Em cada rodada, o treino (*in-sample*, IS) precede o teste (*out-of-sample*, OOS). A proposta é comparar nos mesmos eventos o SMC/ICT isolado, o SMC/ICT com cada perfil separadamente e o SMC/ICT com ambos.
+Em cada rodada, o treino (*in-sample*, IS) precede o teste (*out-of-sample*, OOS). As comparações usam os mesmos eventos, cortes, alvos e rodadas, conforme os contratos dos domínios S, T, U, V, W, X e Y.
+
+### WFA principal por eventos · ativa
+
+A [comparação principal](docs/Apendice_Deslocamento_por_Eventos.md#5-qual-comparação-responde-à-pergunta) mede o ganho de acrescentar **tempo e atividade de cotação por ponto** a uma previsão que já considera a trajetória do Bid. Para cada ultrapassagem, compare `X + G + Z` com `X + G`.
+
+| Grupo | Conteúdo | Uso na comparação |
+| --- | --- | --- |
+| `X` | SMC/ICT, Market Profile (MP) e Volume Profile (VP) | Comum aos dois modelos |
+| `G` | Disponibilidade, sentido, distância relativa e eficiência das passagens | Comum aos dois modelos |
+| `Z` | Tempo e número de atualizações do Bid por ponto | Apenas no modelo sob teste |
+
+Em `T.01` e `T.07`, registre os grupos e defina as duas matrizes de entrada. Congele as previsões antes de associar os alvos (`X.10–11`). A conclusão em `Y.06` deve considerar a diferença pareada fora da amostra, sua incerteza e a estabilidade entre rodadas, conforme `W.02`, `W.05–08` e `Y.05`.
+
+### WFA complementar com candles temporais · desativada
+
+A comparação original do efeito de cada perfil só será executada se o pesquisador a reativar. As quatro variantes são **SMC/ICT**, **SMC/ICT + MP**, **SMC/ICT + VP** e **SMC/ICT + MP + VP**. Os candles e os perfis usados na base comum `X` continuam disponíveis na WFA principal.
+
+### Aplicação do mapa
+
+`Y.01` mantém a comparação com o preditor de referência. As comparações dos perfis em `Y.02–04` pertencem à WFA complementar. Enquanto ela estiver desativada, `Y.05` avalia a estabilidade do ganho de `Z` entre rodadas e `Y.06` responde à hipótese principal sem depender de resultados de `Y.02–04`.
 
 <details>
 <summary><strong>X · Execução de cada rodada da WFA</strong></summary>

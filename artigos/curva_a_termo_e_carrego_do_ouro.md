@@ -3,6 +3,37 @@
 
 <br>
 
+## Índice
+
+1. [Fundamentos Econômicos e Institucionais do Ouro](#1-fundamentos-econômicos-e-institucionais-do-ouro)
+   - [A Equação de Preço Futuro do Ouro](#11-a-equação-de-preço-futuro-do-ouro-cost-of-carry)
+   - [Os Dois Estados Estruturais da Curva](#12-os-dois-estados-estruturais-da-curva)
+   - [O Papel do GVZ](#13-o-papel-do-gvz-cboe-gold-etf-volatility-index)
+2. [Arquitetura de Dados e Fórmulas Matemáticas Exatas](#2-arquitetura-de-dados-e-fórmulas-matemáticas-exatas)
+   - [Sincronização de Latência](#21-sincronização-de-latência-spot-sync--15m-vs-cfd-live)
+   - [Contango, Backwardation e Taxa Diária](#22-contango-backwardation-e-taxa-diária-ryd--roll-yield-daily)
+   - [Carrego Anualizado e Gold Lease Rate](#23-carrego-anualizado-carry-anual-e-gold-lease-rate)
+   - [Volatilidade Realizada e VRP](#24-volatilidade-realizada-rv20-e-volatility-risk-premium-vrp)
+3. [Guia Visual — Como Ler Cada Painel da Tela](#3-guia-visual--como-ler-cada-painel-da-tela)
+   - [Coluna Esquerda](#31-coluna-esquerda-70--curva-a-termo-e-memória-histórica)
+   - [Coluna Central](#32-coluna-central-15--regime-gvz--curva)
+   - [Coluna Direita](#33-coluna-direita-15--carrego-anual--vrp)
+   - [Janela Flutuante Minimizável](#34-janela-flutuante-minimizável-golddlg5_-no-gráfico-principal)
+4. [Playbook Operacional — Como Operar Usando o Painel no XAUUSD](#4-playbook-operacional--como-operar-usando-o-painel-no-xauusd)
+   - [Matriz de Decisão Institucional](#41-matriz-de-decisão-institucional-cruzando-os-3-pilares)
+   - [Os 4 Cenários Práticos no Intraday](#42-os-4-cenários-práticos-no-intraday-passo-a-passo)
+   - [As 3 Armadilhas de Leitura](#43-as-3-armadilhas-de-leitura-que-você-deve-evitar)
+   - [Checklist Rápido Pré-Trade](#44-checklist-rápido-pré-trade-30-segundos-antes-de-clicar)
+5. [Guia de Instalação e Configuração no MetaTrader 5](#5-guia-de-instalação-e-configuração-no-metatrader-5)
+   - [Passo 1 — Liberar as URLs de WebRequest](#51-passo-1--liberar-as-urls-de-webrequest-no-metatrader-5)
+   - [Passo 2 — Salvar e Compilar os Arquivos](#52-passo-2--salvar-e-compilar-os-dois-arquivos-no-metaeditor)
+   - [Passo 3 — Iniciar o Service](#53-passo-3--iniciar-o-service-goldterm_updater-em-segundo-plano)
+   - [Passo 4 — Aplicar o Painel no Gráfico](#54-passo-4--aplicar-o-painel-no-gráfico-do-ouro-xauusd)
+   - [Solução Rápida de Problemas](#55-solução-rápida-de-problemas-troubleshooting)
+6. [Referências Técnicas e Leituras Recomendadas](#6-referências-técnicas-e-leituras-recomendadas)
+
+<br>
+
 ## 1. Fundamentos Econômicos e Institucionais do Ouro
 
 Diferente de ações (que pagam dividendos) ou títulos públicos (que pagam cupons), o ouro físico não gera fluxo de caixa. Por isso, o preço do ouro no mercado futuro (**COMEX / CME Group**) em relação ao preço à vista (**Spot `XAUUSD` / Londres OTC**) é governado por uma equação rigorosa de **não-arbitragem financeira e oferta física**.
@@ -75,19 +106,22 @@ Fundos institucionais e ETFs que operam o ativo financeiro "Ouro futuro" não se
 *   **Por que importa:** Se o `RYD` positivo está alto e estável, quem está comprado no futuro paga um "aluguel diário" previsível; se o `RYD` começa a cair para zero ou fica negativo, significa que o aperto físico já chegou na ponta curta da curva (`GC1`), favorecendo compras no `XAUUSD`.
 
 #### Fórmulas Técnicas (Contango e RYD)
-*   **Spread em Pontos (`diff_pts`):**
 
-    $$\text{Diff}_1 = GC_1 - \text{Spot Sync}, \qquad \text{Diff}_i = GC_i - GC_{i-1} \quad (i \ge 2)$$
+**Spread em Pontos (`diff_pts`):**
 
-*   **Contango Percentual (`contango_pct`):**
+$$\text{Diff}_1 = GC_1 - \text{Spot Sync}, \qquad \text{Diff}_i = GC_i - GC_{i-1} \quad (i \ge 2)$$
 
-    $$\text{Contango}_1(\%) = \left(\frac{GC_1}{\text{Spot Sync}} - 1\right) \times 100, \qquad \text{Contango}_i(\%) = \left(\frac{GC_i}{GC_{i-1}} - 1\right) \times 100$$
+**Contango Percentual (`contango_pct`):**
 
-*   **RYD (`GC2 - GC1` por dia útil):**
+$$\text{Contango}_1(\\%) = \left(\frac{GC_1}{\text{Spot Sync}} - 1\right) \times 100, \qquad \text{Contango}_i(\\%) = \left(\frac{GC_i}{GC_{i-1}} - 1\right) \times 100$$
 
-    Converte os dias corridos entre `GC1` e `GC2` em dias úteis ($\text{Dias Úteis} = \text{round}((\text{DTE}_2 - \text{DTE}_1) \times \frac{5}{7})$):
+**RYD (`GC2 - GC1` por dia útil):**
 
-    $$\text{RYD}_{\text{pts/d}} = \frac{GC_2 - GC_1}{\text{Dias Úteis}}, \qquad \text{RYD}_{\%/\text{d}} = \frac{\left(\frac{GC_2}{GC_1} - 1\right) \times 100}{\text{Dias Úteis}}$$
+Converte os dias corridos entre `GC1` e `GC2` em dias úteis:
+
+$$\text{Dias Úteis} = \text{round}\left((\text{DTE}_2 - \text{DTE}_1) \times \frac{5}{7}\right)$$
+
+$$\text{RYD}_{\text{pts/d}} = \frac{GC_2 - GC_1}{\text{Dias Úteis}}, \qquad \text{RYD}_{\\%/\text{d}} = \frac{\left(\frac{GC_2}{GC_1} - 1\right) \times 100}{\text{Dias Úteis}}$$
 
 <br>
 
@@ -105,9 +139,9 @@ Pouca gente fora das mesas institucionais sabe disso, mas **bancos centrais e *b
     *   **`Lease Rate` Positivo e Subindo (`Carry < Taxa EUA`):** Mesmo antes de a curva inverter para *backwardation*, a curva vai ficando "achatada". Isso acontece porque bancos centrais ou grandes compradores estão tomando ouro físico emprestado e pagando prêmio por ele. **Efeito no Spot:** É o **sinal antecedente mais limpo de acumulação institucional**, indicando que uma pernada de alta no `XAUUSD` está sendo gestada nos bastidores.
 
 #### Fórmulas Técnicas (Carrego Anualizado e Lease Rate)
-$$\text{Carry Anualizado}(\%) = \left(\frac{GC_6 - GC_1}{GC_1}\right) \times \left(\frac{365}{\text{DTE}_6 - \text{DTE}_1}\right) \times 100$$
+$$\text{Carry Anualizado}(\\%) = \left(\frac{GC_6 - GC_1}{GC_1}\right) \times \left(\frac{365}{\text{DTE}_6 - \text{DTE}_1}\right) \times 100$$
 
-$$\text{Lease Rate}(\%) = r_{\text{EUA}}(\text{\textasciicircum IRX}) - \text{Carry Anualizado}(\%)$$
+$$\text{Lease Rate}(\\%) = r_{\text{EUA}}(\text{\textasciicircum IRX}) - \text{Carry Anualizado}(\\%)$$
 
 <br>
 
@@ -130,7 +164,7 @@ O **`VRP`** é simplesmente a diferença entre **o medo precificado (`GVZ`)** e 
 #### Fórmulas Técnicas (`RV20` e `VRP`)
 $$R_t = \ln\left(\frac{C_t}{C_{t-1}}\right), \qquad \sigma_{\text{diária}} = \sqrt{\frac{1}{19} \sum_{t=1}^{20} (R_t - \bar{R})^2}$$
 
-$$\text{RV20}(\%) = \sigma_{\text{diária}} \times \sqrt{252} \times 100, \qquad \text{VRP} = \text{GVZ} - \text{RV20}$$
+$$\text{RV20}(\\%) = \sigma_{\text{diária}} \times \sqrt{252} \times 100, \qquad \text{VRP} = \text{GVZ} - \text{RV20}$$
 
 <br>
 
@@ -258,8 +292,6 @@ Antes de abrir qualquer operação no `XAUUSD`, cruze as leituras das duas colun
 3.  **Ignorar o tamanho do lote quando `GVZ > 22`:**
     *   Com `GVZ` acima de `22`, a oscilação diária esperada do ouro é muito maior que a média histórica. Se você mantiver o mesmo lote de quando o `GVZ` estava em `13`, seu stop técnico será atingido pelo ruído normal do mercado. Ajuste sua mão inversamente ao `GVZ`.
 
----
-
 ### 4.4. Checklist Rápido Pré-Trade (30 Segundos Antes de Clicar)
 
 1.  **O Service está atualizado?** Confira o horário `(HH:MM GMT)` no topo esquerdo (deve estar dentro dos últimos 1–2 minutos).
@@ -274,6 +306,8 @@ Antes de abrir qualquer operação no `XAUUSD`, cruze as leituras das duas colun
 <br>
 
 ## 5. Guia de Instalação e Configuração no MetaTrader 5
+
+Os indicadores e o *updater* para Metatrader5 estão disponíveis para download no meu repositório [*Forge*](https://forge.mql5.io/matheusbanos/mql5/src/branch/main/gold_term_structure) no formato *ex5*. Caso queira ter acesso ao código, entre em contato comigo!
 
 Para que o painel funcione corretamente em qualquer terminal MetaTrader 5 (inclusive em uma nova instalação ou VPS), siga exatamente os **4 passos** abaixo.
 
@@ -330,3 +364,26 @@ Diferente de um indicador ou robô, um **Service** roda continuamente no termina
 | `VRP` aparecendo como `0.00` na primeira abertura | Histórico diário (`D1`) do `XAUUSD` ainda não foi baixado pelo terminal. | Abra rapidamente um gráfico `D1` do `XAUUSD` para o MT5 carregar os últimos 21 candles diários; na atualização seguinte (`5s`), o `RV20` e o `VRP` aparecem automaticamente. |
 | `Spot(-15m)` igual a `0` ou descolado da corretora | O nome do símbolo do ouro na corretora difere de `"XAUUSD"`. | Clique com o botão direito em `GoldTerm_Updater` $\rightarrow$ *Propriedades* $\rightarrow$ altere `InpSpotSymbol` para o ticker exato da corretora (ex: `GOLD` ou `XAUUSD.pro`). |
 | Janela flutuante (`GoldDlg5_`) fora de posição após redimensionar o monitor | Coordenada salva antes da mudança de resolução. | Dê um duplo clique no painel para abrir os parâmetros e clique em `OK` (ou recompile) para reposicionar na margem padrão. |
+
+<br>
+
+## 6. Referências Técnicas e Leituras Recomendadas
+
+### Estrutura a Termo e Mercado Futuro (COMEX)
+
+1. **CME Group Institute.** [*What is Contango and Backwardation*](https://www.cmegroup.com/education/courses/introduction-to-ferrous-metals/what-is-contango-and-backwardation) — Guia educacional sobre a formação da curva a termo, custos de armazenagem/financiamento e inversão para *backwardation*.
+2. **CME Group.** [*Gold Futures (GC) Contract Specifications*](https://www.cmegroup.com/markets/metals/precious/gold/specs) — Especificações técnicas dos contratos futuros de ouro da COMEX, regras de liquidação física e calendário de vencimentos.
+3. **CME Group.** [*A Golden Opportunity: Revisiting Gold Futures and Options*](https://www.cmegroup.com/articles/files/2023/a-golden-opportunity-revisiting-gold-futures-and-options-webinar-slides.pdf) — Material técnico sobre a mecânica de entrega física (*warrants*) e convergência entre *Spot* e futuros.
+
+### Cost-of-Carry e Gold Lease Rate
+
+4. **World Gold Council.** [*Gold Deposit Rates: Guidance Paper*](https://www.gold.org/goldhub/research/gold-deposit-rates-guidance-paper) — Estudo sobre a relação entre *convenience yield*, *Gold Lease Rates* e o achatamento/inversão da curva a termo do ouro.
+5. **LBMA (London Bullion Market Association).** [*The OTC Guide: Lending and Borrowing Metal*](https://www.lbma.org.uk/publications/the-otc-guide/lending-and-borrowing-metal) — Guia institucional sobre empréstimo de ouro físico entre *bullion banks* e bancos centrais.
+6. **LBMA Alchemist.** [*The Effect of Lease Rates on Precious Metals Markets*](https://www.lbma.org.uk/alchemist/issue-29/the-effect-of-lease-rates-on-precious-metals-markets) — Análise prática do impacto das taxas de empréstimo do metal na dinâmica de oferta e demanda do ouro *Spot*.
+7. **HULL, John C.** *Options, Futures, and Other Derivatives* (Cap. 5: *Determination of Forward and Futures Prices*). Pearson — Fundamentação matemática da equação de não-arbitragem $F = S \cdot e^{(r + u - y)T}$.
+
+### Volatilidade Implícita (GVZ) e Volatility Risk Premium (VRP)
+
+8. **Cboe Global Indices.** [*Cboe Gold ETF Volatility Index (GVZ) Dashboard*](https://www.cboe.com/us/indices/dashboard/GVZ-OVX/) — Documentação conceitual sobre a medição da volatilidade implícita de 30 dias do ouro via opções do ETF GLD.
+9. **Cboe.** [*Cboe Volatility Index Mathematics Methodology*](https://cdn.cboe.com/resources/indices/Cboe_Volatility_Index_Mathematics_Methodology.pdf) — Metodologia matemática completa de interpolação de variância implícita utilizada no cálculo do GVZ.
+10. **Banco Central do Brasil.** [*Volatility Risk Premia and Future Commodity Returns (Working Paper 455)*](https://www.bcb.gov.br/pec/wps/ingl/wps455.pdf) — Formalização empírica e quantitativa do prêmio de risco de volatilidade (VRP) aplicado a mercados de commodities.
