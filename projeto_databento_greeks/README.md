@@ -1,5 +1,20 @@
 # Pipeline Quantitativo de Exposições de Opções (SPY / S&P 500) via Databento OPRA
 
+# Pipeline Quantitativo de Exposições de Opções (SPY / S&P 500)
+
+![Status](https://shields.io/badge/Status-Conclu%C3%ADdo%20%26%20Em%20Produ%C3%A7%C3%A3o-brightgreen?style=for-the-badge)
+![Python](https://shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![NumPy](https://shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
+![GitHub Actions](https://shields.io/badge/GitHub%20Actions-Automatizado-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+> [!TIP]
+> **Status do Projeto:** Concluído e em Produção (Atualização diária automatizada).
+> 
+> - **1. Extração e Filtro OCC:** Coleta histórica e incremental de contratos ativos via API — ✅ Concluído
+> - **2. Cálculo Vetorial:** Inversão de volatilidade implícita e agregação das 10 métricas de gregas — ✅ Concluído
+> - **3. Validação Empírica:** Cruzamento com séries diárias de índice e volatilidade (203 pregões) e painel visual — ✅ Concluído
+> - **4. Automação:** Rotina agendada em dias úteis após o fechamento de mercado — ✅ Concluído
+
 Pipeline automatizado de engenharia de dados quantitativos e microestrutura de opções que extrai séries históricas consolidadas da cadeia de opções do **SPY** (`OPRA.PILLAR`) via **Databento**, calcula a superfície de Volatilidade Implícita (IV) e agrega as exposições institucionais dos *market makers* (**Net GEX**, **Adjusted Net GEX**, **Net DEX**, **Net VEX**, **Net Vanna**, **Net Charm**, **Zero-Gamma / Gamma Flip**, **Call Wall**, **Put Wall** e **IV ATM**).
 
 ## 1. Arquitetura e Evolução de Engenharia de Dados
