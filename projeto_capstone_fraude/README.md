@@ -1,5 +1,7 @@
 # Detecção de fraude em compras online
 
+> STATUS: **em implementação**.
+
 Capstone de Ciência de Dados para explorar compras online, comparar operações fraudulentas e legítimas e identificar padrões associados à ocorrência de fraude.
 
 ## Contexto e objetivo
