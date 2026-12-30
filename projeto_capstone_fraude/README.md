@@ -1,11 +1,9 @@
 # Detecção de fraude em compras online
 
-# Detecção de fraude em compras online
-
-![Status](https://shields.io)
-![Python](https://shields.io)
-![Pandas](https://shields.io)
-![uv](https://shields.io)
+![Status](https://shields.io/badge/Status-Em%20Implementa%C3%A7%C3%A3o-yellow?style=for-the-badge)
+![Python](https://shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Pandas](https://shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![uv](https://shields.io/badge/uv-DE5FE9?style=for-the-badge&logo=astral&logoColor=white)
 
 > [!IMPORTANT]
 > **Status do Projeto:** Em implementação (ETL e EDA concluídos; geração de imagens e relatórios em andamento).
