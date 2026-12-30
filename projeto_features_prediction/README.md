@@ -6,7 +6,7 @@
 ![Tickmill](https://img.shields.io/badge/Dados-US500%20M1%20MT5-2088FF?style=for-the-badge)
 
 > [!IMPORTANT]
-> **Status do Projeto:** Em implementação (Consolidação conceitual `pipeline_v1.1.md` concluída; contratos técnicos **Spec.C.00** e **Spec.B.00** aprovados; especificações matemáticas de *features*, alvos e Walk-Forward Analysis em elaboração sob fluxo SDD com 5 *Issues* abertas).
+> **Status do Projeto:** Em implementação (Consolidação conceitual `pipeline_v1.1.md` concluída; contratos técnicos **Spec.C.00** e **Spec.B.00** aprovados; especificações matemáticas de *features*, alvos e Walk-Forward Analysis em elaboração sob fluxo SDD com *skills* de Matt Pocock).
 
 | Etapa | Escopo | Status |
 | :--- | :--- | :--- |
