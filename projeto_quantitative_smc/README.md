@@ -1,4 +1,21 @@
-# Quantitative SMC — Reversão e continuidade no US500
+# Quantitative SMC — Reversão e Continuidade no US500
+
+![Status](https://img.shields.io/badge/Status-Em%20Implementa%C3%A7%C3%A3o-yellow?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![SDD](https://img.shields.io/badge/Metodologia-Matt%20Pocock%20Skills%20%2F%20TDD-8A2BE2?style=for-the-badge)
+![Tickmill](https://img.shields.io/badge/Dados-US500%20Ticks%20MT5-2088FF?style=for-the-badge)
+
+> [!IMPORTANT]
+> **Status do Projeto:** Em implementação (Arquitetura científica e roadmap completo de 25 domínios `A–Y` definidos com diretrizes teóricas em `docs/`; fase inicial de especificação técnica — aguardando abertura e aprovação da primeira unidade **`Spec.A.00`** em `docs/specs/`).
+
+| Etapa | Escopo | Status |
+| :--- | :--- | :--- |
+| **1. Diretrizes & Mapa A–Y** | Guias de *Market/Volume Profile*, *SMC/ICT*, hipótese de deslocamento e roadmap de Specs | ✅ Concluído |
+| **2. Perfis (Domínios A–F)** | Especificação e TDD de TPOs, permanência, *Volume Profile*, Delta/CVD e cortes alinhados (`Spec.A.00+`) | 🔄 Em andamento |
+| **3. Features SMC/ICT (G–R)** | Formalização causal de estrutura, liquidez, *sweeps*, *displacement*, *MSS*, *OBs*, *FVG* e *PO3* | ⏳ Planejado |
+| **4. Amostra, Modelo & WFA (S–Y)** | Definição de eventos, treino por *backpropagation* e teste OOS pareado (`X + G + Z` vs. `X + G`) | ⏳ Planejado |
+
+Investigação quantitativa orientada a especificações e testes (*TDD*) que avalia se o **tempo e a atividade de atualizações do Bid por ponto de deslocamento** aumentam o poder preditivo para distinguir **retorno à faixa (*liquidity sweep*)** de **continuidade (*liquidity run*)** após a ultrapassagem de extremos conhecidos no **US500 (Tickmill MT5)**, combinando *Market Profile*, *Volume Profile*, estrutura *SMC/ICT* e redes neurais treinadas por *backpropagation* sob *Walk-Forward Analysis*.
 
 > [!IMPORTANT]
 > **Instrução obrigatória para o agente**
