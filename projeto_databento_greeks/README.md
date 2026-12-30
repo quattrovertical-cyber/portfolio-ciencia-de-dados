@@ -1,7 +1,5 @@
 # Pipeline Quantitativo de Exposições de Opções (SPY / S&P 500) via Databento OPRA
 
-# Pipeline Quantitativo de Exposições de Opções (SPY / S&P 500)
-
 ![Status](https://shields.io/badge/Status-Conclu%C3%ADdo%20%26%20Em%20Produ%C3%A7%C3%A3o-brightgreen?style=for-the-badge)
 ![Python](https://shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![NumPy](https://shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
