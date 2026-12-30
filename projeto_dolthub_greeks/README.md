@@ -1,5 +1,25 @@
 # Um problema prático de SQL: Pipeline Quantitativo para extração do histórico de opções (derivativo)
 
+# Pipeline Quantitativo de Exposições de Opções (SPY) via DoltHub SQL
+
+![Status](https://shields.io)
+![Python](https://shields.io)
+![Pandas](https://shields.io)
+![SciPy](https://shields.io)
+![GitHub Actions](https://shields.io)
+
+> [!IMPORTANT]
+> **Status do Projeto:** Em implementação (Pipeline ETL, ponderação sintética de liquidez e automação diária concluídos; consumo em tempo real no MetaTrader 5 planejado).
+
+| Etapa | Escopo | Status |
+| :--- | :--- | :--- |
+| **1. Extração Paralela & SQL** | Desacoplamento de calendário (`yfinance`) e queries indexadas por chave primária no DoltHub (`ThreadPoolExecutor`) | ✅ Concluído |
+| **2. Modelagem & Gregas** | Ponderação gaussiana de *moneyness* ($W$) e cálculo analítico de 7 métricas (**GEX**, **DEX**, **VEX**, **Vanna**, **Charm**, **Gamma Flip** e **IV ATM**) | ✅ Concluído |
+| **3. Automação & Persistência** | Execução agendada 2x ao dia útil via GitHub Actions e compressão histórica incremental em `spy_greeks_history.csv` | ✅ Concluído |
+| **4. Consumo no MetaTrader 5** | Ingestão via `WebRequest` (HTTP GET), busca binária por data e subjanela histórica em MQL5 | ⏳ Planejado |
+
+Pipeline automatizado e gratuito de engenharia de dados quantitativos que contorna limitações de *timeout* em consultas SQL públicas, reconstrói a densidade institucional de liquidez na ausência de *Open Interest* histórico e consolida séries diárias de exposições de *market makers* do **SPY** desde 2019.
+
 ## O problema:
 É conhecida entre os traders quantitativos a grande dificuldade de se obter dados históricos de [Opções](https://www.infomoney.com.br/guias/mercado-de-opcoes/) para [backtesting](https://blog.nelogica.com.br/backtesting/) e modelagem de risco ou mesmo para a modelagem de [estratégias](https://opcoesbr.com.br/estrategias-com-opcoes) financeiras.
 
@@ -9,7 +29,7 @@ Neste artigo desenhamos uma esteira de ETL quase completa, ousada, baseada na au
 E qual foi o problema de SQL que dá título ao artigo? Bem, no decorrer do processo de desenvolvimento o pipeline esbarrou em vários bloqueios de execução. A ideia simples inicial de extrair os dados de um banco com SQL puro quebrava constantemente, o volume de dados e o tempo envolvido nas consultas impedia a conclusão da tarefa motivando uma nova abordagem para o pipeline. A solução foi encontrada a partir da orquestração com python, que segregou as consultas e direcionou para bancos distintos organizando toda a sequência de tarefas (incluindo o tratamento dos dados e o cálculo das váriaveis) até a construção do banco de dados final.
 Adiante você entenderá os problemas que emergiram e as diversas soluções encontradas para contorná-los.
 
-Espero que este trabalho seja útil para você em algum momento, e se encontrar alguma forma mais simples de fazer o mesmo trabalho, por favor, não exite em me contatar!
+Espero que este trabalho seja útil para você em algum momento, e se encontrar alguma forma mais simples de fazer o mesmo trabalho, por favor, não hesite em me contatar!
 
 ## 1. Objetivo e Visão Geral
 Construir uma esteira automatizada, gratuita e sem manutenção local para extrair cadeias históricas de opções do [**SPY**](https://br.investing.com/analysis/como-funciona-o-etf-spy-que-replica-o-sp500-200458454) (desde 2019), calcular gregas de 1ª, 2ª e 3ª ordem via [**Black-Scholes**](https://pt.wikipedia.org/wiki/Black-Scholes) e popular um banco de dados com foco na composição de [**GEX**, **DEX** e **VEX**](https://unusualwhales.substack.com/p/understanding-option-greeks-as-well).
