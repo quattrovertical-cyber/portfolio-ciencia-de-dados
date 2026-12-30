@@ -1,9 +1,9 @@
 # Um problema prático de SQL: Pipeline Quantitativo para Extração Histórica de Opções (SPY) via DoltHub SQL
 
-![Status](img.shields.io/badge/Status-Suspenso%20%2F%20Em%20Hiberna%C3%A7%C3%A3o-lightgrey?style=for-the-badge)
-![Python](img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![SciPy](img.shields.io/badge/SciPy-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white)
-![GitHub Actions](img.shields.io/badge/GitHub%20Actions-Arquivado-6e7681?style=for-the-badge&logo=githubactions&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Suspenso%20%2F%20Em%20Hiberna%C3%A7%C3%A3o-lightgrey?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![SciPy](https://img.shields.io/badge/SciPy-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-Arquivado-6e7681?style=for-the-badge&logo=githubactions&logoColor=white)
 
 > [!WARNING]
 > **Status do Projeto:** Suspenso / Em Hibernação. Como o schema público do DoltHub não disponibiliza o dado oficial de *Open Interest* (`open_interest`) necessário para medir o posicionamento real dos *dealers*, este pipeline foi substituído pela arquitetura definitiva em produção via **[Databento OPRA](../projeto_databento_greeks)**. Manterei este projeto ainda, pela solução de SQL que propõe.
