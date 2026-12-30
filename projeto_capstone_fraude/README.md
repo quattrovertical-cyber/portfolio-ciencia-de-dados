@@ -1,9 +1,21 @@
 # Detecção de fraude em compras online
 
+# Detecção de fraude em compras online
+
 ![Status](https://shields.io)
+![Python](https://shields.io)
+![Pandas](https://shields.io)
+![uv](https://shields.io)
 
 > [!IMPORTANT]
-> **Status do Projeto:** Em implementação. A etapa atual cobre o tratamento da base transacional e a análise exploratória (EDA); a modelagem preditiva será adicionada nas próximas atualizações.
+> **Status do Projeto:** Em implementação (ETL e EDA concluídos; geração de imagens e relatórios em andamento).
+> 
+> | Etapa | Escopo | Status |
+> | :--- | :--- | :--- |
+> | **1. Integração e Limpeza** | Carga de fontes (`xlsx`, `csv`, `json`), deduplicação (150k registros) e Parquets | ✅ Concluído |
+> | **2. Análise Exploratória** | Distribuições univariadas e bivariadas (valor, horário, documentos e scores) | ✅ Concluído |
+> | **3. Imagens e Relatórios** | Exportação dos gráficos finais (`images/`) e consolidação dos relatórios de resultados | 🔄 Em andamento |
+> | **4. Modelagem Preditiva** | Treinamento de classificador e comparação com `score_fraude_modelo` | ⏳ Planejado |
 
 Capstone de Ciência de Dados para explorar compras online, comparar operações fraudulentas e legítimas e identificar padrões associados à ocorrência de fraude.
 
