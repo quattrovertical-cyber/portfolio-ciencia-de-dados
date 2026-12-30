@@ -3,17 +3,17 @@
 ![Status](https://img.shields.io/badge/Status-Pausado%20%2F%20Em%20Espera-orange?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![uv](https://img.shields.io/badge/uv-Package%20Manager-DE5FE9?style=for-the-badge)
-![Spec](https://img.shields.io/badge/Arquitetura-Spec%20A2-8A2BE2?style=for-the-badge)
+![GitHub Issues](https://img.shields.io/badge/Issues%20Spec%20A2-5%20Abertas-2088FF?style=for-the-badge&logo=github&logoColor=white)
 
 > [!IMPORTANT]
-> **Status do Projeto:** Pausado / Em Espera. A fundação técnica da **Spec A2** (*Statistical Candles M5* determinísticos, contrato dual Parquet, 28 descritores de ticks e testes automatizados) está concluída (**Issues #10 e #11**), mas o desenvolvimento do dataset causal, WFA e modelagem preditiva encontra-se congelado.
+> **Status do Projeto:** Pausado / Em Espera. A fundação técnica da **Spec A2** (*Statistical Candles M5* determinísticos, contrato dual Parquet, 28 descritores de ticks e testes automatizados) está concluída (**Issues #10 e #11**), permanecendo **5 *Issues* da Spec A2 abertas** no repositório referentes ao dataset causal, modelos (*GLM*, *HistGradientBoosting*, *FanMLP*) e evidência OOS.
 
 | Etapa | Escopo | Status |
 | :--- | :--- | :--- |
 | **1. Fundação & Spec A2** | Contrato dual Parquet, fixtures, validação TOML e suíte em `tests/` (**Issue #10**) | ✅ Concluído |
 | **2. Statistical Candles M5** | Extração determinística das 28 *features* de ticks US500 e auditoria (**Issue #11**) | ✅ Concluído |
-| **3. Dataset Causal & WFA** | Alinhamento temporal de 34 entradas com 6 horizontes (15m a W1) e cortes IS/OOS | ⏸️ Pausado |
-| **4. Modelagem & Evidência OOS** | Comparação causal entre Referência Empírica, GLM, HistGradientBoosting e FanMLP | ⏸️ Pausado |
+| **3. Dataset Causal & WFA** | Alinhamento temporal de 34 entradas com 6 horizontes (15m a W1) e cortes IS/OOS (*Issue A2*) | ⏸️ Pausado |
+| **4. Modelagem & Evidência OOS** | Comparação causal entre Referência Empírica, GLM, HistGradientBoosting e FanMLP (*Issues A2*) | ⏸️ Pausado |
 
 Investigação reproduzível sobre a capacidade de estruturas estatísticas de *ticks* (condensadas em *Statistical Candles* de 5 minutos) explicarem comportamentos futuros do **US500** em múltiplos horizontes, mantida no portfólio como referência de engenharia de *features* de microestrutura e testes determinísticos.
 
