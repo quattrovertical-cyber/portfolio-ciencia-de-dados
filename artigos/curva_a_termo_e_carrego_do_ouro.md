@@ -166,9 +166,6 @@ $$R_t = \ln\left(\frac{C_t}{C_{t-1}}\right), \qquad \sigma_{\text{diária}} = \s
 
 $$\text{RV20}(\\%) = \sigma_{\text{diária}} \times \sqrt{252} \times 100, \qquad \text{VRP} = \text{GVZ} - \text{RV20}$$
 
-> **ATENÇÃO — interpretação intraday do snapshot RV20/VRP:** O painel calcula `RV20` e `VRP` como snapshots no momento da consulta. O candle diário atual pode estar em formação e, portanto, o retorno parcial do dia pode participar do cálculo. Isso é intencional para acompanhar a condição corrente do mercado; não representa o fechamento oficial do pregão nem uma estatística diária definitivamente encerrada. O horário da observação faz parte da interpretação do valor exibido.
-
-
 <br>
 
 ## 3. Guia Visual — Como Ler Cada Painel da Tela
