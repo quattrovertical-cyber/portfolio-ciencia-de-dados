@@ -19,8 +19,10 @@
 
 ---
 
-## Pesquisa Quantitativa Ativa (Spec-Driven Development)
+## Projetos & Pesquisa Ativa
 
+* **[Detecção de Fraude em Compras Online — Capstone Python](./projeto_capstone_fraude)** — **🔄 Em Implementação**
+  Pipeline reprodutível em Python (`Pandas`, `PyArrow`, `uv`) que integra múltiplas fontes (`xlsx`, `csv`, `json`), persiste bases analíticas em Parquet e executa análise exploratória univariada e bivariada (valor, horário, entrega de documentos e correlação de 10 scores) sobre 150.000 compras, preparando a etapa de modelagem preditiva.
 * **[Direção, Retorno à Média e Fadiga — US500 M1](./projeto_features_prediction)** — **🔄 Em Implementação**
   Estudo probabilístico em 8 classes de atributos e 9 alvos desacoplados (`H1`, `H5`, `H30`) com contratos de dados (`Spec.C.00`) e chaves temporais (`Spec.B.00`) aprovados sob fluxo SDD.
 * **[Quantitative SMC — Reversão e Continuidade](./projeto_quantitative_smc)** — **🔄 Em Implementação**
@@ -47,8 +49,6 @@
   Protótipo ETL paralelo com ponderação sintética de liquidez; substituído pelo pipeline Databento devido à ausência de *Open Interest* oficial no schema público.
 * **[ML Regimes — Statistical Candles M5](./projeto_ml_regimes)** — **⏸️ Pausado**
   Extração determinística de 28 descritores de *ticks* US500 (`Spec A2` concluída nas Issues #10 e #11), com etapas de modelagem causal e WFA congeladas no backlog.
-* **[Capstone Fraude](./projeto_capstone_fraude)** — **📦 Arquivo de Estudo**
-  Base complementar de desenvolvimento e experimentos do estudo de prevenção a fraudes.
 
 ---
 
