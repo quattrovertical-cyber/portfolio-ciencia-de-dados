@@ -1,5 +1,22 @@
 # Detecção de Fraude em Transações
 
+# Detecção de Fraude em Transações (SQL / BigQuery)
+
+![Status](https://img.shields.io/badge/Status-Conclu%C3%ADdo-brightgreen?style=for-the-badge)
+![SQL](https://img.shields.io/badge/SQL-BigQuery-4285F4?style=for-the-badge&logo=googlebigquery&logoColor=white)
+![Markdown](https://img.shields.io/badge/Relat%C3%B3rio-MD%20%26%20PDF-000000?style=for-the-badge&logo=markdown&logoColor=white)
+![PowerPoint](https://img.shields.io/badge/Deck-Executivo%20PPTX-B7472A?style=for-the-badge)
+
+> [!TIP]
+> **Status do Projeto:** Concluído (ETL em SQL, avaliação do modelo de score, relatório técnico em Markdown/PDF e apresentação executiva finalizados).
+
+| Etapa | Escopo | Status |
+| :--- | :--- | :--- |
+| **1. Modelagem & ETL SQL** | Junção de 4 tabelas no grão de transação (`abt_fraude`, 150k registros) e limpeza de testes | ✅ Concluído |
+| **2. Diagnóstico de Risco** | Análise de taxa de fraude vs. exposição financeira por faixa de valor, país e período | ✅ Concluído |
+| **3. Avaliação do Score** | Segmentação por decis e curva de captura acumulada (70% da fraude em 30% da fila) | ✅ Concluído |
+| **4. Relatórios & Deck** | Consolidação dos gráficos, relatório técnico (`relatorio_fraude.pdf`) e apresentação (`insights_fraude.pptx`) | ✅ Concluído |
+
 Análise SQL de **150.000 transações** para mapear fatores de risco de fraude, avaliar o desempenho do modelo de score existente e desenhar uma fila de revisão priorizada.
 
 > **Insight central:** revisar apenas os **30% de maior score** captura **70% de toda a fraude** — reduz a carga operacional em dois terços sem perder cobertura.

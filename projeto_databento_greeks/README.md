@@ -1,5 +1,20 @@
 # Pipeline Quantitativo de Exposições de Opções (SPY / S&P 500) via Databento OPRA
 
+![Status](https://shields.io/badge/Status-Conclu%C3%ADdo%20%26%20Em%20Produ%C3%A7%C3%A3o-brightgreen?style=for-the-badge)
+![Python](https://shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![NumPy](https://shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
+![GitHub Actions](https://shields.io/badge/GitHub%20Actions-Automatizado-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+> [!TIP]
+> **Status do Projeto:** Concluído e em Produção (Pipeline diário automatizado).
+> 
+> | Etapa | Escopo | Status |
+> | :--- | :--- | :--- |
+> | **1. Extração e Filtro OCC** | Coleta de contratos ativos via API e validação de custos | ✅ Concluído |
+> | **2. Cálculo Vetorial** | Inversão de IV e agregação das 10 métricas de gregas | ✅ Concluído |
+> | **3. Validação Empírica** | Cruzamento com séries diárias de mercado e painel visual | ✅ Concluído |
+> | **4. Automação Diária** | Execução agendada em dias úteis após fechamento | ✅ Concluído |
+
 Pipeline automatizado de engenharia de dados quantitativos e microestrutura de opções que extrai séries históricas consolidadas da cadeia de opções do **SPY** (`OPRA.PILLAR`) via **Databento**, calcula a superfície de Volatilidade Implícita (IV) e agrega as exposições institucionais dos *market makers* (**Net GEX**, **Adjusted Net GEX**, **Net DEX**, **Net VEX**, **Net Vanna**, **Net Charm**, **Zero-Gamma / Gamma Flip**, **Call Wall**, **Put Wall** e **IV ATM**).
 
 ## 1. Arquitetura e Evolução de Engenharia de Dados
@@ -15,17 +30,17 @@ A construção do pipeline passou por uma validação rigorosa de fontes institu
 
 ## 2. Metodologia Matemática das Exposições
 
-Para cada contrato ativo $(i)$ com *Open Interest* $(\text{OI}_i)$, multiplicador $(M = 100)$, preço à vista $(S)$ e volatilidade implícita $(\sigma_i)$:
+Para cada contrato ativo $`(i)`$ com *Open Interest* $`(\text{OI}_i)`$, multiplicador $`(M = 100)`$, preço à vista $`(S)`$ e volatilidade implícita $`(\sigma_i)`$:
 
 | Métrica | Formulação / Definição | Papel na Microestrutura |
 | :--- | :--- | :--- |
-| **Net GEX (\$B)** | $(\sum \Gamma_i \cdot \text{OI}_i \cdot M \cdot S^2 \cdot 0.01 \cdot \text{sign}_i)$ | Fluxo mecânico de *delta-hedging* dos *dealers* por variação de 1% no índice. |
-| **Adjusted Net GEX (\$B)** | $(\text{Net GEX}_t - \text{Mediana}_{60d}(\text{Net GEX}))$ | Remove o viés estrutural de *Put-Skew* (hedge institucional contínuo no SPY). |
-| **Zero-Gamma (`gamma_flip_adj`)** | Nível teórico $(S^*)$ onde $(\text{Adjusted Net GEX}(S^*) = 0)$ | Fronteira dinâmica entre regime de amortecimento (*Long Gamma*) e expansão (*Short Gamma*). |
-| **Net DEX (\$B)** | $(\sum \Delta_i \cdot \text{OI}_i \cdot M \cdot S)$ | Exposição direcional equivalente em ações/futuros acumulada na cadeia. |
-| **Net VEX (\$M)** | $(\sum \mathcal{V}_i \cdot \text{OI}_i \cdot M \cdot \text{sign}_i)$ | Sensibilidade da carteira de opções a choques de Volatilidade Implícita (Vega). |
-| **Net Vanna (\$B)** | $(\sum \frac{\partial \Delta_i}{\partial \sigma} \cdot \text{OI}_i \cdot M \cdot S \cdot \text{sign}_i)$ | Fluxo de re-hedging gerado pela variação conjunta de preço e volatilidade implícita. |
-| **Net Charm (\$B)** | $(\sum -\frac{\partial \Delta_i}{\partial t} \cdot \text{OI}_i \cdot M \cdot S)$ | Pressão mecânica de *delta-decay* gerada pela passagem do tempo até o vencimento. |
+| **Net GEX (\$B)** | $`(\sum \Gamma_i \cdot \text{OI}_i \cdot M \cdot S^2 \cdot 0.01 \cdot \text{sign}_i)`$ | Fluxo mecânico de *delta-hedging* dos *dealers* por variação de 1% no índice. |
+| **Adjusted Net GEX (\$B)** | $`(\text{Net GEX}_t - \text{Mediana}_{60d}(\text{Net GEX}))`$ | Remove o viés estrutural de *Put-Skew* (hedge institucional contínuo no SPY). |
+| **Zero-Gamma (`gamma_flip_adj`)** | Nível teórico $`(S^*)`$ onde $`(\text{Adjusted Net GEX}(S^*) = 0)`$ | Fronteira dinâmica entre regime de amortecimento (*Long Gamma*) e expansão (*Short Gamma*). |
+| **Net DEX (\$B)** | $`(\sum \Delta_i \cdot \text{OI}_i \cdot M \cdot S)`$ | Exposição direcional equivalente em ações/futuros acumulada na cadeia. |
+| **Net VEX (\$M)** | $`(\sum \mathcal{V}_i \cdot \text{OI}_i \cdot M \cdot \text{sign}_i)`$ | Sensibilidade da carteira de opções a choques de Volatilidade Implícita (Vega). |
+| **Net Vanna (\$B)** | $`(\sum \frac{\partial \Delta_i}{\partial \sigma} \cdot \text{OI}_i \cdot M \cdot S \cdot \text{sign}_i)`$ | Fluxo de re-hedging gerado pela variação conjunta de preço e volatilidade implícita. |
+| **Net Charm (\$B)** | $`(\sum -\frac{\partial \Delta_i}{\partial t} \cdot \text{OI}_i \cdot M \cdot S)`$ | Pressão mecânica de *delta-decay* gerada pela passagem do tempo até o vencimento. |
 | **Call / Put Wall** | Strikes de máxima concentração de GEX positivo e negativo | Níveis institucionais de resistência (teto magnético) e suporte estrutural. |
 
 ## 3. Validação Empírica: US500 & VIX (Tickmill) vs. Exposições SPY (2026)
@@ -44,18 +59,17 @@ O estudo empírico (`N = 203` pregões úteis entre Dezembro/2025 e Dezembro/202
 ## 4. Estrutura do Projeto
 
 ```text
-projeto_databento_greeks/
-├── data/
-│   ├── spy_greeks_history.csv         # Série histórica consolidada (13 métricas diárias)
-│   ├── US500_Daily_*.csv              # Série histórica diária US500 (MetaTrader 5 / Tickmill)
-│   └── VIX_Daily_*.csv                # Série histórica diária VIX (MetaTrader 5 / Tickmill)
-├── images/
-│   └── databento_empirical_panel.jpeg # Painel visual comparativo de 5 eixos
-├── src/
-│   ├── engine.graficos.ipynb          # Geração local de gráficos e painéis comparativos
-│   └── build_databento_greeks.py      # Pipeline ETL + cálculo vetorial de gregas
-├── requirements.txt                   # Dependências Python do pipeline
-└── README.md                         -> Você está aqui!
+portfolio-ciencia-de-dados/
+├── .github/workflows/
+│   └── update_databento_greeks.yml   # Rotina agendada (GitHub Actions)
+└── projeto_databento_greeks/
+    ├── data/                         # Séries históricas consolidadas (CSV)
+    ├── images/                       # Painel visual comparativo
+    ├── src/
+    │   ├── build_databento_greeks.py # Pipeline ETL e cálculo vetorial
+    │   └── engine.graficos.ipynb     # Geração dos painéis visuais
+    ├── requirements.txt              # Dependências Python
+    └── README.md                     -> você está aqui!
 ```
 
 ## 5. Automação Diária (GitHub Actions)
