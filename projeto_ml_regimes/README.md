@@ -17,10 +17,6 @@
 
 Investigação reproduzível sobre a capacidade de estruturas estatísticas de *ticks* (condensadas em *Statistical Candles* de 5 minutos) explicarem comportamentos futuros do **US500** em múltiplos horizontes, mantida no portfólio como referência de engenharia de *features* de microestrutura e testes determinísticos.
 
-
-> Investigação reproduzível sobre a capacidade de estruturas estatísticas de
-> ticks explicarem comportamentos futuros do US500 em candles M5.
-
 ## Objetivo
 
 Este projeto investiga uma pergunta simples, sem pressupor conhecimento de
