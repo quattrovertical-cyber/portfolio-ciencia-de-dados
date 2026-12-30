@@ -1,6 +1,9 @@
 # Detecção de fraude em compras online
 
-> STATUS: **em implementação**.
+![Status](https://shields.io)
+
+> [!IMPORTANT]
+> **Status do Projeto:** Em implementação. A etapa atual cobre o tratamento da base transacional e a análise exploratória (EDA); a modelagem preditiva será adicionada nas próximas atualizações.
 
 Capstone de Ciência de Dados para explorar compras online, comparar operações fraudulentas e legítimas e identificar padrões associados à ocorrência de fraude.
 
