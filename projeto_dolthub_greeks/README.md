@@ -1,22 +1,21 @@
-# Um problema prático de SQL: Pipeline Quantitativo para extração do histórico de opções (derivativo)
+# Um problema prático de SQL: Pipeline Quantitativo para Extração Histórica de Opções (SPY) via DoltHub SQL
 
-# Pipeline Quantitativo de Exposições de Opções (SPY) via DoltHub SQL
+![Status](img.shields.io/badge/Status-Suspenso%20%2F%20Em%20Hiberna%C3%A7%C3%A3o-lightgrey?style=for-the-badge)
+![Python](img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![SciPy](img.shields.io/badge/SciPy-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white)
+![GitHub Actions](img.shields.io/badge/GitHub%20Actions-Arquivado-6e7681?style=for-the-badge&logo=githubactions&logoColor=white)
 
-![Status](https://shields.io)
-![Python](https://shields.io)
-![Pandas](https://shields.io)
-![SciPy](https://shields.io)
-![GitHub Actions](https://shields.io)
-
-> [!IMPORTANT]
-> **Status do Projeto:** Em implementação (Pipeline ETL, ponderação sintética de liquidez e automação diária concluídos; consumo em tempo real no MetaTrader 5 planejado).
+> [!WARNING]
+> **Status do Projeto:** Suspenso / Em Hibernação. Como o schema público do DoltHub não disponibiliza o dado oficial de *Open Interest* (`open_interest`) necessário para medir o posicionamento real dos *dealers*, este pipeline foi substituído pela arquitetura definitiva em produção via **[Databento OPRA](../projeto_databento_greeks)**. Manterei este projeto ainda, pela solução de SQL que propõe.
 
 | Etapa | Escopo | Status |
 | :--- | :--- | :--- |
-| **1. Extração Paralela & SQL** | Desacoplamento de calendário (`yfinance`) e queries indexadas por chave primária no DoltHub (`ThreadPoolExecutor`) | ✅ Concluído |
-| **2. Modelagem & Gregas** | Ponderação gaussiana de *moneyness* ($W$) e cálculo analítico de 7 métricas (**GEX**, **DEX**, **VEX**, **Vanna**, **Charm**, **Gamma Flip** e **IV ATM**) | ✅ Concluído |
-| **3. Automação & Persistência** | Execução agendada 2x ao dia útil via GitHub Actions e compressão histórica incremental em `spy_greeks_history.csv` | ✅ Concluído |
-| **4. Consumo no MetaTrader 5** | Ingestão via `WebRequest` (HTTP GET), busca binária por data e subjanela histórica em MQL5 | ⏳ Planejado |
+| **1. Extração SQL & Calendário** | Desacoplamento via `yfinance` e consultas paralelas indexadas (`DoltHub`) | ✅ Concluído |
+| **2. Modelagem Black-Scholes** | Ponderação sintética de liquidez ($W$) e cálculo analítico de 7 métricas | ✅ Concluído |
+| **3. Automação CI/CD** | Execução agendada via GitHub Actions com persistência em CSV (desativada) | ⏸️ Suspenso |
+| **4. Consumo Operacional (MT5)** | Leitura via WebRequest e painel visual (migrado para o projeto Databento) | ⏹️ Descontinuado |
+
+Estudo de engenharia de dados quantitativos e SQL focado em extrair cadeias históricas de opções do **SPY** (desde 2019) via API pública do **DoltHub**, contornando limites de *timeout* e modelando exposições de *market makers* (**Net GEX**, **Gamma Flip**, **Net DEX**, **Net VEX**, **Net Vanna**, **Net Charm** e **IV ATM**) por ponderação sintética — mantido no portfólio como referência arquitetural e prova de conceito.
 
 Pipeline automatizado e gratuito de engenharia de dados quantitativos que contorna limitações de *timeout* em consultas SQL públicas, reconstrói a densidade institucional de liquidez na ausência de *Open Interest* histórico e consolida séries diárias de exposições de *market makers* do **SPY** desde 2019.
 
