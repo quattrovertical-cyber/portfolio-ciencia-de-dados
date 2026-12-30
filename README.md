@@ -60,5 +60,5 @@
 
 ## Contato
 
-* **LinkedIn:** https://linkedin.com
+* **LinkedIn:** [linkedin.com/in/matheus-banos-ds](https://www.linkedin.com/in/matheus-banos-ds/)
 * **E-mail:** matheus.banos-data@outlook.com
