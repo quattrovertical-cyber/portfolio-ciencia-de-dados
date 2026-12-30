@@ -145,6 +145,8 @@ $$\text{Lease Rate}(\\%) = r_{\text{EUA}}(\text{\textasciicircum IRX}) - \text{C
 
 <br>
 
+> **ATENÇÃO — Gold Lease Rate:** O Gold Lease Rate real é uma taxa associada ao empréstimo, depósito ou swap de ouro físico por prazo definido. O valor exibido pelo painel é um `Lease Implícito`, calculado como `^IRX − Carry Anualizado`; ele é um residual derivado da curva e não uma cotação direta de lease OTC.
+
 ### 2.4. Volatilidade Realizada (`RV20`) e *Volatility Risk Premium* (`VRP`)
 
 #### O que é Volatilidade Realizada (`RV20`) vs. Volatilidade Implícita (`GVZ`)?
@@ -167,6 +169,8 @@ $$R_t = \ln\left(\frac{C_t}{C_{t-1}}\right), \qquad \sigma_{\text{diária}} = \s
 $$\text{RV20}(\\%) = \sigma_{\text{diária}} \times \sqrt{252} \times 100, \qquad \text{VRP} = \text{GVZ} - \text{RV20}$$
 
 <br>
+
+> **ATENÇÃO — interpretação intraday do snapshot RV20/VRP:** O painel calcula `RV20` e `VRP` como snapshots no momento da consulta. O candle diário atual pode estar em formação e o retorno parcial pode participar intencionalmente do cálculo. O valor representa a condição observada naquele momento e não deve ser interpretado como o fechamento diário definitivo.
 
 ## 3. Guia Visual — Como Ler Cada Painel da Tela
 
@@ -234,6 +238,8 @@ Permite acompanhar todos os números exatos sem precisar olhar para a subjanela 
 *   **Linha 10 (`CARRY ANUAL`):** Taxa anualizada da curva comparada em tempo real aos juros americanos (`^IRX`) e à taxa de empréstimo físico (`Lease`).
 
 <br>
+
+> **AVISO:** As leituras apresentadas neste artigo são interpretações heurísticas de condições observadas no mercado. Elas não estabelecem relações causais, não garantem resultados e não constituem recomendação financeira.
 
 ## 4. Playbook Operacional — Como Operar Usando o Painel no `XAUUSD`
 
