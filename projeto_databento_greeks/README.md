@@ -6,12 +6,14 @@
 ![GitHub Actions](https://shields.io/badge/GitHub%20Actions-Automatizado-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
 > [!TIP]
-> **Status do Projeto:** Concluído e em Produção (Atualização diária automatizada).
+> **Status do Projeto:** Concluído e em Produção (Pipeline diário automatizado).
 > 
-> - **1. Extração e Filtro OCC:** Coleta histórica e incremental de contratos ativos via API — ✅ Concluído
-> - **2. Cálculo Vetorial:** Inversão de volatilidade implícita e agregação das 10 métricas de gregas — ✅ Concluído
-> - **3. Validação Empírica:** Cruzamento com séries diárias de índice e volatilidade (203 pregões) e painel visual — ✅ Concluído
-> - **4. Automação:** Rotina agendada em dias úteis após o fechamento de mercado — ✅ Concluído
+> | Etapa | Escopo | Status |
+> | :--- | :--- | :--- |
+> | **1. Extração e Filtro OCC** | Coleta de contratos ativos via API e validação de custos | ✅ Concluído |
+> | **2. Cálculo Vetorial** | Inversão de IV e agregação das 10 métricas de gregas | ✅ Concluído |
+> | **3. Validação Empírica** | Cruzamento com séries diárias de mercado e painel visual | ✅ Concluído |
+> | **4. Automação Diária** | Execução agendada em dias úteis após fechamento | ✅ Concluído |
 
 Pipeline automatizado de engenharia de dados quantitativos e microestrutura de opções que extrai séries históricas consolidadas da cadeia de opções do **SPY** (`OPRA.PILLAR`) via **Databento**, calcula a superfície de Volatilidade Implícita (IV) e agrega as exposições institucionais dos *market makers* (**Net GEX**, **Adjusted Net GEX**, **Net DEX**, **Net VEX**, **Net Vanna**, **Net Charm**, **Zero-Gamma / Gamma Flip**, **Call Wall**, **Put Wall** e **IV ATM**).
 
