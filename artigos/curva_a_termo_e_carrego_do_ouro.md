@@ -154,7 +154,12 @@ $$\text{Lease Rate}(\\%) = r_{\text{EUA}}(\text{\textasciicircum IRX}) - \text{C
 *   **Volatilidade Realizada (`RV20`):** É o quanto o `XAUUSD` **realmente oscilou na prática** nos últimos 20 pregões diários (calculada no próprio MetaTrader 5). É o "sinistro real" que aconteceu no gráfico.
 
 #### O que é o *Volatility Risk Premium* (`VRP`) e como ele afeta o `XAUUSD`?
-O **`VRP`** é simplesmente a diferença entre **o medo precificado (`GVZ`)** e **o movimento real (`RV20`)**:
+O painel compara a volatilidade implícita (`GVZ`) com a volatilidade realizada de duas formas. Os saldos são expressos em pontos percentuais.
+
+*   **`VRP_PRX = GVZ − RV20(XAUUSD)`** acompanha o ouro no gráfico da corretora e responde às oscilações do `XAUUSD` durante o pregão.
+*   **`VRP_GLD = GVZ − RV30(GLD)`** compara o `GVZ` com a volatilidade realizada nos últimos 30 pregões do `GLD`, o mesmo ETF cujas opções dão origem ao índice.
+
+Nas interpretações operacionais deste artigo, **`VRP`** sem sufixo corresponde ao **`VRP_PRX`**, como aparece no painel. O `VRP_GLD` oferece uma leitura complementar.
 
 *   **`VRP > 0` (`GVZ > RV20` — Opções Caras / Prêmio Positivo):**
     *   **O que significa:** O mercado está pagando caro por proteção (ex: antes de uma notícia ou após um susto), mas o preço do `XAUUSD` na prática está oscilando menos do que as opções embutem.
@@ -163,14 +168,16 @@ O **`VRP`** é simplesmente a diferença entre **o medo precificado (`GVZ`)** e 
     *   **O que significa:** O ouro começou a se mover violenta e rapidamente, superando a volatilidade que os vendedores de opções tinham precificado.
     *   **Efeito mecânico no preço (*Dealer Short Gamma*):** Os *market makers* de opções ficam descobertos (*short gamma*). Para não quebrarem com o movimento, eles são obrigados a **comprar `XAUUSD` enquanto ele sobe** e **vender `XAUUSD` enquanto ele cai**. Esse fluxo mecânico **realimenta a tendência e acelera rompimentos**.
 
-#### Fórmulas Técnicas (`RV20` e `VRP`)
-$$R_t = \ln\left(\frac{C_t}{C_{t-1}}\right), \qquad \sigma_{\text{diária}} = \sqrt{\frac{1}{19} \sum_{t=1}^{20} (R_t - \bar{R})^2}$$
+#### Fórmulas Técnicas (`RV20`, `RV30` e `VRP`)
 
-$$\text{RV20}(\\%) = \sigma_{\text{diária}} \times \sqrt{252} \times 100, \qquad \text{VRP} = \text{GVZ} - \text{RV20}$$
+Para o `XAUUSD`, usamos 21 fechamentos para calcular 20 retornos diários ($n = 20$). Para o `GLD`, usamos 31 fechamentos para calcular 30 retornos ($n = 30$).
+$$R_t = \ln\left(\frac{C_t}{C_{t-1}}\right), \qquad \sigma_{\text{diária}} = \sqrt{\frac{1}{n-1} \sum_{t=1}^{n} (R_t - \bar{R})^2}$$
+
+$$\text{RV}_{n}(\%) = \sigma_{\text{diária}} \times \sqrt{252} \times 100$$
 
 <br>
 
-> **ATENÇÃO — interpretação intraday do snapshot RV20/VRP:** O painel calcula `RV20` e `VRP` como snapshots no momento da consulta. O candle diário atual pode estar em formação e o retorno parcial pode participar intencionalmente do cálculo. O valor representa a condição observada naquele momento e não deve ser interpretado como o fechamento diário definitivo.
+> **ATENÇÃO — snapshots intraday de `RV20`/`VRP_PRX` e `RV30`/`VRP_GLD`** — As duas leituras refletem os dados disponíveis no momento da consulta. O candle diário pode estar em formação e seu retorno parcial pode entrar no cálculo. Os valores podem mudar até o fechamento do pregão.
 
 ## 3. Guia Visual — Como Ler Cada Painel da Tela
 
@@ -219,15 +226,17 @@ Plota a curva de **Hoje (`*`)** sobreposta aos **4 pregões anteriores (`D-1` a 
 ### 3.3. Coluna Direita (`15%`) — `CARREGO ANUAL & VRP`
 
 #### A. Gráfico Normalizado Espelhado (`0.00` a `2.00`)
-*   **Linha Tracejada Central (`1.00`):** Representa **paridade exata** (Carrego igual aos juros americanos `^IRX` e Volatilidade Implícita igual à Realizada `RV20`).
+*   **Linha Tracejada Central (`1.00`):** Indica paridade. Para o `CARRY`, o carrego iguala a taxa americana (`^IRX`). Para cada marcador de volatilidade, o `GVZ` iguala a volatilidade realizada do respectivo ativo.
     *   **Zona Azul (Acima de `1.00`):** Carrego abundante e/ou opções caras (*VRP > 0* — favorece retorno à média).
     *   **Zona Vermelha (Abaixo de `1.00`):** Carrego comprimido por demanda física e/ou opções baratas (*VRP < 0* — favorece rompimentos direcionais).
 *   **Marcador 1 (`CARRY`):** Plotado em `Carry Anualizado / Taxa EUA (^IRX)`.
-*   **Marcador 2 (`VRP`):** Plotado em `GVZ / RV20`, exibindo o saldo líquido (`+2.80` ou `-0.90`).
+*   **Marcador 2 (`VRP`, correspondente ao `VRP_PRX`):** A altura do ponto indica `GVZ / RV20(XAUUSD)`. O número mostra a diferença `GVZ − RV20(XAUUSD)`.
+*   **Marcador 3 (`VRP_GLD`):** A altura do ponto indica `GVZ / RV30(GLD)`. O número mostra a diferença `GVZ − RV30(GLD)`.
 
 #### B. Bloco `LEITURA CARRY & VRP`
 *   **Bloco Superior (`CARRY ANUAL`):** Exibe a taxa anualizada da curva, a taxa livre de risco americana (`EUA: X.XX%`) e a taxa implícita de empréstimo do metal (`Lease: X.XX%`), traduzindo automaticamente se há excesso de oferta física, paridade de juros, compressão silenciosa ou *backwardation* anualizado.
-*   **Bloco Inferior (`VRP`):** Exibe `VRP: +X.XX (GVZ vs RV20)` e apresenta a diretriz operacional imediata: se o ambiente favorece **retorno à média e defesa de suportes/resistências (`VRP > 0`)** ou **aceleração de rompimentos por *short gamma* (`VRP < 0`)**.
+*   **Bloco Intermediário (`VRP`):** Exibe `VRP: +X.XX (GVZ vs RV20)` e apresenta a diretriz operacional imediata: se o ambiente favorece **retorno à média e defesa de suportes/resistências (`VRP > 0`)** ou **aceleração de rompimentos por *short gamma* (`VRP < 0`)**.
+*   **Bloco Inferior (`VRP_GLD`):** Se o saldo for positivo, as opções do `GLD` embutem mais volatilidade do que o ETF apresentou nos últimos 30 pregões. Se for negativo, o ETF oscilou mais do que as opções precificam hoje. Como os ativos e as janelas de cálculo diferem, os dois marcadores podem ter sinais opostos.
 
 ### 3.4. Janela Flutuante Minimizável (`GoldDlg5_`) no Gráfico Principal
 Permite acompanhar todos os números exatos sem precisar olhar para a subjanela (pode ser arrastada pelo cabeçalho ou minimizada no botão `-`/`+`):
@@ -360,13 +369,14 @@ Diferente de um indicador ou robô, um **Service** roda continuamente no termina
 2. No **`Navegador`** (**`Ctrl + N`**), expanda **`Indicadores`**, arraste **`GoldTermStructure_Panel_v5`** para dentro do gráfico e clique em **`OK`**.
 3. **Personalização Visual:**
    * Na aba **`Cores`** do indicador, você pode alterar a espessura, o estilo e a cor das 8 curvas (`GC Atual`, `Spot Sync`, `CFD Live` e os 5 dias históricos) a qualquer momento.
-   * Na aba **`Parâmetros de Entrada`**, você pode ajustar a altura do painel (`InpPanelHeight = 500`), a proporção das 3 colunas (`InpLeftPanelRatio = 0.70`) ou iniciar a janela flutuante recolhida (`InpStartMinimized = true`).
+   * Na aba **`Parâmetros de Entrada`**, você pode ajustar a altura do painel (`InpPanelHeight = 500`) ou iniciar a janela flutuante recolhida (`InpStartMinimized = true`). As larguras padrão são `InpLeftPanelRatio = 0.70` (esquerda), `InpCenterPanelRatio = 0.15` (centro) e `InpRightPanelRatio = 0.15` (direita). Ao ajustá-las, mantenha a soma em `1.00` (100%).
 
 ### 5.5. Solução Rápida de Problemas (*Troubleshooting*)
 
 | Sintoma na Tela | Causa Provável | Como Resolver |
 | :--- | :--- | :--- |
 | Mensagem amarela: *"Aguardando dados do servico GoldTerm_Updater..."* | O Service ainda não foi iniciado ou está bloqueado pelo `WebRequest`. | Verifique a aba `Experts` (`Ctrl+T`). Se aparecer `Erro 4060` ou `4014`, revise as duas URLs do Passo 1 e reinicie o Service. |
+| Alerta vermelho `ATENCAO: dados em fallback - ultimo snapshot valido` | O Service não conseguiu atualizar a curva e preservou o último snapshot válido. | Verifique as permissões de `WebRequest`, a disponibilidade do Yahoo Finance e o ticker do contrato. O alerta desaparece após uma nova coleta válida. |
 | `VRP` aparecendo como `0.00` na primeira abertura | Histórico diário (`D1`) do `XAUUSD` ainda não foi baixado pelo terminal. | Abra rapidamente um gráfico `D1` do `XAUUSD` para o MT5 carregar os últimos 21 candles diários; na atualização seguinte (`5s`), o `RV20` e o `VRP` aparecem automaticamente. |
 | `Spot(-15m)` igual a `0` ou descolado da corretora | O nome do símbolo do ouro na corretora difere de `"XAUUSD"`. | Clique com o botão direito em `GoldTerm_Updater` $\rightarrow$ *Propriedades* $\rightarrow$ altere `InpSpotSymbol` para o ticker exato da corretora (ex: `GOLD` ou `XAUUSD.pro`). |
 | Janela flutuante (`GoldDlg5_`) fora de posição após redimensionar o monitor | Coordenada salva antes da mudança de resolução. | Dê um duplo clique no painel para abrir os parâmetros e clique em `OK` (ou recompile) para reposicionar na margem padrão. |
