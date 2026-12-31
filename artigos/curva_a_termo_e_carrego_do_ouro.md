@@ -76,7 +76,7 @@ O sistema proposto para monitorar a curva a termo do ouro opera em duas camadas 
 <br>
 <div align="center">
 <b>Figura 1 — Indicador MT5</b><br>
-<img src="images/images_curva-ouro/" alt="Figura 1"><br>
+<img src="images/images_curva-ouro/XAUUSDH1" alt="Figura 1"><br>
 <small><i><b>Legenda:</b> Painel que exibe a curva a termo do ouro, os indicadores de volatilidade realizada, carrego anualizado e prêmios de risco.</i></small>
 </div>
 <br>
