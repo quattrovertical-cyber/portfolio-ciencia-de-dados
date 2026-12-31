@@ -171,6 +171,7 @@ Nas interpretações operacionais deste artigo, **`VRP`** sem sufixo corresponde
 #### Fórmulas Técnicas (`RV20`, `RV30` e `VRP`)
 
 Para o `XAUUSD`, usamos 21 fechamentos para calcular 20 retornos diários ($n = 20$). Para o `GLD`, usamos 31 fechamentos para calcular 30 retornos ($n = 30$).
+
 $$R_t = \ln\left(\frac{C_t}{C_{t-1}}\right), \qquad \sigma_{\text{diária}} = \sqrt{\frac{1}{n-1} \sum_{t=1}^{n} (R_t - \bar{R})^2}$$
 
 $$\text{RV}_{n}(\\%) = \sigma_{\text{diária}} \times \sqrt{252} \times 100$$
