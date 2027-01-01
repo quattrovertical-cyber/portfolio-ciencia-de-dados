@@ -55,9 +55,8 @@ Já presenciei pessoalmente reações bem inusitadas ou engraçadas, tanto do in
 
 Para a simulação, vamos assumir uma probabilidade conservadora de acerto de 99,9% em um único golpe de marreta. Isso significa que o golpe *acerta 999 vezes* a cada *1.000 tentativas* — ou seja, erra apenas 1 marretada a cada 1.000 desferidas (um acerto quase garantido).
 
-$$ P(s) = 99{,}9\% = 0{,}999 $$
-
-$$ P(e) = 0{,}1\% = 0{,}001 $$
+$$ P(s) = 99{,}9% = 0{,}999 $$
+$$ P(e) = 0{,}1% = 0{,}001 $$
 
 #### (3) A lógica da repetição (eventos independentes)
 
