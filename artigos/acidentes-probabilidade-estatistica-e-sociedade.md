@@ -66,20 +66,26 @@ P(e) = 0{,}1\% = 0{,}001
 
 Para sair ileso, ele precisa acertar a 1ª **E** a 2ª **E** a 3ª... até a `n-ésima` marretada:
 
-$$ P(i) = (0{,}999)^n $$
-
+```math
+P(i) = (0{,}999)^n
+```
 Logo, a chance de sofrer pelo menos um acidente:
 
-$$ P(a) = 1 - (0{,}999)^n $$
-
+```math
+P(a) = 1 - (0{,}999)^n
+```
 #### (4) O ponto de virada
 
 Em qual marretada *(n)* a chance de esmagar a mão ultrapassa os 50% e vira um jogo de cara ou coroa?
 
 *... P(a) precisa ser > 50%, resultando na seguinte inequação:*
 
-$$ P(a) > 0,50 $$
-$$ \Rightarrow 1 - (0{,}999)^n > 0{,}50 $$
+```math
+P(a) > 0,50
+```
+```math
+\Rightarrow 1 - (0{,}999)^n > 0{,}50
+```
 
 *... isolando o termo exponencial da equação na desigualdade:*
 
