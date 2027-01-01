@@ -32,6 +32,8 @@
 
 ## Artigos Técnicos & Estudos Quantitativos ([`./artigos`](./artigos))
 
+* **[Acidentes, probabilidade, estatística e sociedade](./artigos/acidentes-probabilidade-estatistica-e-sociedade.md)**
+  Como comunicar o risco acumulado no chão de fábrica? O exemplo de um trabalhador com uma marreta mostra por que, mesmo com 99,9% de chance de sair ileso a cada golpe, a probabilidade de pelo menos um acidente ultrapassa 50% em 693 golpes independentes.
 * **[Curva a Termo e Carrego do Ouro — Gold Term Structure Panel (v5.00)](./artigos/curva_a_termo_e_carrego_do_ouro.md)**
   Modelagem institucional de *Cost-of-Carry* para o ouro (COMEX `GC1..GC6`, *Spot Sync -15m*, `^GVZ` e US T-Bill `^IRX`), formalizando *Roll Yield Daily* (RYD), *Gold Lease Rate* implícito e *Volatility Risk Premium* (VRP) com arquitetura desacoplada (*Service* + Indicador) no MetaTrader 5.
 * **[Ecossistema Quantitativo GEX & DIX para MetaTrader 5](./artigos/ecossistema_quantitativo_GEX-DIX_para_MT5.md)**
