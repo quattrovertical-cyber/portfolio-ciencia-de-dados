@@ -61,6 +61,7 @@ P(s) = 99{,}9\% = 0{,}999
 ```math
 P(e) = 0{,}1\% = 0{,}001
 ```
+<br>
 
 #### (3) A lógica da repetição (eventos independentes)
 
@@ -69,11 +70,15 @@ Para sair ileso, ele precisa acertar a 1ª **E** a 2ª **E** a 3ª... até a `n-
 ```math
 P(i) = (0{,}999)^n
 ```
+<br>
+
 Logo, a chance de sofrer pelo menos um acidente:
 
 ```math
 P(a) = 1 - (0{,}999)^n
 ```
+<br>
+
 #### (4) O ponto de virada
 
 Em qual marretada *(n)* a chance de esmagar a mão ultrapassa os 50% e vira um jogo de cara ou coroa?
