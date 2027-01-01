@@ -118,7 +118,7 @@ Imagine que este trabalhador execute **20 marretadas** por dia nessa condição.
 
 A partir desse momento, nosso colega terá ultrapassado a linha do *"cara ou coroa"*.
 
-Não será mais sobre habilidade, não será mais sobre atenção; não será sobre você gritando ou sobre o líder saindo de perto para não ver... Será sobre a sorte dele, e sobre o tamanho da pancada.
+Não será mais *sobre habilidade*, não será mais *sobre atenção*; não será sobre você *gritando* ou sobre o líder *saindo de perto para não ver*... Será sobre a *sorte* dele, e sobre o *tamanho da pancada*.
 
 ![risco de martelada ao longo do tempo](./images/images_acidente_probabilidade/evolucao_risco_marretada.jpg)
 
