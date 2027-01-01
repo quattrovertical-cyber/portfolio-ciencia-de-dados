@@ -53,27 +53,21 @@ Já presenciei pessoalmente reações bem inusitadas ou engraçadas, tanto do in
 
 #### (2) O evento isolado
 
-$$
-P(s) = 99{,}9\% = 0{,}999
-$$
+Para a simulação, vamos assumir uma probabilidade conservadora de acerto de 99,9% em um golpe de marreta. Significa que você acerta 999 vezes a cada 1.000 tentativas (ou seja, você erra apenas 1 vez em cada 1.000, um acerto quase garantido).
 
-$$
-P(e) = 0{,}1\% = 0{,}001
-$$
+$$ P(s) = 99{,}9\% = 0{,}999 $$
+
+$$ P(e) = 0{,}1\% = 0{,}001 $$
 
 #### (3) A lógica da repetição (eventos independentes)
 
 Para sair ileso, ele precisa acertar a 1ª **E** a 2ª **E** a 3ª... até a `n-ésima` marretada:
 
-$$
-P(i) = (0{,}999)^n
-$$
+$$ P(i) = (0{,}999)^n $$
 
 Logo, a chance de sofrer pelo menos um acidente:
 
-$$
-P(a) = 1 - (0{,}999)^n
-$$
+$$ P(a) = 1 - (0{,}999)^n $$
 
 #### (4) O ponto de virada
 
