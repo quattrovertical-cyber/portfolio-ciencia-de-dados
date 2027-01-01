@@ -19,7 +19,7 @@ Ambos estão certos, ambos estão errados, e essa conversa só termina de um jei
 
 Na cabeça da maioria das pessoas trabalhar de forma insegura não é errado. A percepção do risco é pessoal e subjetiva em grau e valor, basta ver como alguém se sente confortável dirigindo bêbado a 100 km/h. Ele justifica: "Não faço isso todo dia" ou "É o que tem para agora". Mas observe como essa mesma pessoa reage ao ver um bebê de dois anos correndo com uma faca de churrasco na mão. Percebeu?
 
-### Comunicação é tudo.
+Comunicação é tudo.
 
 O **ERRO** não é aquele ato inseguro isolado comunicado:
 
