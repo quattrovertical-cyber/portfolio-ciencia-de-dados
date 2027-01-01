@@ -61,7 +61,7 @@ $$
 P(e) = 0{,}1\% = 0{,}001
 $$
 
-### (3) A lógica da repetição (eventos independentes)
+#### (3) A lógica da repetição (eventos independentes)
 
 Para sair ileso, ele precisa acertar a 1ª **E** a 2ª **E** a 3ª... até a `n-ésima` marretada:
 
