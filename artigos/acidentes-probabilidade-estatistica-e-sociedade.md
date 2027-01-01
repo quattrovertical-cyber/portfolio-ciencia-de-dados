@@ -77,7 +77,7 @@ $$
 
 #### (4) O ponto de virada
 
-Em qual marretada *$(n)$* a chance de esmagar a mão ultrapassa os 50% e vira um jogo de cara ou coroa?
+Em qual marretada *(n)* a chance de esmagar a mão ultrapassa os 50% e vira um jogo de cara ou coroa?
 
 *... P(a) precisa ser > 50%, resultando na seguinte inequação:*
 
@@ -94,7 +94,7 @@ $$ \Rightarrow -(0{,}999)^n > -0{,}50 $$
 $$ -(0{,}999)^n \times (-1) < -0{,}50 \times (-1) $$
 $$ \Rightarrow (0{,}999)^n < 0{,}50 $$
 
-*... isolando $(n)$:*
+*... isolando (n):*
 
 $$ \ln((0{,}999)^n) < \ln(0{,}50) $$
 $$ \Rightarrow n \times \ln(0{,}999) < \ln(0{,}50) $$
