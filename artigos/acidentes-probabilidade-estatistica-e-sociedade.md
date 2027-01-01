@@ -33,7 +33,7 @@ Percebeu? Comunicação é tudo...
 
 ### Mas onde a probabilidade e a estatística entram nessa reflexão, jovem Padawan?
 
-Alguns experientes colegas já me disseram "Segurança não é poupança". O nosso cérebro é péssimo em calcular risco acumulado. Ao olharmos para um evento isolado o resultado ruim vai parecer improvável ou impossível (sabe o motorista bêbado?).
+Alguns experientes colegas já me disseram "Segurança não é poupança", não se acumula com o tempo. O problema é que da mesma forma o nosso cérebro é péssimo em calcular ou perceber o risco acumulado. Ao olharmos para um evento isolado o resultado ruim vai parecer improvável ou impossível (sabe o motorista bêbado?).
 
 Como você reage quando ouve aquela frase, a clássica falácia do apelo à tradição (*Ad antiquitatem*) (ARISTÓTELES, 2010):
 
