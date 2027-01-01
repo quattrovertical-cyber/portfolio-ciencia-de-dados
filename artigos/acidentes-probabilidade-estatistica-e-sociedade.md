@@ -91,34 +91,57 @@ P(a) > 0,50
 ```math
 \Rightarrow 1 - (0{,}999)^n > 0{,}50
 ```
+<br>
 
 *... isolando o termo exponencial da equação na desigualdade:*
 
-$$ 1 - (0{,}999)^n - 1 > 0{,}50 - 1 $$
-$$ \Rightarrow -(0{,}999)^n > -0{,}50 $$
+```math
+1 - (0{,}999)^n - 1 > 0{,}50 - 1
+```
+```math
+\Rightarrow -(0{,}999)^n > -0{,}50
+```
+<br>
 
 *... invertendo o sinal da desigualdade:*
 
-$$ -(0{,}999)^n \times (-1) < -0{,}50 \times (-1) $$
-$$ \Rightarrow (0{,}999)^n < 0{,}50 $$
+```math
+-(0{,}999)^n \times (-1) < -0{,}50 \times (-1)
+```
+```math
+\Rightarrow (0{,}999)^n < 0{,}50
+```
+<br>
 
 *... isolando (n):*
 
-$$ \ln((0{,}999)^n) < \ln(0{,}50) $$
-$$ \Rightarrow n \times \ln(0{,}999) < \ln(0{,}50) $$
+```math
+\ln((0{,}999)^n) < \ln(0{,}50)
+```
+```math
+\Rightarrow n \times \ln(0{,}999) < \ln(0{,}50)
+```
+<br>
 
 *... invertendo a desigualdade:*
 
-$$ \dfrac{n \times \ln(0{,}999)}{\ln(0{,}999)} > \dfrac{\ln(0{,}50)}{\ln(0{,}999)} $$
-$$ \Rightarrow n > \dfrac{\ln(0{,}50)}{\ln(0{,}999)}$$
+```math
+\dfrac{n \times \ln(0{,}999)}{\ln(0{,}999)} > \dfrac{\ln(0{,}50)}{\ln(0{,}999)}
+```
+```math
+\Rightarrow n > \dfrac{\ln(0{,}50)}{\ln(0{,}999)}
+```
+<br>
 
 *... resolvendo:*
 
-$$ n > \dfrac{-0{,}693147}{-0{,}0010005} $$
-
-$$
-\Rightarrow n \approx \mathbf{693}
-$$
+```math
+n > \dfrac{-0{,}693147}{-0{,}0010005}
+```
+```math
+\Rightarrow n \approx \mathbf{692,8}
+```
+<br>
 
 ### O veredito matemático.
 
