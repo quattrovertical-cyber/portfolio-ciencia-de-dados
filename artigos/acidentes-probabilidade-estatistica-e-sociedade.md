@@ -57,6 +57,8 @@ Para a simulação, vamos assumir uma probabilidade conservadora de acerto de 99
 
 ```math
 P(s) = 99{,}9\% = 0{,}999
+```
+```math
 P(e) = 0{,}1\% = 0{,}001
 ```
 
