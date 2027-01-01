@@ -63,7 +63,7 @@ $$
 
 ### (3) A lógica da repetição (eventos independentes)
 
-Para sair ileso, ele precisa acertar a 1ª **E** a 2ª **E** a 3ª... até a n-ésima marretada:
+Para sair ileso, ele precisa acertar a 1ª **E** a 2ª **E** a 3ª... até a `n-ésima` marretada:
 
 $$
 P(i) = (0{,}999)^n
@@ -77,69 +77,47 @@ $$
 
 #### (4) O ponto de virada
 
-Em qual marretada ($n$) a chance de esmagar a mão ultrapassa os 50% e vira um jogo de cara ou coroa?
+Em qual marretada *$(n)$* a chance de esmagar a mão ultrapassa os 50% e vira um jogo de cara ou coroa?
 
-*... inequação original:*
+*... P(a) precisa ser > 50%, resultando na seguinte inequação:*
 
-$$
-1 - (0{,}999)^n > 0{,}50
-$$
+$$ P(a) > 0,50 $$
+$$ \Rightarrow 1 - (0{,}999)^n > 0{,}50 $$
 
-*... isolando o termo exponencial na desigualdade:*
+*... isolando o termo exponencial da equação na desigualdade:*
 
-$$
-1 - (0{,}999)^n - 1 > 0{,}50 - 1
-$$
-
-$$
--(0{,}999)^n > -0{,}50
-$$
+$$ 1 - (0{,}999)^n - 1 > 0{,}50 - 1 $$
+$$ \Rightarrow -(0{,}999)^n > -0{,}50 $$
 
 *... invertendo o sinal da desigualdade:*
 
-$$
--(0{,}999)^n \cdot (-1) < -0{,}50 \cdot (-1)
-$$
+$$ -(0{,}999)^n \times (-1) < -0{,}50 \times (-1) $$
+$$ \Rightarrow (0{,}999)^n < 0{,}50 $$
 
-$$
-(0{,}999)^n < 0{,}50
-$$
+*... isolando $(n)$:*
 
-*... isolando $n$:*
-
-$$
-\ln((0{,}999)^n) < \ln(0{,}50)
-$$
-
-$$
-n \cdot \ln(0{,}999) < \ln(0{,}50)
-$$
+$$ \ln((0{,}999)^n) < \ln(0{,}50) $$
+$$ \Rightarrow n \times \ln(0{,}999) < \ln(0{,}50) $$
 
 *... invertendo a desigualdade:*
 
-$$
-\dfrac{n \cdot \ln(0{,}999)}{\ln(0{,}999)} > \dfrac{\ln(0{,}50)}{\ln(0{,}999)}
-$$
-
-$$
-n > \dfrac{\ln(0{,}50)}{\ln(0{,}999)}
-$$
+$$ \dfrac{n \times \ln(0{,}999)}{\ln(0{,}999)} > \dfrac{\ln(0{,}50)}{\ln(0{,}999)} $$
+$$ \Rightarrow n > \dfrac{\ln(0{,}50)}{\ln(0{,}999)}$$
 
 *... resolvendo:*
 
-$$
-n > \dfrac{-0{,}693147}{-0{,}0010005}
-$$
-
-$$
-\boxed{n \geq 693}
-$$
+$$ n > \dfrac{-0{,}693147}{-0{,}0010005} $$
+$$ \Rightarrow \boxed{n \approx 693} $$
 
 ### O veredito matemático.
 
-Imagine que este trabalhador execute 20 marretadas por dia nessa condição. Em 35 dias de trabalho (um mês e pouquinho) ele chegará na marretada 693, e a probabilidade de acidente alcançará a taxa de **50,01%**.
+Imagine que este trabalhador execute **20 marretadas** por dia nessa condição. Em **35 dias** de trabalho (um mês e pouquinho) ele chegará na **marretada 693**, e a probabilidade de acidente alcançará a taxa de **50,01%**.
 
-A partir desse momento, nosso colega terá ultrapassado a linha do "cara ou coroa". Não será mais sobre habilidade, não será mais sobre atenção; não será sobre você gritando ou sobre o líder saindo de perto para não ver... Será sobre a sorte dele, e sobre o tamanho da pancada.
+A partir desse momento, nosso colega terá ultrapassado a linha do *"cara ou coroa"*.
+
+Não será mais sobre habilidade, não será mais sobre atenção; não será sobre você gritando ou sobre o líder saindo de perto para não ver... Será sobre a sorte dele, e sobre o tamanho da pancada.
+
+![risco de martelada ao longo do tempo](./images/images_acidente_probabilidade/evolucao_risco_marretada.jpg)
 
 **E aí? Como você tem se comunicado?**
 
