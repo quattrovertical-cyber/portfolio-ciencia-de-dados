@@ -107,10 +107,7 @@ $$ \Rightarrow n > \dfrac{\ln(0{,}50)}{\ln(0{,}999)}$$
 *... resolvendo:*
 
 $$ n > \dfrac{-0{,}693147}{-0{,}0010005} $$
-
-$$
-\Rightarrow \underline{\mathbf{n \approx 693}}
-$$
+$$ \Rightarrow \approx **693** $$
 
 
 ### O veredito matemático.
